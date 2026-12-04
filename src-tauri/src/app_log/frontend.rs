@@ -48,7 +48,7 @@ fn record_island(name: &str, fields: &Map<String, Value>) {
             | "waiting_hover" | "revealed_browser_left" | "revealed_disabled" | "disabled") => {
             event(Category::Island, "browser_auto_tuck", &[("reason", reason)]);
         }
-        "tuck_blocked" if matches!(reason, "keep_visible_agent" | "keep_visible_music" | "keep_visible_lyrics" | "keep_visible_todo" | "panel_preview" | "picker_open" | "message") => {
+        "tuck_blocked" if matches!(reason, "keep_visible_agent" | "keep_visible_todo" | "panel_preview" | "picker_open" | "message") => {
             event(Category::Island, "tuck_blocked", &[("reason", reason)]);
         }
         "collapse_blocked" if reason == "editing_or_picker" => event(Category::Island, "collapse_blocked", &[("reason", reason)]),
@@ -59,7 +59,7 @@ fn record_island(name: &str, fields: &Map<String, Value>) {
 
 pub(super) fn safe_settings(settings: &Map<String, Value>) -> Map<String, Value> {
     let mut safe = Map::new();
-    for key in ["autoTuck", "autoTuckRetract", "collapsedAutoWidth", "gameAutoTuck", "gameDoNotDisturb", "keepVisibleWhileAgentRunning", "keepVisibleWhileLyrics", "keepVisibleWhileTodoRunning", "revealOnMessage"] {
+    for key in ["autoTuck", "autoTuckRetract", "collapsedAutoWidth", "gameAutoTuck", "gameDoNotDisturb", "keepVisibleWhileAgentRunning", "keepVisibleWhileTodoRunning", "revealOnMessage"] {
         if let Some(value) = settings.get(key).and_then(Value::as_bool) { safe.insert(key.into(), value.into()); }
     }
     for (key, max) in [("islandFontPercent", 300), ("collapsedWidth", 4096), ("tuckDelaySeconds", 120), ("tuckEdgeHeight", 256), ("autoTuckRetractDelayMs", 120_000)] {
