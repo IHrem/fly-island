@@ -14,6 +14,9 @@ dist-web-demo
 src-tauri/target
 src-tauri/gen
 src-tauri/tauri.release.conf.json
+# The Mac preview is its own tiny Tauri app (mac-preview/README.md).
+mac-preview/src-tauri/target
+mac-preview/src-tauri/gen
 
 # Output of `tsc -b` (tsconfig.node.json is composite). A stray vite.config.js would
 # win over vite.config.ts, so keep these out of the tree.

@@ -1,0 +1,20 @@
+[package]
+name = "fly-island-preview"
+version = "3.6.0"
+description = "The website demo of fly-island, in a native Mac window."
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# `macos-private-api` is what lets a window be transparent on macOS (a window without it paints an
+# opaque background). It rules out the Mac App Store, which a preview does not care about.
+tauri = { version = "2", features = ["macos-private-api"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
