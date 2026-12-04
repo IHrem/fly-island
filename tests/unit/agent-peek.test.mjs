@@ -65,12 +65,12 @@ test("opening, tucking or a message ends the peek and the start is not replayed"
 test("a choice that disappears leaves the running peek, which then falls back to priority", () => {
   const peek = advanceAgentPeek(null, agent("a"), over);
   assert.equal(advanceAgentPeek(peek, null, { ...over, now: 10_500, overChoice: false }), peek);
-  const order = ["todo", "agent", "lyrics"];
-  const has = { agent: true, todo: true, lyrics: false };
-  assert.deepEqual(resolveCollapsedItem(order, has, has, "lyrics", true, false), { choice: null, item: "todo" });
+  const order = ["todo", "agent"];
+  const has = { agent: true, todo: true };
+  assert.deepEqual(resolveCollapsedItem(order, has, { ...has, agent: false }, "agent", true, false), { choice: null, item: "todo" });
 });
 
 test("the wheel during a peek rotates from the user's own choice", () => {
-  // The choice is todo while the agent peeks over it: up from todo is lyrics.
-  assert.equal(nextCollapsedItem(["agent", "lyrics", "todo"], { agent: true, todo: true, lyrics: true }, "todo", -1), "lyrics");
+  // The choice is todo while the agent peeks over it: up from todo is the agent.
+  assert.equal(nextCollapsedItem(["agent", "todo"], { agent: true, todo: true }, "todo", -1), "agent");
 });

@@ -6,7 +6,6 @@ import { AgentSettingsPage } from "./AgentSettingsPage";
 import { AgentConnectSettingsPage } from "./AgentConnectSettingsPage";
 import { ShelfSettingsPage } from "./ShelfSettingsPage";
 import { LayoutEditor } from "./LayoutEditor";
-import { MusicSettingsPage } from "./MusicSettingsPage";
 import { MessagesSettingsPage } from "./MessagesSettingsPage";
 import { PluginsSettingsPage } from "./PluginsSettingsPage";
 import { DeviceBatterySettings } from "../../features/device-battery/DeviceBatterySettings";
@@ -134,7 +133,6 @@ export function SettingsPanel({
         )}
         {entry === "translation" && <TranslationSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "shelf" && <ShelfSettingsPage settings={settings} onSettingsChange={setSettings} />}
-        {entry === "music" && <MusicSettingsPage settings={settings} onSettingsChange={updateFeatureSettings} standalone={standalone} />}
         {entry === "agents" && <AgentSettingsPage settings={settings} onSettingsChange={updateFeatureSettings} onOpenConnect={() => setCategory("agentConnect")} />}
         {entry === "agentConnect" && <AgentConnectSettingsPage />}
         {pluginPage && CustomPage && <CustomPage settings={settings} onSettingsChange={setSettings} onPreview={onPreview} />}
@@ -176,7 +174,6 @@ export function SettingsPanel({
     const section = takeFocusRequest();
     if (section === "savePath") focusSavePath();
     if (section === "translation") changeCategory("translation");
-    if (section === "music") changeCategory("music");
     if (section === "devices") changeCategory("devices");
     if (section === "mail") changeCategory("messages");
     if (section === "updates") changeCategory("about");

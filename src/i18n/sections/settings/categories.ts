@@ -13,7 +13,6 @@ export type SettingsCategoriesText = {
   /** Mail's group on the Messages page. */
   mail: string;
   todos: string;
-  music: string;
   translation: string;
   /** The file shelf's own page. */
   shelf: string;
@@ -37,7 +36,6 @@ export const zhCN: SettingsCategoriesText = {
   messages: "消息",
   mail: "邮箱",
   todos: "待办",
-  music: "音乐",
   translation: "翻译",
   shelf: "文件中转",
   agents: "AI 会话",
@@ -59,7 +57,6 @@ export const en: SettingsCategoriesText = {
   messages: "Messages",
   mail: "Mail",
   todos: "Todos",
-  music: "Music",
   translation: "Translation",
   shelf: "File shelf",
   agents: "AI sessions",

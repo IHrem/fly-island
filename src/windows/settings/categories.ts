@@ -3,7 +3,6 @@ const ALL_SETTINGS_CATEGORIES = [
   "general",
   "appearance",
   "todos",
-  "music",
   "devices",
   "translation",
   "shelf",
@@ -33,7 +32,7 @@ export type SettingsGroup = "basics" | "features" | "agents";
 export const SETTINGS_GROUPS: readonly { label: SettingsGroup | null; categories: readonly SettingsCategory[] }[] = [
   { label: "basics", categories: ["general", "appearance"] },
   // Installed plugins with a page of their own follow at the end of Features (features/plugins/placement.ts).
-  { label: "features", categories: ["todos", "music", "translation", "shelf", "messages"] },
+  { label: "features", categories: ["todos", "translation", "shelf", "messages"] },
   { label: "agents", categories: ["agents", "agentConnect"] },
   { label: null, categories: ["plugins", "about"] },
 ];

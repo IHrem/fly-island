@@ -9,7 +9,6 @@ import type { BatteryText } from "./sections/battery";
 import type { AgentText } from "./sections/agent";
 import type { NotebookText } from "./sections/notebook";
 import type { ArchiveText } from "./sections/archive";
-import type { MusicText } from "./sections/music";
 import type { TodoText } from "./sections/todo";
 import type { BorrowText } from "./sections/borrow";
 import type { ClipboardText } from "./sections/clipboard";
@@ -44,8 +43,6 @@ export type Translations = {
   notebook: NotebookText;
 
   archive: ArchiveText;
-
-  music: MusicText;
 
   todo: TodoText;
 

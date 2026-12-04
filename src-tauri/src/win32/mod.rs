@@ -46,8 +46,6 @@ pub(crate) mod window_rects;
 pub(crate) mod webview_memory;
 pub(crate) mod webview_gpu;
 
-pub(crate) mod media_plugin_registry;
-pub(crate) mod media_plugin_elevation;
 
 pub(crate) mod eye_care;
 

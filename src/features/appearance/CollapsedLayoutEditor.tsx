@@ -1,8 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { AudioLines, Inbox, Mail } from "lucide-react";
+import { Inbox, Mail } from "lucide-react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton";
-import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { useTranslation } from "../../i18n";
 import { moveItem } from "../../utils/order.ts";
 import { WeatherIcon, useClockWeather } from "../weather";
@@ -33,7 +32,6 @@ function slotsOn(settings: IslandSettings): Record<CollapsedSlot, boolean> {
     text: true,
     mail: settings.mailEnabled,
     shelf: settings.shelfEnabled && settings.shelfShowCount,
-    music: settings.musicEnabled,
     agents: true, clock: false, weather: false,
     battery: true, centeredClock: false, offWorkCountdown: false,
   };
@@ -56,7 +54,7 @@ export function CollapsedLayoutEditor({
   settings: IslandSettings;
   onSettingsChange: (settings: IslandSettings) => void;
 }) {
-  const { appearance, lyrics } = useTranslation().settings;
+  const { appearance } = useTranslation().settings;
   const text = appearance.collapsedIsland.layout;
   const preview = islandPreviewStyle(settings, useResolvedScheme(settings.colorScheme));
   const clockWeather = useClockWeather();
@@ -120,7 +118,6 @@ export function CollapsedLayoutEditor({
     text: text.textSample,
     mail: <Mail size={15} strokeWidth={1.6} absoluteStrokeWidth />,
     shelf: <><Inbox size={13} strokeWidth={1.6} absoluteStrokeWidth />2</>,
-    music: <AudioLines size={15} strokeWidth={1.6} absoluteStrokeWidth />,
     agents: settings.agentStatusEnabled ? "1" : null,
     clock: "12:34",
     weather: <><WeatherIcon code={2} />23°</>,
@@ -173,9 +170,6 @@ export function CollapsedLayoutEditor({
           </div>
         )}
       </div>
-      <SettingsToggleRow title={lyrics.collapsedAdditional} description={lyrics.collapsedAdditionalHint}
-        checked={settings.collapsedAdditionalLyrics}
-        onChange={(collapsedAdditionalLyrics) => onSettingsChange({ ...settings, collapsedAdditionalLyrics })} />
       {children}
     </SettingsGroup>
   );

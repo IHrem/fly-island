@@ -5,7 +5,6 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import type { AgentUsage, DshUsage, RelayUsage, WorkbuddyState } from "../src/features/agent-status/api";
-import { DEFAULT_MEDIA_STATE } from "../src/features/media/mediaState";
 import { OFFICE_SOURCES, type OfficeSource } from "../src/features/messages/messagePreview";
 import { OFFICE_IM_CHANGED_EVENT, type OfficeClientState, type OfficeImSnapshot } from "../src/features/messages/office-im/api";
 import type { MailContent } from "../src/features/messages/mail/api";
@@ -13,7 +12,6 @@ import { loadNativePluginStates } from "../src/features/plugins/native/storage";
 import type { DemoContent, DemoLanguage } from "./demoData";
 import { officeExamples } from "./officeExamples";
 import { demoShelf, demoShelfIcon, demoShelfThumbnail } from "./demoFiles";
-import { QINGTIAN_LRC, qingtianCover } from "./demoMusic";
 
 type Args = Record<string, unknown>;
 export function installDemoMocks(data: DemoContent, language: DemoLanguage) {
@@ -118,40 +116,6 @@ export function installDemoMocks(data: DemoContent, language: DemoLanguage) {
     };
   };
 
-  // Keep the promo track at a lyric-rich point when the tour first gets to the player.
-  const songs = [
-    {
-      title: language === "zh" ? "晴天" : "晴天 (Sunny Day)", artist: language === "zh" ? "周杰伦" : "Jay Chou",
-      album: language === "zh" ? "叶惠美" : "Ye Hui Mei", thumbnail: qingtianCover,
-      lyrics: QINGTIAN_LRC, duration: 269_000, start: 65_000,
-    },
-    {
-      ...data.bonusSong, thumbnail: demoShelfThumbnail("f0"),
-      lyrics: data.bonusSong.lyrics.map((line, index) => `[00:${String(index * 5).padStart(2, "0")}.00]${line}`).join("\n"),
-      duration: 188_000, start: 0,
-    },
-  ];
-  let song = 0;
-  let playing = true;
-  let position = songs[song].start;
-  let since = Date.now();
-  const elapsed = () => (playing ? position + (Date.now() - since) : position) % songs[song].duration;
-  const media = () => {
-    const current = songs[song];
-    return {
-      ...DEFAULT_MEDIA_STATE, available: true, audioActive: playing, playbackStatus: playing ? "playing" : "paused",
-      title: current.title, artist: current.artist, album: current.album, thumbnail: current.thumbnail,
-      positionMs: elapsed(), durationMs: current.duration, canNext: true, canPrevious: true, canSeek: true,
-      sourceApp: "NetEase Cloud Music", updatedAt: Date.now(),
-    };
-  };
-  const switchSong = (step: number) => {
-    song = (song + step + songs.length) % songs.length;
-    position = songs[song].start;
-    since = Date.now();
-    playing = true;
-    return media();
-  };
   let { items: shelf } = demoShelf(language, now);
 
   mockIPC((command, payload) => {
@@ -183,17 +147,6 @@ export function installDemoMocks(data: DemoContent, language: DemoLanguage) {
       case "get_relay_usage": return relay;
       case "get_agent_hooks_state": return { claudeCode: "installed", codex: "installed" };
       case "get_reply_marker_state": return { installed: false, outdated: false, path: "", content: "" };
-      case "get_media_state": return media();
-      case "get_media_diagnostics": return { players: [] };
-      case "media_play_pause": position = elapsed(); since = Date.now(); playing = !playing; return media();
-      case "media_seek": position = Math.max(0, Number(args.positionMs) || 0); since = Date.now(); return media();
-      case "media_next": return switchSong(1);
-      case "media_previous": return switchSong(-1);
-      case "get_audio_level": return { active: playing, peak: playing ? 0.4 + Math.random() * 0.4 : 0, updatedAt: Date.now() };
-      case "get_lyrics": {
-        const title = (args.query as { title?: string } | undefined)?.title;
-        return { source: "lrclib", lrc: (songs.find((track) => track.title === title) ?? songs[song]).lyrics };
-      }
       case "get_foreground_fullscreen": return { active: false, onIslandMonitor: false };
       case "set_island_interaction": return "disabled";
       case "get_island_top_attachment": return true;

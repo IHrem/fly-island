@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { DEFAULT_SETTINGS, normalizeSettings } from "../../src/features/appearance/settings.ts";
 import { FIRST_LAUNCH_SETTINGS } from "../../src/features/appearance/index.ts";
-import { loadSettings, migrateMusicPageStyle } from "../../src/features/appearance/storage.ts";
+import { loadSettings } from "../../src/features/appearance/storage.ts";
 import * as defaults from "../../src/features/onboarding/defaults.ts";
 import * as storage from "../../src/features/onboarding/storage.ts";
 import { migrateLegacyStorage, legacyStorageKey } from "../../src/shared/storage/legacyMigration.ts";
@@ -55,7 +55,7 @@ test("all existing profiles stay byte-for-byte unchanged, even with no settings 
   }
   // Missing fields keep their pre-change behaviour; changing the fresh profile must not change these.
   const old = normalizeSettings({});
-  for (const key of ["todoTimerEnabled", "todoTimerReminder", "keepVisibleWhileLyrics"]) {
+  for (const key of ["todoTimerEnabled", "todoTimerReminder", "keepVisibleWhileAgentRunning"]) {
     assert.equal(old[key], false, key);
   }
   assert.equal(old.expandedCtrlDrag, true);
@@ -100,7 +100,6 @@ function startup({ tauri = true, failNative = false } = {}) {
   let tail = Promise.resolve();
   const mocks = {
     "@tauri-apps/api/core": { isTauri: () => tauri },
-    "../../features/appearance/storage.ts": { migrateMusicPageStyle },
     "../../features/diagnostics/api.ts": { setAppLogEnabled: async value => {
       calls.push(["log", value]);
       if (failNative) throw new Error("app log unavailable");

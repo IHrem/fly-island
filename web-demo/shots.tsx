@@ -35,11 +35,10 @@ localStorage.setItem("fly-island-community-invite-seen", "true");
 localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify((query.get("plugins") ?? "battery,antigravity,kimiCode,zcode,relay,dingtalk,feishu,wecom").split(",").filter(Boolean)));
 localStorage.setItem("fly-island-message-source-order", JSON.stringify(["wechat", "dingtalk", "feishu", "wecom", "qq", "qqMail"]));
 localStorage.setItem("fly-island-settings", JSON.stringify({
-  lyricsOnline: true,
   // Smaller corners than the default, as most people set them.
   islandCornerRadius: 20,
   collapsedCornerRadius: 12,
-  collapsedPriority: ["agent", "lyrics", "todo"],
+  collapsedPriority: ["agent", "todo"],
   agentShowModel: false,
   agentShowActivity: false,
   agentShowElapsed: false,

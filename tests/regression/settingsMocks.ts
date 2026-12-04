@@ -4,7 +4,6 @@ import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import type { WorkbuddyState } from "../../src/features/agent-status/api";
 import type { MailSnapshot } from "../../src/features/messages/mail/api";
-import type { MusicShortcuts } from "../../src/features/media/shortcuts";
 
 let revision = 0;
 export const commands: string[] = [];
@@ -26,7 +25,6 @@ export const REPLY_MARKER = { path: "C:\\Users\\demo\\.claude\\rules\\fly-island
 const replyMarker = () => ({ installed: replyMarkerOn, outdated: false, ...REPLY_MARKER });
 export const replyMarkerCalls: boolean[] = [];
 export const translationShortcutCalls: string[] = [];
-export const mediaShortcutCalls: { enabled: boolean; shortcuts: MusicShortcuts }[] = [];
 /** A page that needs a plugin host sets `handle`; undefined falls through to the answers below. */
 export const pluginMock: { handle?: (command: string, args: Record<string, unknown>) => unknown } = {};
 mockIPC((command, payload) => {
@@ -52,19 +50,8 @@ mockIPC((command, payload) => {
     }
     case "open_workbuddy_login": return null;
     case "disconnect_workbuddy": return setMockWorkbuddy({ status: "signedOut" });
-    case "netease_plugin_status": return { state: "none", supported: true, tested: true, version: "3.1.41", arch: "x64", installDir: "D:\\CloudMusic", running: false, legacyInfLink: false, pluginDir: "C:\\betterncm\\plugins" };
-    case "install_netease_plugin":
-    case "uninstall_netease_plugin": return { keptForeignLoader: false, preservedFiles: [] };
-    case "get_media_diagnostics": return { players: [
-      { sourceAppId: "QQMusic", label: "QQ音乐", hasSession: true, hasTimeline: true, hasPluginTrackId: false,
-        exePath: null, directory: null, version: "21.10.2962.0", status: "ok", neteasePluginState: null },
-      { sourceAppId: "cloudmusic.exe", label: "网易云音乐", hasSession: true, hasTimeline: false, hasPluginTrackId: false,
-        exePath: null, directory: null, version: null, status: "neteaseNeedsPlugin", neteasePluginState: "none" },
-    ] };
     case "get_reply_marker_state": return replyMarker();
     case "set_reply_marker": replyMarkerCalls.push(replyMarkerOn = Boolean(args.enabled)); return replyMarker();
-    // Two players open, NetEase playing; Spotify is in the saved order but not open.
-    case "get_media_state": return { sessions: [{ id: "QQMusic", label: "QQ音乐", playing: false }, { id: "cloudmusic.exe", label: "网易云音乐", playing: true }] };
     case "get_launch_at_startup": return false;
     case "is_launch_at_startup_disabled": return false;
     case "get_config_import_report": return null;
@@ -72,8 +59,6 @@ mockIPC((command, payload) => {
     case "export_config": return true;
     case "read_config_import": return null;
 
-    case "get_media_shortcut_errors": return {};
-    case "set_media_shortcuts": mediaShortcutCalls.push({ enabled: Boolean(args.enabled), shortcuts: args.shortcuts as MusicShortcuts }); return null;
     case "set_launch_at_startup": return null;
     case "get_default_todo_save_directory": return "";
     case "save_todo_icon_template": return todoIconTemplate.location;

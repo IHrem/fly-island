@@ -14,8 +14,8 @@ const STABLE_MANIFEST: &str = "releases/latest/download/latest.json";
 const BETA_MANIFEST: &str = "releases/download/beta-channel/latest.json";
 const CHECK_TIMEOUT: Duration = Duration::from_secs(20);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);
-/// The same two GitHub mirrors the media plugins download through (media_plugins/download.rs). GitHub
-/// itself is often unreachable from mainland China while these answer.
+/// Two GitHub mirrors the updater falls back to. GitHub itself is often unreachable from mainland
+/// China while these answer.
 const DOWNLOAD_MIRRORS: [&str; 2] = ["https://ghfast.top/", "https://gh-proxy.com/"];
 
 /// The update found by the last check, kept for `updater_download` and `updater_install`.

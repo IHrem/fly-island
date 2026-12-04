@@ -11,7 +11,7 @@ test("official market packages keep their entries with developer mode off", () =
   assert.equal(SETTINGS_CATEGORIES.includes("plugins"), true);
   assert.equal(SETTINGS_GROUPS.some((group) => group.categories.includes("plugins")), true);
   assert.equal(settingsCategoryFor("plugins"), "plugins");
-  const features = { todo: false, music: false, clipboard: false, shelf: false,
+  const features = { todo: false, shelf: false,
     agents: false, translation: false, qq: false, wechat: false, qqMail: false, plugin: false };
   assert.equal(isPageEnabled("qq", features), false);
   assert.equal(resolveMessageSource("plugin", { ...features, wechat: true }), "wechat");

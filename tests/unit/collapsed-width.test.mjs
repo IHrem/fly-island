@@ -5,19 +5,19 @@ import { AUTO_WIDTH_DEFAULT } from "../../src/windows/island/layout.ts";
 import { getNoticeSize } from "../../src/windows/island/noticeLayout.ts";
 import { normalizeSettings } from "../../src/features/appearance/settings.ts";
 
-// The reported island: side space 15, the status light (23 wide, -7 each side), the waveform
-// button and the weather, with the bar's 8px gaps. The clock is about as wide as measured here.
-const LIGHT = 9, WAVE = 28, WEATHER = 41, CLOCK = 38;
+// The reported island: side space 15, the status light (23 wide, -7 each side), the shelf count
+// and the weather, with the bar's 8px gaps. The clock is about as wide as measured here.
+const LIGHT = 9, SHELF = 28, WEATHER = 41, CLOCK = 38;
 const bar = (status, padding = 30) => collapsedChromeWidth({ status, gap: 8, padding });
 const reading = {
   manual: 340, range: { min: 160, max: 280 }, content: { text: "阅读", extraWidth: 0 },
-  preview: null, fontScale: 1, chrome: bar([LIGHT, WAVE, WEATHER]),
+  preview: null, fontScale: 1, chrome: bar([LIGHT, SHELF, WEATHER]),
   // At 200% every whole width starts on a device pixel, so alignment changes nothing here.
   stageWidth: 1100, devicePixelRatio: 2,
 };
 const width = (overrides = {}) => collapsedWidthTarget({ ...reading, ...overrides });
 
-test("a two-character todo with the waveform and weather lands on the lower limit of 160", () => {
+test("a two-character todo with the shelf count and weather lands on the lower limit of 160", () => {
   assert.equal(width(), 160);
   // The canvas measurement of two 13px CJK glyphs gives the same.
   assert.equal(width({ measure: () => 26 }), 160);
@@ -63,25 +63,25 @@ test("the width grows with the text from the lower limit to the upper one", () =
   assert.ok(widths.every(Number.isInteger));
 });
 
-test("turning the clock, weather and waveform on or off changes the width by their own sizes", () => {
+test("turning the shelf count, clock and weather on or off changes the width by their own sizes", () => {
   // Well above the lower limit, so every difference shows.
   const content = { text: "字".repeat(10), extraWidth: 0 };
   const range = { min: 160, max: 720 };
   const at = (status) => width({ content, range, chrome: bar(status) });
   const none = at([LIGHT]);
   assert.equal(none, 30 + LIGHT + 8 + 130 + 2);
-  assert.equal(at([LIGHT, WAVE]) - none, WAVE + 8);
+  assert.equal(at([LIGHT, SHELF]) - none, SHELF + 8);
   assert.equal(at([LIGHT, WEATHER]) - none, WEATHER + 8);
   assert.equal(at([LIGHT, CLOCK]) - none, CLOCK + 8);
-  assert.equal(at([LIGHT, WAVE, CLOCK, WEATHER]) - none, WAVE + CLOCK + WEATHER + 24);
+  assert.equal(at([LIGHT, SHELF, CLOCK, WEATHER]) - none, SHELF + CLOCK + WEATHER + 24);
 });
 
 test("the side space, extras and an inline update dot add exactly their own width", () => {
   const content = { text: "字".repeat(10), extraWidth: 0 };
   const range = { min: 160, max: 720 };
   const base = width({ content, range });
-  assert.equal(width({ content, range, chrome: bar([LIGHT, WAVE, WEATHER], 40) }) - base, 10);
-  assert.equal(width({ content, range, chrome: bar([LIGHT, WAVE, WEATHER], 20) }) - base, -10);
+  assert.equal(width({ content, range, chrome: bar([LIGHT, SHELF, WEATHER], 40) }) - base, 10);
+  assert.equal(width({ content, range, chrome: bar([LIGHT, SHELF, WEATHER], 20) }) - base, -10);
   assert.equal(width({ content: { ...content, extraWidth: 30 }, range }) - base, 30);
   assert.equal(width({ content: { ...content, extraWidth: -10 }, range }), base);
   assert.equal(collapsedChromeWidth({ status: [], gap: 8, padding: 36, textExtras: 15 }), 51);
@@ -95,11 +95,12 @@ test("measured text wins over the estimate", () => {
   assert.equal(collapsedTextWidth({ text: "", brand: "ab", extraWidth: 0 }, 1, measure), 20);
   // Nothing measured (no canvas): about 13px per CJK glyph.
   assert.equal(collapsedTextWidth({ text: "阅读", extraWidth: 0 }, 1, () => 0), 26);
-  const lyric = { text: "♪".repeat(24), extraWidth: 0, fixedText: true };
-  assert.equal(collapsedTextWidth(lyric, 1, measure), collapsedTextWidth(lyric, 1));
+  // A fixed-width label ignores the measurement and uses the estimate instead.
+  const fixed = { text: "占位", extraWidth: 0, fixedText: true };
+  assert.equal(collapsedTextWidth(fixed, 1, measure), collapsedTextWidth(fixed, 1));
 });
 
-test("lyrics use the chosen island width within the adaptive range", () => {
+test("content with a preferred width stays within the adaptive range", () => {
   const range = { min: 180, max: 480 };
   const content = { text: "字".repeat(100), extraWidth: 30, preferredWidth: 320 };
   assert.equal(width({ range, content }), 320);
@@ -109,13 +110,6 @@ test("lyrics use the chosen island width within the adaptive range", () => {
   const preview = { text: "Hi", extraWidth: 30 };
   assert.equal(width({ range, content, preview }), width({ range, preview }));
   assert.equal(width({ range: null, content }), 340);
-});
-
-test("lyric width is stored as logical pixels and kept when the adaptive range changes", () => {
-  assert.equal(normalizeSettings({}).collapsedLyricsWidth, null);
-  assert.equal(normalizeSettings({ collapsedLyricsWidth: 399.8, collapsedAutoWidthMax: 300 }).collapsedLyricsWidth, 400);
-  assert.equal(normalizeSettings({ collapsedLyricsWidth: Number.NaN }).collapsedLyricsWidth, null);
-  assert.equal(normalizeSettings({ collapsedLyricsWidth: 900 }).collapsedLyricsWidth, 720);
 });
 
 test("a collapsed message replaces the underlying summary as the automatic width target", () => {

@@ -77,7 +77,6 @@ export function PluginMarket({ settings, onSettingsChange, onOpenSettings }: Plu
   // with nothing there to say why (2026-11-19, owner: 钉钉装好后岛上没有).
   const install = (id: NativePluginId) => {
     if (id === "centeredClock") setCenteredClockSettings(DEFAULT_CENTERED_CLOCK_SETTINGS);
-    if (id === "appleMusicLyrics") onSettingsChange({ ...settings, lyricsAppleMusic: true });
     if (id === "clockWeather") setClockWeatherSettings({ showClock: true, showWeather: true });
     const office = OFFICE_SOURCES.find((source) => source === id);
     if (office) setOfficeEnabled(office, true);

@@ -3,7 +3,6 @@ import "../../src/styles/fonts.css";
 import "../../src/styles/base.css";
 import "../../src/windows/island/IslandApp.css";
 import "../../src/windows/island/IslandCollapsedBar.css";
-import "../../src/features/media/CollapsedLyric.css";
 import "../../src/features/centered-clock/CollapsedCenteredClock.css";
 import "../../src/features/off-work-countdown/OffWorkCountdownPanel.css";
 import "../../src/features/weather/CollapsedClock.css";
@@ -23,50 +22,14 @@ import { BatteryReadout } from "../../src/features/battery/BatteryReadout";
 import { CollapsedCenteredClock } from "../../src/features/centered-clock/CollapsedCenteredClock";
 import { CollapsedClock } from "../../src/features/weather/CollapsedClock";
 import { CollapsedWeather } from "../../src/features/weather/CollapsedWeather";
-import { CollapsedLyric } from "../../src/features/media/CollapsedLyric";
 import { CollapsedMessageContent } from "../../src/features/messages/CollapsedMessageContent";
 import { QuotaAlertPopup } from "../../src/features/agent-status/QuotaAlertPopup";
 import { BatteryAlertPopup } from "../../src/features/device-battery/BatteryAlertPopup";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
 import type { IslandFont } from "../../src/features/appearance/types";
-import type { MediaState } from "../../src/features/media/api";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 localStorage.setItem(LOCALE_STORAGE_KEY, "zh-CN");
-
-const MEDIA: MediaState = {
-  available: true,
-  audioActive: true,
-  audioPeak: 0.4,
-  playbackStatus: "playing",
-  title: "晴天",
-  artist: "周杰伦",
-  album: "",
-  thumbnail: null,
-  positionMs: 12000,
-  durationMs: 260000,
-  canSeek: true,
-  canNext: true,
-  canPrevious: true,
-  shuffleActive: null,
-  canShuffle: false,
-  repeatMode: "none",
-  canRepeat: false,
-  volume: 0.8,
-  sourceApp: null,
-  activeSessionId: null,
-  sessions: [],
-  updatedAt: Date.now(),
-};
-
-const LYRICS_SETTINGS = {
-  lyricsEnabled: true,
-  lyricsOnline: false,
-  lyricsFolder: "",
-  lyricWordFill: false,
-  lyricMarquee: false,
-  lyricsOffsetMs: 0,
-};
 
 const CENTERED_CLOCK = {
   showTime: true,
@@ -115,7 +78,6 @@ function Fixture({ mode }: { mode: Mode }) {
           <span className="island__agent-session">
             <span className="island__agent-session-title">Codex · 修复构建</span>
           </span>
-          <CollapsedLyric mediaState={MEDIA} lyricsSettings={LYRICS_SETTINGS} lines={[{ timeMs: 0, text: "故事的小黄花" }]} active />
           <CollapsedCenteredClock settings={CENTERED_CLOCK} active />
           <button className="off-work-countdown__collapsed" type="button">02:34:56</button>
           <CollapsedClock active />
@@ -161,7 +123,6 @@ const PRIMARY_SELECTORS = [
   ".island__todo-count",
   ".island__active-task",
   ".island__agent-session",
-  ".collapsed-lyric",
   ".collapsed-clock",
   ".collapsed-weather",
   ".off-work-countdown__collapsed",

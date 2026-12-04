@@ -1,5 +1,4 @@
 // Compatibility defaults: keep older profiles' missing fields and reset behaviour stable.
-import { DEFAULT_LYRICS_SETTINGS } from "../media/lyrics/lyricsSettings.ts";
 import { DEFAULT_BATTERY_PREFERENCES } from "../battery/preferences.ts";
 import { DEFAULT_TODO_ICON } from "../todos/index.ts";
 import {
@@ -29,7 +28,6 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   collapsedAutoWidth: true,
   collapsedAutoWidthMin: 280,
   collapsedAutoWidthMax: 340,
-  collapsedLyricsWidth: null,
   collapsedWidth: COLLAPSED_WIDTH.default,
   collapsedHeight: COLLAPSED_HEIGHT.default,
   collapsedPadding: COLLAPSED_PADDING.default,
@@ -135,17 +133,12 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   tuckedHoverAction: "reveal",
   // Selected activities can pause automatic tucking; each is opt-in.
   keepVisibleWhileAgentRunning: false,
-  keepVisibleWhileLyrics: false,
   keepVisibleWhileTodoRunning: false,
   todoEnabled: true,
   ...DEFAULT_BATTERY_PREFERENCES,
-  musicEnabled: true,
-  musicWaveformPlayingOnly: false,
-  musicPageStyle: "classic",
   agentStatusEnabled: true,
   agentTitleEnabled: true,
   collapsedPriority: [...COLLAPSED_ITEMS],
-  collapsedShowCover: true,
   collapsedLayout: [...COLLAPSED_SLOTS],
   collapsedHidden: [],
   pageOrder: [...PAGE_DOTS],
@@ -159,7 +152,6 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   shelfMaxItems: DEFAULT_SHELF_ITEMS,
   shelfDoubleClick: "open",
   shelfShowCount: true,
-  ...DEFAULT_LYRICS_SETTINGS,
   mailEnabled: true,
   autoCopyOtp: DEFAULT_AUTO_COPY_OTP,
   gameDoNotDisturb: true,
@@ -174,7 +166,6 @@ export const DEFAULT_SETTINGS: IslandSettings = {
 /** Owner's preferences (2026-11-27), seeded only into a completely new profile. */
 export const FIRST_LAUNCH_SETTINGS: IslandSettings = {
   ...DEFAULT_SETTINGS,
-  musicPageStyle: "vinyl",
   localFontFamily: "KaiTi",
   glassIntensity: 100,
   collapsedScale: 0.92,
@@ -196,10 +187,9 @@ export const FIRST_LAUNCH_SETTINGS: IslandSettings = {
   autoCollapseSeconds: 10,
   expandTrigger: "click",
   keepVisibleWhileAgentRunning: true,
-  keepVisibleWhileLyrics: true,
   keepVisibleWhileTodoRunning: true,
-  collapsedPriority: ["lyrics", "agent", "todo", "centeredClock"],
-  collapsedLayout: ["pulse", "todoIcon", "text", "centeredClock", "music", "mail", "shelf", "clock", "weather", "agents", "battery", "offWorkCountdown"],
+  collapsedPriority: ["agent", "todo", "centeredClock"],
+  collapsedLayout: ["pulse", "todoIcon", "text", "centeredClock", "mail", "shelf", "clock", "weather", "agents", "battery", "offWorkCountdown"],
   gameDoNotDisturb: false,
   borrowVisibleRows: 6,
   todoVisibleRows: 6,

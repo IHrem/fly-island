@@ -22,8 +22,6 @@ import type { AgentUsages } from "../../features/agent-status/usage";
 import type { IslandSettings } from "../../features/appearance/types";
 import { BorrowPanel } from "../../features/borrow/BorrowPanel";
 import type { useBorrowRecords } from "../../features/borrow/useBorrowRecords";
-import { MusicPlayerPanel } from "../../features/media/MusicPlayerPanel";
-import type { useMediaState } from "../../features/media/useMediaState";
 import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
 import { NotificationHistoryPanel } from "../../features/notification-capture/NotificationHistoryPanel";
 import type { useFileShelf } from "../../features/file-shelf/useFileShelf";
@@ -62,7 +60,6 @@ type IslandPagesProps = {
   telegram: TelegramNotificationsController;
   messageSource: MessageView["messageSource"];
   openMessages: MessageView["openMessages"];
-  media: ReturnType<typeof useMediaState>;
   borrow: ReturnType<typeof useBorrowRecords>;
   agentSessions: AgentSessionSummary[];
   unseenAgentSessions: UnseenSessions;
@@ -96,7 +93,6 @@ export function IslandPages({
   telegram,
   messageSource,
   openMessages,
-  media,
   borrow,
   agentSessions,
   unseenAgentSessions,
@@ -109,16 +105,6 @@ export function IslandPages({
   isShelfDropping,
   notebookProps,
 }: IslandPagesProps): ReactNode {
-  const {
-    mediaState,
-    isMediaTrackChanging,
-    mediaCommandError,
-    runMediaCommand,
-    seekTo,
-    calibrate,
-    setVolume,
-    setPlayMode,
-  } = media;
   return (
     <Suspense fallback={null}>
       {page === "history" && <NotificationHistoryPanel />}
@@ -139,27 +125,6 @@ export function IslandPages({
         <div className="message-panel">
           <MessagesPanel qqMail={qqMail} qqNotifications={qqNotifications} wechatReminders={wechatReminders} telegram={telegram} source={messageSource} enabledSources={features} onSourceChange={openMessages} onOpenMailSettings={() => openSettingsWindow("mail")} />
         </div>
-      )}
-      {page === "music" && (
-        <MusicPlayerPanel
-          mediaState={mediaState}
-          isTrackChanging={isMediaTrackChanging}
-          commandError={mediaCommandError}
-          onOpenSettings={() => openSettingsWindow("music")}
-          onPlayPause={() => void runMediaCommand("media_play_pause")}
-          onNext={() => void runMediaCommand("media_next")}
-          onPrevious={() => void runMediaCommand("media_previous")}
-          onSeek={(positionMs) => void seekTo(positionMs)}
-          onCalibrate={calibrate}
-          onSetVolume={setVolume}
-          onSetPlayMode={(playMode) => void setPlayMode(playMode)}
-          lyricsSettings={settings}
-          pageStyle={settings.musicPageStyle}
-          onTogglePageStyle={() => onSettingsChange((current) => ({
-            ...current,
-            musicPageStyle: current.musicPageStyle === "vinyl" ? "classic" : "vinyl",
-          }))}
-        />
       )}
       {page === "borrow" && (
         <BorrowPanel

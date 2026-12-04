@@ -9,7 +9,6 @@ import type { DemoContent } from "./demoData";
 export const PAGE_BUTTONS: Record<IslandPage, string> = {
   todo: ".dot-button--todo",
   borrow: ".dot-button--borrow",
-  music: ".dot-button--music",
   shelf: ".dot-button--shelf",
   // A page button since messages joined the page row; the header button before that.
   qq: ".dot-button--messages, .island-message-button",
@@ -80,19 +79,6 @@ export const segments: Segment[] = [
         await actor.click(".qq-mail-back");
         await actor.wait(500);
       }
-    },
-  },
-  {
-    page: "music",
-    async run(actor) {
-      await enter(actor, "music");
-      await actor.rest();
-      await actor.wait(1750);
-      await actor.click(".music-control-button--primary");
-      await actor.wait(850);
-      await actor.click(".music-control-button--primary");
-      await actor.rest();
-      await actor.wait(1500);
     },
   },
   {

@@ -16,6 +16,6 @@ export const en: CenteredClockText = {
   showTime: "Show time", showDate: "Show date", showSeconds: "Show seconds", hourCycle: "Time format", hour24: "24-hour", hour12: "12-hour",
   showWeekday: "Show weekday", dateFormat: "Date format", dateTokens: "Tokens: YYYY year, MM month, DD day, ddd short weekday. Separators are kept as typed.",
   dateFirst: "Show date before time", preview: "Preview",
-  footer: "The clock stays centered while idle. Message previews, Agent sessions, lyrics and timed todos take priority. Preferences and order are kept if uninstalled.",
+  footer: "The clock stays centered while idle. Message previews, Agent sessions and timed todos take priority. Preferences and order are kept if uninstalled.",
   timeLabel: (value) => `Current time ${value}`,
 };

@@ -140,7 +140,6 @@ export function IslandHeader({
   const dotLabels = {
     todo: t.island.todoList,
     borrow: t.island.borrow,
-    music: t.island.music,
     shelf: t.island.shelf,
     translation: t.translator.title,
     battery: t.island.pageNames.battery,

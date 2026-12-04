@@ -1,4 +1,4 @@
-// ?media=playing|paused|nocover|long|nolyrics|none, ?lyrics=0, ?empty=1, ?lang=en, ?detached=1, ?capsule=1 and ?test=1 configure the tour.
+// ?empty=1, ?lang=en, ?detached=1, ?capsule=1 and ?test=1 configure the tour.
 import { checkClockWeatherIsland, clockWeatherMock, collapsedBarOrder } from "./clockWeatherIsland";
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,16 +13,14 @@ import { checkAgentVisibleRows } from "./islandTourAgentRows";
 import { checkTuckMorph } from "./islandTourTuck";
 import { checkCollapsedShape, checkIslandShapeMotion } from "./islandTourShape";
 import { checkCollapsedItemSwitch } from "./islandTourCollapsedItem"; import { checkIslandAutoWidth } from "./islandTourAutoWidth";
-import { checkMusicWaveform } from "./islandTourMusicWaveform";
 import { checkClassicShoulders, checkGlassShoulders, checkMaterial, checkTone } from "./islandTourTheme";
 import { prepareTourGlassBackdrop, runShoulderFixture } from "./islandTourShoulders";
 import { installTourPlugins, tourOffice } from "./islandTourOffice";
-import { TOUR_BORROW, TOUR_KIMI_USAGE, TOUR_LRC, TOUR_TRANSLATION, TOUR_MAIL, TOUR_QQ_ITEMS, TOUR_SHELF, TOUR_TODOS, tourMediaState, tourSessions, type TourMedia } from "./islandTourMocks";
+import { TOUR_BORROW, TOUR_KIMI_USAGE, TOUR_MAIL, TOUR_QQ_ITEMS, TOUR_SHELF, TOUR_TODOS, tourSessions } from "./islandTourMocks";
 import { prepareBatteryTour, runBatteryTour, tourBattery } from "./islandTourBattery";
 const query = new URLSearchParams(location.search);
 const automated = query.has("test");
 const empty = query.has("empty");
-let media = (query.get("media") ?? "playing") as TourMedia;
 const customNotch = query.has("notch");
 const fontPercent = Number(query.get("font")) || 100;
 // ?theme=dark|light|system picks the colour scheme; ?bg=FFFFFF sets the background and ?material=classic|liquidGlass|frostedGlass the material.
@@ -49,9 +47,8 @@ installTourPlugins();
 localStorage.setItem("fly-island-todos", JSON.stringify(empty ? [] : TOUR_TODOS));
 localStorage.setItem("fly-island-borrow-records", JSON.stringify(empty ? [] : TOUR_BORROW));
 localStorage.setItem("fly-island-qq-notification-access-requested", "true");
-// Lyrics are looked up online unless ?lyrics=0; the mock answers for 晴天 only.
-// ?cover=1 shows the song's cover on the collapsed island; ?priority=lyrics,agent,todo reorders it,
-// ?layout=music,text,mail,shelf,agents arranges it; ?scale=0.85…1.2 sets the expanded size.
+// ?priority=agent,todo reorders the collapsed island's text; ?layout=text,mail,shelf,agents
+// arranges it; ?scale=0.85…1.2 sets the expanded size.
 localStorage.setItem("fly-island-settings", JSON.stringify({
   ...(query.get("scale") ? { expandedScale: Number(query.get("scale")) } : {}), ...prepareBatteryTour(query),
   ...(customNotch ? { collapsedAutoWidth: false, collapsedWidth: 240, collapsedHeight: 32 } : {}),
@@ -66,10 +63,8 @@ localStorage.setItem("fly-island-settings", JSON.stringify({
   pageButtonStyle: query.get("pageButtons") === "iconLabel" ? "iconLabel" : "capsule",
   // The waiting session would pop the Agent page open at a random moment and race the geometry checks.
   agentAlertWaiting: false, agentAlertCompleted: false, agentAlertFailed: false,
-  lyricsOnline: query.get("lyrics") !== "0",
-  collapsedShowCover: query.get("cover") === "1",
   ...(query.get("priority") ? { collapsedPriority: query.get("priority")!.split(",") }
-    : query.has("centeredClock") ? { collapsedPriority: ["centeredClock", "agent", "lyrics", "todo"] } : query.has("musicWaveform") ? { collapsedPriority: ["lyrics", "agent", "todo"] } : {}),
+    : query.has("centeredClock") ? { collapsedPriority: ["centeredClock", "agent", "todo"] } : {}),
   ...(query.get("layout") ? { collapsedLayout: query.get("layout")!.split(",") } : {}),
 }));
 // A colour of the user's own survives the one-time colour refresh (storage.ts) as it would for a real user.
@@ -86,8 +81,6 @@ mockIPC((command, payload) => {
     case "get_workbuddy_usage": return { status: "signedOut" };
     case "get_office_im_state": case "set_office_im_enabled": case "clear_office_im": return tourOffice(empty);
     case "plugin:app|version": return "3.0.9";
-    case "get_media_diagnostics": return { players: [] };
-    case "get_media_shortcut_errors": return {};
     case "get_launch_at_startup": return false;
     case "get_default_todo_save_directory": return "D:\\Notes";
     case "get_file_shelf": return { items: empty ? [] : TOUR_SHELF };
@@ -97,12 +90,6 @@ mockIPC((command, payload) => {
     case "agent_approval_pending": return [];
     case "list_plugin_views": return { views: [], status: [] };
     case "get_agent_status": return { codex: { phase: "idle", updatedAt: 0 }, claudeCode: { phase: empty ? "idle" : "running", updatedAt: Date.now() }, updatedAt: Date.now(), statusPath: "" };
-    case "get_media_state":
-    case "media_play_pause":
-    case "media_next":
-    case "media_previous": return tourMediaState(empty ? "none" : media, query.has("musicWaveform"));
-    case "get_audio_level": return { active: media !== "paused" && media !== "none" && !empty, peak: 0.4 + Math.random() * 0.4, updatedAt: Date.now() };
-    case "get_lyrics": return (args.query as { title?: string } | undefined)?.title === "晴天" ? { source: "lrclib", lrc: TOUR_LRC, translation: query.has("musicWaveform") ? TOUR_TRANSLATION : null } : null;
     case "get_foreground_fullscreen": return { active: false, onIslandMonitor: false };
     case "set_island_interaction": interaction = args; return "disabled";
     case "start_island_drag": windowDrags.push(args); return null;
@@ -187,10 +174,9 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
 } else if (query.get("pageButtons") === "iconLabel") {
   await checkIslandTourPageButtons({ mount, click, settle, check, results, messages }).finally(restore);
 } else if (query.has("battery")) { await runBatteryTour(query, mount, click, results, restore);
-} else if (query.has("autoWidth") || query.has("musicWaveform")) {
+} else if (query.has("autoWidth")) {
   try {
-    if (query.has("musicWaveform")) await checkMusicWaveform({ mount, click, settle, check, setMedia: (value) => { media = value; } });
-    else await checkIslandAutoWidth({ mount, unmount: () => root.render(null), settle, check });
+    await checkIslandAutoWidth({ mount, unmount: () => root.render(null), settle, check });
     results.textContent = `${messages.join("\n")}\n\n全部 ${messages.length} 项检查通过。`; results.dataset.result = "passed";
   }
   catch (error) { results.textContent = `${messages.join("\n")}\nFAIL ${String(error)}`; results.dataset.result = "failed"; } finally { restore(); }
@@ -210,7 +196,7 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
     if (query.has("classicShoulders")) checkClassicShoulders(check);
     const bar = document.querySelector<HTMLElement>(".island__collapsed")!;
     if (customNotch) {
-      const title = bar.querySelector<HTMLElement>(".island__agent-session, .island__active-task, .island__todo-count, .collapsed-lyric")!;
+      const title = bar.querySelector<HTMLElement>(".island__agent-session, .island__active-task, .island__todo-count")!;
       check((collapsed.width === 240 || query.has("clockWeather") && collapsed.width <= 480) && interaction.collapsedWidth === collapsed.width && interaction.collapsedHeight === expectedHeight &&
         Math.abs(parseFloat(getComputedStyle(title).fontSize) - 13 * fontPercent / 100) < 0.01,
       "自定义刘海尺寸同时传给原生窗口，文字使用独立字号");
@@ -254,7 +240,7 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
     };
     await drag(".dot-button--todo", ".dot-button--borrow");
     const savedOrder = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").pageOrder as string[] | undefined;
-    check(dotOrder().join() === "borrow,todo,music,shelf,translation" && savedOrder?.join() === "borrow,todo,music,shelf,translation,battery,offWorkCountdown,history" && island().className === pageBefore,
+    check(dotOrder().join() === "borrow,todo,shelf,translation" && savedOrder?.join() === "borrow,todo,shelf,translation,battery,offWorkCountdown,history" && island().className === pageBefore,
       `拖动页面圆点可以调整顺序并保存，拖完不切页（${dotOrder().join()}）`);
     await drag(".dot-button--todo", ".dot-button--borrow");
     check(dotOrder()[0] === "todo", "圆点可以拖回原来的位置");
@@ -307,7 +293,6 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
 
     const pages: Array<[string, string]> = [
       [".dot-button--todo", "待办"],
-      [".dot-button--music", "音乐"],
       [".dot-button--borrow", "借还"],
       [".dot-button--shelf", "文件中转"],
       [".island__agent-button", "AI Agent"],
@@ -348,22 +333,22 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
       document.querySelectorAll(".agent-page-preview__dots svg").length === 7 && savedStyle === "icon", "七个入口切换为图标，外观预览和保存同步");
     await click('[aria-label="页面按钮"] button:first-child');
     const priority = () => [...document.querySelectorAll<HTMLElement>(".reorder-list__item")].map((item) => item.dataset.reorderId);
-    check(priority().join() === (query.has("centeredClock") ? "centeredClock,agent,lyrics,todo" : "agent,lyrics,todo"), `外观页列出优先级（${priority().join()}；安装=${localStorage.getItem("fly-island-native-plugins")}）`);
+    check(priority().join() === (query.has("centeredClock") ? "centeredClock,agent,todo" : "agent,todo"), `外观页列出优先级（${priority().join()}；安装=${localStorage.getItem("fly-island-native-plugins")}）`);
     await act(async () => {
       document.querySelector<HTMLElement>(".reorder-list__handle")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     });
-    const savedPriority = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").collapsedPriority as string[] | undefined, expectedPriority = query.has("centeredClock") ? "agent,centeredClock,lyrics,todo" : "lyrics,agent,todo";
+    const savedPriority = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").collapsedPriority as string[] | undefined, expectedPriority = query.has("centeredClock") ? "agent,centeredClock,todo" : "todo,agent";
     check(priority().join() === expectedPriority && savedPriority?.join() === (query.has("centeredClock") ? expectedPriority : `${expectedPriority},centeredClock`), "按方向键调整顺序并保存");
-    // Appearance → On the island: the music waveform moved left of the light and the text sits on
-    // the collapsed island's left.
-    for (let step = 0; step < (query.has("centeredClock") ? 6 : 5); step++) {
+    // Appearance → On the island: the text moved left of the light and the icons follow it on the
+    // collapsed island too.
+    for (let step = 0; step < 2; step++) {
       await act(async () => {
-        document.querySelector<HTMLElement>(".collapsed-layout__slot--music")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+        document.querySelector<HTMLElement>(".collapsed-layout__slot--text")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
       });
     }
     const savedLayout = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").collapsedLayout as string[] | undefined;
-    check(savedLayout?.filter((slot) => slot !== "centeredClock" && slot !== "offWorkCountdown").join() === "music,pulse,todoIcon,text,mail,shelf,agents,clock,weather,battery" && collapsedBarOrder().replace("island__todo-icon,", "").startsWith("music-wave-button,island__agent-light,island__text-slot"),
-      `岛上的排列：音乐波形移到文字左边，收起的岛也跟着变（${collapsedBarOrder()}）`);
+    check(savedLayout?.filter((slot) => slot !== "centeredClock" && slot !== "offWorkCountdown").join() === "text,pulse,todoIcon,mail,shelf,agents,clock,weather,battery" && collapsedBarOrder().startsWith("island__text-slot"),
+      `岛上的排列：文字移到最左边，收起的岛也跟着变（${collapsedBarOrder()}）`);
     await click(".settings-sidebar__item[data-category='general']");
     const lockSwitch = () => [...document.querySelectorAll<HTMLElement>(".settings-row")]
       .find((row) => row.querySelector(".settings-row__title")?.textContent === "锁定小岛位置")!.querySelector<HTMLInputElement>("[role='switch']")!;

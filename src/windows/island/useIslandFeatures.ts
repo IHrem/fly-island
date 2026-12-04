@@ -72,7 +72,6 @@ export function useIslandFeatures({
     wecom: office.wecom,
     todo: settings.todoEnabled,
     borrow: settings.borrowEnabled,
-    music: settings.musicEnabled,
     shelf: settings.shelfEnabled,
     qq: qqEnabled,
     wechat: wechatEnabled,
@@ -83,7 +82,7 @@ export function useIslandFeatures({
     pluginPages,
     battery: hasBattery,
     offWorkCountdown: nativePlugins.offWorkCountdown,
-  }), [qqEnabled, settings.agentStatusEnabled, settings.borrowEnabled, settings.mailEnabled, settings.musicEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, wechatEnabled, hasBattery, telegramEnabled, hasPluginMessages, pluginPages, office.dingtalk, office.feishu, office.wecom, nativePlugins.offWorkCountdown, captureEnabled]);
+  }), [qqEnabled, settings.agentStatusEnabled, settings.borrowEnabled, settings.mailEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, wechatEnabled, hasBattery, telegramEnabled, hasPluginMessages, pluginPages, office.dingtalk, office.feishu, office.wecom, nativePlugins.offWorkCountdown, captureEnabled]);
 
   useEffect(() => {
     const next = resolveIslandPage(page, features);

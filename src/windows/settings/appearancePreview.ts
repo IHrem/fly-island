@@ -3,7 +3,7 @@ import type { PanelPreviewMode } from "./panelPreview";
 
 const COLLAPSED_FIELDS = [
   "islandShape", "topEdgeShoulders", "topEdgeShoulderSize", "collapsedScale", "collapsedAutoWidth", "collapsedAutoWidthMin", "collapsedAutoWidthMax", "collapsedWidth", "collapsedHeight",
-  "collapsedCornerRadius", "collapsedLayout", "collapsedHidden", "collapsedPadding", "collapsedPriority", "collapsedShowCover", "showCollapsedText", "idleText", "todoPendingDisplay",
+  "collapsedCornerRadius", "collapsedLayout", "collapsedHidden", "collapsedPadding", "collapsedPriority", "showCollapsedText", "idleText", "todoPendingDisplay",
   "islandBackgroundColor", "taskTextColor", "pulseColor", "opacity",
 ] as const satisfies readonly (keyof IslandSettings)[];
 const EXPANDED_FIELDS = [
@@ -29,9 +29,7 @@ const FEATURE_PREVIEWS = [
   ["todoPanel", "todoVisibleRows", "enableTodoReorder"],
   ["todoIcon", "showIdleTodoCount", "rotateTodos", "todoRotationMode", "todoScrollSpeed", "todoRotationSeconds"],
   ["agentsPanel", "agentVisibleRows", "agentSessionSort", "agentSessionGroup"],
-  ["musicPanel", "musicPageStyle"],
-  ["collapsed", "musicWaveformPlayingOnly", "agentTitleEnabled"],
-  ["lyrics", "lyricMarquee", "lyricWordFill"],
+  ["collapsed", "agentTitleEnabled"],
   ["message", "messageAutoExpand", "messageExpandMaxWidth", "messageExpandMaxHeight"],
 ] as const satisfies readonly (readonly [PanelPreviewMode, ...(keyof IslandSettings)[]])[];
 

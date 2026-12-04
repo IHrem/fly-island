@@ -30,14 +30,14 @@ function Harness() {
   setMessage = changeMessage;
   inlinePreview = useSettingsPanelPreview(false);
   const settings = { ...DEFAULT_SETTINGS, autoTuck: idle, autoCollapseSeconds: 0, tuckDelaySeconds: 3, gameAutoTuck: true,
-    collapsedAutoWidth: true, collapsedAutoWidthMin: 170, collapsedAutoWidthMax: 700, collapsedLyricsWidth: 350 };
+    collapsedAutoWidth: true, collapsedAutoWidthMin: 170, collapsedAutoWidthMax: 700 };
   const game = useGameMode(settings, nav);
   useIslandTucking({ settings, navigation: nav, hasMessagePreview: message,
-    activity: { agentVisualState: "idle", activeAgentSessionCount: 0, collapsedItem: null, songPlaying: false, activeTodoId: null, timer: null },
+    activity: { agentVisualState: "idle", activeAgentSessionCount: 0, collapsedItem: null, activeTodoId: null, timer: null },
     gameHolds: game.quiet || game.tuck });
   usePanelPreview({ navigation: nav, quiet: game.quiet, hasMessagePreview: message });
   const widthPreview = previewCollapsedWidth(nav.previewRequest, settings);
-  const { collapsedIslandWidth } = useCollapsedTodo([], null, settings, false, null, { lyricsPlaying: true, widthPreview });
+  const { collapsedIslandWidth } = useCollapsedTodo([], null, settings, false, null, { widthPreview });
   return <div className={`island island--${nav.mode}`} style={{ width: collapsedIslandWidth }}>
     {nav.page === "settings" && <div className="island-settings"><input type="range" /></div>}
   </div>;
@@ -82,15 +82,15 @@ try {
   await wait(2700);
   check(state() === "collapsed/out" && !navigation.isPreviewing, "Repeated mixed previews restore the first state");
 
-  await act(async () => navigation.openIslandPage("music"));
+  await act(async () => navigation.openIslandPage("shelf"));
   const normalWidth = width();
   await request("collapsedMin", 190);
   check(state() === "collapsed/out" && width() === 190 && normalWidth > 190, "Minimum width overrides wider content from an expanded island");
   await wait(2700);
-  check(state() === "expanded/out" && width() === normalWidth && navigation.page === "music", "After minimum preview the original panel and automatic width return");
+  check(state() === "expanded/out" && width() === normalWidth && navigation.page === "shelf", "After minimum preview the original panel and automatic width return");
   await request("tucked");
   await wait(2700);
-  check(state() === "expanded/out" && navigation.page === "music", "Tucked preview restores an open panel and its page");
+  check(state() === "expanded/out" && navigation.page === "shelf", "Tucked preview restores an open panel and its page");
   await act(async () => navigation.minimizeToEdge());
   await request("collapsedMax", 610);
   check(state() === "collapsed/out" && width() === 610 && normalWidth < 610, "Maximum width reveals the tucked island even with narrower content");
@@ -106,10 +106,10 @@ try {
   await request("tucked");
   await act(async () => {
     document.querySelector(".island")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
-    navigation.openIslandPage("music");
+    navigation.openIslandPage("shelf");
   });
   await wait(2700);
-  check(state() === "expanded/out" && navigation.page === "music", "A click during preview keeps the user's new navigation");
+  check(state() === "expanded/out" && navigation.page === "shelf", "A click during preview keeps the user's new navigation");
 
   await act(async () => {
     navigation.openIslandPage("settings");

@@ -8,14 +8,12 @@ export type SettingsShortcutsText = {
   reset: (shortcut: string) => string;
   /** Another program's global hotkey took the keys while recording. */
   takenElsewhere: string;
-  music: { playPause: string; previous: string; next: string };
   approval: string;
   clear: string;
   unassigned: string;
 };
 
 export const zhCN: SettingsShortcutsText = {
-  music: { playPause: "播放 / 暂停", previous: "上一首", next: "下一首" },
   approval: "Agent 审批",
   clear: "清除快捷键",
   unassigned: "未设置",
@@ -30,7 +28,6 @@ export const zhCN: SettingsShortcutsText = {
 };
 
 export const en: SettingsShortcutsText = {
-  music: { playPause: "Play / pause", previous: "Previous track", next: "Next track" },
   approval: "Agent approval",
   clear: "Clear shortcut",
   unassigned: "Not set",

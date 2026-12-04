@@ -230,7 +230,7 @@ test("the options still in Settings are read back and fall back for older settin
   assert.equal(normalizeSettings({ shelfAutoCleanupDays: 7 }).shelfAutoCleanupDays, 7);
   assert.equal(normalizeSettings({ shelfAutoCleanupDays: 3 }).shelfAutoCleanupDays, 0);
   for (const key of [
-    "todoEnabled", "musicEnabled", "agentStatusEnabled", "agentTitleEnabled",
+    "todoEnabled", "agentStatusEnabled", "agentTitleEnabled",
     "agentShowClaudeCode", "agentShowCodex", "agentShowDsh",
     "mailEnabled", "shelfEnabled", "translationEnabled",
   ]) {

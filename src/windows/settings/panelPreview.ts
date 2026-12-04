@@ -1,8 +1,8 @@
 import { COLLAPSED_WIDTH } from "../../features/appearance/settingsLimits.ts";
 
 const PANEL_PREVIEW_MODES = [
-  "expanded", "collapsed", "tucked", "lyrics", "todoIcon", "collapsedMin", "collapsedMax", "centeredClock", "message",
-  "todoPanel", "agentsPanel", "batteryPanel", "offWorkCountdownPanel", "musicPanel",
+  "expanded", "collapsed", "tucked", "todoIcon", "collapsedMin", "collapsedMax", "centeredClock", "message",
+  "todoPanel", "agentsPanel", "batteryPanel", "offWorkCountdownPanel",
 ] as const;
 export type PanelPreviewMode = (typeof PANEL_PREVIEW_MODES)[number];
 export type PanelPreviewRequest = { mode: PanelPreviewMode; width?: number };

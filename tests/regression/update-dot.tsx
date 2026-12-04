@@ -52,14 +52,14 @@ function Fixture() {
   const [page, changePage] = useState<IslandPage>("todo");
   const [expanded, changeExpanded] = useState(false);
   const [style, changeStyle] = useState<PageButtonStyle>("icon");
-  const [order, changeOrder] = useState<PageDot[]>(["todo", "music", "borrow", "shelf", "translation"]);
+  const [order, changeOrder] = useState<PageDot[]>(["todo", "borrow", "shelf", "translation"]);
   setPage = changePage;
   setExpanded = changeExpanded;
   setStyle = changeStyle;
   const state = useSyncExternalStore(subscribeToUpdate, getUpdateState);
   const visibleTodo = syncUpdateTodo([], { ...state, hasVersion: state.nextVersion !== "" }, "Update").length > 0;
   return <>
-    <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, music: true, borrow: true, shelf: true,
+    <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, borrow: true, shelf: true,
       pluginPages: [], agents: true, translation: true, qq: true, wechat: true, qqMail: true }} pageOrder={order}
       pageButtonStyle={style} onPageOrderChange={changeOrder} showTitle={false} isDetached={false} agentVisualState="idle"
       agentStatusLabel="Agent" qqNotificationCount={2} wechatPending={false} officePending={null} onPageChange={changePage} onCollapse={() => changeExpanded(false)}
@@ -104,7 +104,7 @@ async function checkPageButtonLabels() {
   await resize(800);
   await act(async () => setStyle("iconLabel"));
   await settleLabels();
-  check(row().dataset.pageLabelMode === "all" && visiblePages() === "agents,todo,music,borrow,shelf,translation,qq"
+  check(row().dataset.pageLabelMode === "all" && visiblePages() === "agents,todo,borrow,shelf,translation,qq"
     && visible().every((label) => label.getBoundingClientRect().left >= label.previousElementSibling!.getBoundingClientRect().right
       && label.getBoundingClientRect().width >= label.querySelector(".page-button-content__text")!.getBoundingClientRect().width - 0.5)
     && visible()[0].textContent === "AI Agent" && visible()[1].textContent === (en ? "Todo" : "待办") && fits(),
@@ -114,7 +114,7 @@ async function checkPageButtonLabels() {
     "Icon-label buttons keep the localized update announcement and the message dot");
 
   await resize(400);
-  check(row().dataset.pageLabelMode === "current" && visiblePages() === "music" && fits(),
+  check(row().dataset.pageLabelMode === "current" && visiblePages() === "borrow" && fits(),
     "A narrower header shows only the current page name and fits beside window actions");
   const actionsLeft = actions().left;
   const borrow = row().querySelector<HTMLButtonElement>(".dot-button--borrow")!;
@@ -160,7 +160,7 @@ try {
   await act(async () => root.render(<StrictMode><I18nProvider><Fixture /></I18nProvider></StrictMode>));
   await update({});
   check(dot(), "A pending update shows the header red dot");
-  await act(async () => { setPage("music"); setExpanded(true); });
+  await act(async () => { setPage("borrow"); setExpanded(true); });
   const windowButtons = [...fixture.querySelectorAll(".window-actions button")];
   check(windowButtons.length === 2 && windowButtons.some((button) => button.matches(".island-settings-button")),
     "The expanded header shows settings and minimize actions");
@@ -184,7 +184,7 @@ try {
   const badgeCss = getComputedStyle(document.querySelector(".todo-update-dot")!);
   check(badgeCss.width === "5px" && badgeCss.height === "5px" && badgeCss.boxShadow === "none" && badgeCss.borderWidth === "0px"
     && action().getAttribute("aria-label")?.includes(en ? "Update available" : "有新版本"), "Clickable update action has a 5px dot and announcement");
-  await act(async () => setPage("music"));
+  await act(async () => setPage("borrow"));
   check(dot(), "The header dot stays on other pages while the update is pending");
   await update({ nextVersion: "3.0.11", stage: "downloading" });
   check(dot(), "A later version shows the page hint while downloading");
@@ -199,7 +199,7 @@ try {
   check(installs === 1, "Click sends the existing install request");
   await update({ stage: "installing" });
   check(!document.querySelector(".todo-update-dot"), "Entering installation removes the action dot");
-  await act(async () => setPage("music"));
+  await act(async () => setPage("borrow"));
   await act(async () => root.unmount());
   const nextRoot = createRoot(document.getElementById("fixture")!);
   await act(async () => nextRoot.render(<StrictMode><I18nProvider><Fixture /></I18nProvider></StrictMode>));

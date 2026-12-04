@@ -76,7 +76,6 @@ export const demoData = {
         unread: false,
       },
     ],
-    bonusSong: { title: "收起之后", artist: "小岛乐队", album: "常用的", lyrics: ["窗口一层一层叠起", "你只要抬头看一眼", "该做的事都在上面", "做完就把它收好"] },
     translation: { offline: "官网演示不连接翻译服务。安装后，这里显示真实的译文。" },
     tour: {
       todo: "给官网录一段演示",
@@ -137,7 +136,7 @@ export const demoData = {
       {
         sender: "Design Review",
         subject: "Agenda for Friday's design review",
-        body: "Hi all,\n\nFriday at 3 PM we'll review:\n\n1. The new website hero\n2. Icons in the settings sidebar\n3. Lyric size on the collapsed island\n\nPlease leave comments in the shared doc beforehand.",
+        body: "Hi all,\n\nFriday at 3 PM we'll review:\n\n1. The new website hero\n2. Icons in the settings sidebar\n3. Text size on the collapsed island\n\nPlease leave comments in the shared doc beforehand.",
         unread: true,
       },
       {
@@ -159,7 +158,6 @@ export const demoData = {
         unread: false,
       },
     ],
-    bonusSong: { title: "Tucked Away", artist: "The Islanders", album: "Essentials", lyrics: ["Windows stacking up", "Just look up once", "Everything you need is there", "Then tuck it away"] },
     translation: { offline: "The website demo isn't connected to a translation service. Once installed, the real translation shows here." },
     tour: {
       todo: "Record a demo for the website",

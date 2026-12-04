@@ -45,8 +45,7 @@ localStorage.setItem("fly-island-settings", JSON.stringify({
   islandBackgroundColor: "#000000",
   islandCornerRadius: 16,
   collapsedCornerRadius: 8,
-  lyricsOnline: true,
-  collapsedPriority: ["todo", "agent", "lyrics"],
+  collapsedPriority: ["todo", "agent"],
   agentQuotaSources: AGENT_QUOTA_SOURCES,
   expandTrigger: "click",
 }));

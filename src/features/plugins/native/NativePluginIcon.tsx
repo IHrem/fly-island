@@ -1,6 +1,5 @@
 import centeredClockIcon from "../../../assets/plugins/centered-clock.svg";
 import relayIcon from "../../../assets/plugins/relay.svg";
-import appleMusicLyricsIcon from "../../../assets/plugins/apple-music-lyrics.svg";
 import screenshotIcon from "../../../assets/plugins/screenshot.svg";
 import batteryIcon from "../../../assets/plugins/battery.svg";
 import dingtalkIcon from "../../../assets/brands/dingtalk.svg";
@@ -26,7 +25,6 @@ import "./NativePluginIcon.css";
 const APP_ICONS: Readonly<Record<MarketPluginId, string>> = {
   centeredClock: centeredClockIcon,
   relay: relayIcon,
-  appleMusicLyrics: appleMusicLyricsIcon,
   screenshot: screenshotIcon,
   dingtalk: dingtalkIcon,
   feishu: feishuIcon,

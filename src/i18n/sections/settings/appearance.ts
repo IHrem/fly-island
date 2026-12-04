@@ -65,15 +65,13 @@ export type SettingsAppearanceText = {
       done: { project: string; title: string };
     };
   };
-  /** The "Collapsed island" group: what its text shows first, and the song's cover. */
+  /** The "Collapsed island" group: what its text shows first. */
   collapsedIsland: {
     title: string;
     priorityFooter: string;
-    items: Record<"agent" | "lyrics" | "todo" | "centeredClock", { name: string; hint: string }>;
+    items: Record<"agent" | "todo" | "centeredClock", { name: string; hint: string }>;
     /** The drag handle of one item; arrow keys on it move the item too. */
     moveLabel: (name: string) => string;
-    showCover: string;
-    showCoverHint: string;
     idleText: { title: string; hint: string; placeholder: string; pendingTitle: string; pendingHint: string; pendingCount: string; pendingIdleText: string };
     layout: {
       title: string;
@@ -147,20 +145,17 @@ export const zhCN: SettingsAppearanceText = {
     priorityFooter: "几样同时有内容时，收起的岛显示排在最前面的那一样。安装居中时钟后也可调整它的顺序。",
     items: {
       agent: { name: "AI Agent 任务", hint: "正在运行的会话标题" },
-      lyrics: { name: "歌词", hint: "播放时的当前一句，没有歌词时显示歌名" },
       todo: { name: "待办", hint: "开始做的待办；没开始时，剩余数量排在最后" },
       centeredClock: { name: "居中时钟", hint: "没有更高优先级内容时显示" },
     },
     moveLabel: (name) => `调整"${name}"的顺序，可以拖动或按上下方向键`,
-    showCover: "显示歌曲封面",
-    showCoverHint: "显示歌词时，在歌词前面放这首歌的封面",
     idleText: { title: "空闲时显示的文字", hint: "没有别的内容时岛上显示这段文字（最多 40 个字），留空则按“显示标题”的设置显示 fly-island。", placeholder: "fly-island",
       pendingTitle: "有待办但没开始时显示", pendingHint: "有待办、但还没开始做任何一项时，岛上显示什么。", pendingCount: "剩余数量", pendingIdleText: "空闲文字" },
     layout: {
       title: "岛上的排列",
       footer: "按住图标左右拖动，放在文字左边的会显示在岛的左侧；拖进下面的盒子就不在岛上显示。灰色的是还没打开的功能，位置会保留。",
       reset: "恢复默认",
-      slots: { pulse: "状态灯", todoIcon: "待办图标", text: "文字", mail: "新邮件", shelf: "置物架文件数", music: "音乐波形", agents: "Agent 会话数", clock: "时间", weather: "天气", battery: "笔记本电池", centeredClock: "居中时钟", offWorkCountdown: "下班倒计时" },
+      slots: { pulse: "状态灯", todoIcon: "待办图标", text: "文字", mail: "新邮件", shelf: "置物架文件数", agents: "Agent 会话数", clock: "时间", weather: "天气", battery: "笔记本电池", centeredClock: "居中时钟", offWorkCountdown: "下班倒计时" },
       textSample: "示例待办",
       moveLabel: (name) => `移动"${name}"，可以拖动或按左右方向键；按下方向键放进下面的盒子，不在岛上显示`,
       hidden: "不在岛上显示",
@@ -227,20 +222,17 @@ export const en: SettingsAppearanceText = {
     priorityFooter: "When several have something to show, the collapsed island shows the first. Install Centered Clock to add it here, then drag to reorder.",
     items: {
       agent: { name: "AI Agent task", hint: "The running session's title" },
-      lyrics: { name: "Lyrics", hint: "The current line while a song plays, or its title" },
       todo: { name: "Todos", hint: "The todo you started; until then, the count left comes last" },
       centeredClock: { name: "Centered clock", hint: "Shown when no higher-priority item is active" },
     },
     moveLabel: (name) => `Reorder "${name}": drag, or press the up and down arrow keys`,
-    showCover: "Show the song's cover",
-    showCoverHint: "The song's cover in front of the lyric line",
     idleText: { title: "Idle text", hint: "Shown when nothing else is (up to 40 characters). Empty keeps fly-island, as the Show title setting decides.", placeholder: "fly-island",
       pendingTitle: "When todos are pending but none started", pendingHint: "What the island shows when there are todos but you have not started one.", pendingCount: "Count left", pendingIdleText: "Idle text" },
     layout: {
       title: "On the island",
       footer: "Hold an icon and drag it left or right; icons left of the text sit on the island's left. Drop one in the box below to take it off the island. Grey ones are switched off and keep their place.",
       reset: "Reset",
-      slots: { pulse: "Status light", todoIcon: "Todo icon", text: "Text", mail: "New mail", shelf: "Shelf files", music: "Music waveform", agents: "Agent sessions", clock: "Time", weather: "Weather", battery: "Laptop battery", centeredClock: "Centered clock", offWorkCountdown: "Workday countdown" },
+      slots: { pulse: "Status light", todoIcon: "Todo icon", text: "Text", mail: "New mail", shelf: "Shelf files", agents: "Agent sessions", clock: "Time", weather: "Weather", battery: "Laptop battery", centeredClock: "Centered clock", offWorkCountdown: "Workday countdown" },
       textSample: "Sample task",
       moveLabel: (name) => `Move "${name}": drag, or press the left and right arrow keys; the down arrow takes it off the island`,
       hidden: "Not on the island",

@@ -1,20 +1,18 @@
 import { useCallback } from "react";
-import { Bot, Clock3, ListTodo, MicVocal } from "lucide-react";
+import { Bot, Clock3, ListTodo } from "lucide-react";
 import { ReorderList } from "../../components/reorder/ReorderList";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
-import { SettingsToggleRow } from "../../components/settings/SettingsToggleRow";
 import { useTranslation } from "../../i18n";
 import { CollapsedIdleTextRows } from "./CollapsedIdleTextRows";
 import type { CollapsedItem, IslandSettings } from "./types";
 import { useCenteredClock } from "../centered-clock";
 import { placeCollapsedPriority } from "./collapsedPriority.ts";
 
-const ICONS = { agent: Bot, lyrics: MicVocal, todo: ListTodo, centeredClock: Clock3 } as const;
+const ICONS = { agent: Bot, todo: ListTodo, centeredClock: Clock3 } as const;
 
 /**
- * Appearance → Collapsed island: the order in which a running agent, the lyric line and a todo
- * claim the collapsed island's text (drag a row, or use the arrow keys on its handle), and
- * whether the playing song's cover shows there.
+ * Appearance → Collapsed island: the order in which a running agent and a todo claim the
+ * collapsed island's text (drag a row, or use the arrow keys on its handle).
  */
 export function CollapsedIslandSection({
   settings,
@@ -47,12 +45,6 @@ export function CollapsedIslandSection({
         })}
         onReorder={reorder}
         moveLabel={text.moveLabel}
-      />
-      <SettingsToggleRow
-        title={text.showCover}
-        description={text.showCoverHint}
-        checked={settings.collapsedShowCover}
-        onChange={(collapsedShowCover) => onSettingsChange({ ...settings, collapsedShowCover })}
       />
       <CollapsedIdleTextRows settings={settings} onChange={onSettingsChange} />
     </SettingsGroup>

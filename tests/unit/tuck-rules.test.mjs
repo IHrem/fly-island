@@ -33,7 +33,7 @@ test("a peek slides back unless a preview or a keep-visible activity holds an au
   const peeking = { ...base, isTucked: false, isPeeking: true, keepVisible: false };
   assert.equal(retractsPeek(peeking), true);
   assert.equal(retractsPeek({ ...peeking, hasMessagePreview: true }), false, "message still showing");
-  assert.equal(retractsPeek({ ...peeking, keepVisible: true }), false, "lyrics after a message peek");
+  assert.equal(retractsPeek({ ...peeking, keepVisible: true }), false, "a keep-visible activity after a message peek");
   assert.equal(retractsPeek({ ...peeking, keepVisible: true, tuckedAutomatically: false }), true, "minimized: peeks only");
   assert.equal(retractsPeek({ ...peeking, isPeeking: false }), false);
 });

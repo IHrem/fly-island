@@ -1,12 +1,9 @@
-// Extra native answers for the README screenshots (shots.tsx): real song & artwork, mixed
-// text/image/file clipboard history, multi-session Agent list with twin host icons, laptop
-// battery, file shelf and a waiting approval.
+// Extra native answers for the README screenshots (shots.tsx): multi-session Agent list with
+// twin host icons, laptop battery, file shelf and a waiting approval.
 import claudeHostIcon from "../src/assets/brands/claude-code.png";
 import codexHostIcon from "../src/assets/brands/codex.webp";
 import kimiHostIcon from "../src/assets/brands/kimi-code.svg";
 import antigravityHostIcon from "../src/assets/brands/antigravity.svg";
-import { DEFAULT_MEDIA_STATE } from "../src/features/media/mediaState";
-import { QINGTIAN_LRC, qingtianCover } from "./demoMusic";
 
 type Invoke = (command: string, args?: Record<string, unknown>, options?: unknown) => Promise<unknown>;
 
@@ -66,16 +63,6 @@ export function installShotMocks(language: "zh" | "en", approval: boolean, calm:
   const now = Date.now();
   const sessions = shotsSessions(language, now, calm);
   const answers: Record<string, (args: Record<string, unknown>) => unknown> = {
-    get_media_state: () => ({
-      ...DEFAULT_MEDIA_STATE, available: true, audioActive: true, playbackStatus: "playing",
-      title: language === "zh" ? "晴天" : "晴天 (Sunny Day)",
-      artist: language === "zh" ? "周杰伦" : "Jay Chou",
-      album: language === "zh" ? "叶惠美" : "Ye Hui Mei",
-      thumbnail: qingtianCover,
-      positionMs: 93_000, durationMs: 269_000, canNext: true, canPrevious: true, canSeek: true,
-      sourceApp: "NetEase Cloud Music", updatedAt: Date.now(),
-    }),
-    get_lyrics: () => ({ source: "lrclib", lrc: QINGTIAN_LRC }),
     list_agent_sessions: () => sessions,
     get_agent_host_icon: (args) => {
       const target = String(args.path ?? "").toLowerCase();

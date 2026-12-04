@@ -1,6 +1,6 @@
 import { messagePanelHeight, type MessageSource as MessageView } from "../../features/messages/messagePreview.ts";
 import type { TodoItem, TodoPageMode } from "../../features/todos/types";
-import { BASE_EXPANDED_ISLAND_HEIGHT, BORROW_ISLAND_HEIGHT, BORROW_ROW_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, MUSIC_EXPANDED_ISLAND_HEIGHT, MUSIC_VINYL_EXPANDED_ISLAND_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getAgentAlertExpandedHeight, getAgentPageExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout.ts";
+import { BASE_EXPANDED_ISLAND_HEIGHT, BORROW_ISLAND_HEIGHT, BORROW_ROW_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getAgentAlertExpandedHeight, getAgentPageExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout.ts";
 import { BORROW_VISIBLE_ROWS } from "../../features/appearance/settingsLimits.ts";
 import type { AgentSessionGroup, AgentSessionSort, AgentSessionView } from "../../features/appearance/types";
 import type { AgentSessionSummary } from "../../features/agent-status/api";
@@ -73,7 +73,6 @@ type ExpandedHeightInput = {
   todos: TodoItem[];
   /** Actual row heights, including the inline duration picker and time-up actions. */
   todoListHeight?: number | null;
-  hasMediaCommandError: boolean;
   messageSource: MessageView;
   isReadingMail: boolean;
   maxPanelHeight: number;
@@ -105,14 +104,12 @@ type ExpandedHeightInput = {
   /** The open plugin page's entries, buttons and whether it carries a note line; its page fits them. */
   pluginPanel?: { rows: number; actions: number; note: boolean };
   showBatteryHistory?: boolean;
-  /** The music page shows a song in its vinyl style. */
-  vinylMusic?: boolean;
 };
 
 /**
  * Height of the expanded island for the open page. The todo and borrow pages grow with
  * their rows, and the todo, shelf and message pages stop at the panel height limit;
- * the Agent page shows the row count set for it, and the music and archive
+ * the Agent page shows the row count set for it, and the archive
  * layouts keep their fixed heights.
  */
 export function getExpandedIslandHeight({
@@ -120,7 +117,6 @@ export function getExpandedIslandHeight({
   todoPageMode,
   todos,
   todoListHeight = null,
-  hasMediaCommandError,
   messageSource,
   isReadingMail,
   maxPanelHeight,
@@ -141,7 +137,6 @@ export function getExpandedIslandHeight({
   shelfItems = 0,
   pluginPanel,
   showBatteryHistory = false,
-  vinylMusic = false,
 }: ExpandedHeightInput) {
   // The upcoming list and calendar each scroll inside their fixed height.
   const isTodoArchivePage =
@@ -172,10 +167,8 @@ export function getExpandedIslandHeight({
       : Math.min(todoListMax, BASE_EXPANDED_ISLAND_HEIGHT + (todoListHeight === null
         ? Math.max(0, visibleTodoRows - TODO_GROW_START_ROWS) * TODO_ROW_HEIGHT
         : Math.max(0, todoListHeight - (TODO_GROW_START_ROWS * TODO_ROW_HEIGHT - 6))))
-    : page === "music"
-      ? (vinylMusic ? MUSIC_VINYL_EXPANDED_ISLAND_HEIGHT : MUSIC_EXPANDED_ISLAND_HEIGHT) + (hasMediaCommandError ? 24 : 0)
-      : page === "shelf"
-        ? Math.min(getShelfExpandedHeight(shelfItems), maxPanelHeight)
+    : page === "shelf"
+      ? Math.min(getShelfExpandedHeight(shelfItems), maxPanelHeight)
       : page === "battery"
         // The summary, bar and stats (104px), plus the chart (120px); text grows with the font size.
         ? (showBatteryHistory ? 312 : 192) + Math.round(Math.max(0, fontScale - 1) * (showBatteryHistory ? 90 : 70))

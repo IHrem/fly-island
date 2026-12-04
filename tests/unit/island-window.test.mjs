@@ -67,14 +67,14 @@ test("a stored island position is rounded and invalid data is ignored", () => {
 
 test("pages and message sources that are switched off fall back to ones still on", async () => {
   const { isPageEnabled, resolveIslandPage, resolveMessageSource } = await import("../../src/windows/island/features.ts");
-  const all = { todo: true, borrow: true, music: true, shelf: true, qq: true, wechat: true, qqMail: true };
-  assert.equal(resolveIslandPage("music", all), "music");
+  const all = { todo: true, borrow: true, shelf: true, qq: true, wechat: true, qqMail: true };
+  assert.equal(resolveIslandPage("shelf", all), "shelf");
   assert.equal(resolveIslandPage("todo", { ...all, todo: false }), "borrow");
-  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false, music: false }), "shelf");
-  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false, music: false, shelf: false }), "qq");
+  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false }), "shelf");
+  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false, shelf: false }), "qq");
   // The messages page stays while any one of its sources is on.
   assert.equal(isPageEnabled("qq", { ...all, qq: false, wechat: false }), true);
-  const none = { todo: false, borrow: false, music: false, shelf: false, qq: false, wechat: false, qqMail: false };
+  const none = { todo: false, borrow: false, shelf: false, qq: false, wechat: false, qqMail: false };
   assert.equal(isPageEnabled("qq", none), false);
   assert.equal(resolveIslandPage("todo", none), null);
   assert.equal(resolveMessageSource("qq", { ...all, qq: false }), "wechat");
@@ -91,10 +91,10 @@ test("the borrow page fits whole rows, one row pitch apart", () => {
 test("a plugin's page is a page of its own, and disappears with the plugin", async () => {
   const { isPageEnabled, isPluginPage, pluginPageId, pluginPagesFrom, resolveIslandPage } = await import("../../src/windows/island/features.ts");
   const page = { page: "plugin:activity-progress", id: "activity-progress", name: { "zh-CN": "任务进度", en: "Task progress" }, icon: "gauge", rows: 2, actions: 1, attention: true };
-  const features = { todo: true, borrow: true, music: true, shelf: true, qq: true, wechat: true, qqMail: true, pluginPages: [page] };
+  const features = { todo: true, borrow: true, shelf: true, qq: true, wechat: true, qqMail: true, pluginPages: [page] };
   assert.equal(pluginPageId("activity-progress"), "plugin:activity-progress");
   assert.equal(isPluginPage("plugin:activity-progress"), true);
-  assert.equal(isPluginPage("music"), false);
+  assert.equal(isPluginPage("shelf"), false);
   assert.equal(isPageEnabled(page.page, features), true);
   assert.equal(resolveIslandPage(page.page, features), page.page);
   // Switching the plugin off must land on a built-in page, not on a blank island.
@@ -136,9 +136,9 @@ test("only enabled plugins that declare a page get one", async () => {
 
 test("a page that gets switched off falls back to one still on", async () => {
   const { resolveIslandPage } = await import("../../src/windows/island/features.ts");
-  const all = { todo: true, borrow: true, music: true, shelf: true, qq: true, wechat: true, qqMail: true };
+  const all = { todo: true, borrow: true, shelf: true, qq: true, wechat: true, qqMail: true };
   assert.equal(resolveIslandPage("borrow", all), "borrow");
   assert.equal(resolveIslandPage("borrow", { ...all, borrow: false }), "todo");
-  assert.equal(resolveIslandPage("borrow", { ...all, borrow: false, todo: false }), "music");
-  assert.equal(resolveIslandPage("music", all), "music");
+  assert.equal(resolveIslandPage("borrow", { ...all, borrow: false, todo: false }), "shelf");
+  assert.equal(resolveIslandPage("shelf", all), "shelf");
 });

@@ -19,9 +19,6 @@ export const TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT = 352;
 export const TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT = 424;
 // Room below the new-task field for a six-week date picker, plus the panel's bottom inset.
 export const TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT = 440;
-export const MUSIC_EXPANDED_ISLAND_HEIGHT = 320;
-// The vinyl style needs more height for a record of a useful size above the full-width transport.
-export const MUSIC_VINYL_EXPANDED_ISLAND_HEIGHT = 400;
 // One single-line row (32) and the gap below it (6).
 export const TODO_ROW_HEIGHT = 38;
 export const TODO_GROW_START_ROWS = 2;

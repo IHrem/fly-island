@@ -6,7 +6,7 @@ export type CollapsedAvailability = Readonly<Record<CollapsedItem, boolean>>;
  * What the collapsed island shows: the first of `order` that has something to show (`has`).
  * A todo only takes its place in the order once the user has started one (`todoStarted`); an
  * unstarted todo (a rotating title or the remaining count) shows only when nothing else has
- * anything, so a running agent or a lyric line is not hidden behind "3 todos left".
+ * anything, so a running agent is not hidden behind "3 todos left".
  */
 export function pickCollapsedItem(
   order: readonly CollapsedItem[],

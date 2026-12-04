@@ -31,7 +31,6 @@ export type PluginPageInfo = {
 export type IslandFeatures = {
   todo: boolean;
   borrow: boolean;
-  music: boolean;
   shelf: boolean;
   qq: boolean;
   wechat: boolean;
@@ -55,7 +54,7 @@ export type IslandFeatures = {
   pluginPages?: readonly PluginPageInfo[];
 };
 
-const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "music", "shelf", "qq", "agents", "translation", "battery", "offWorkCountdown", "history"];
+const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "shelf", "qq", "agents", "translation", "battery", "offWorkCountdown", "history"];
 
 /** The page id of a plugin's page; the plugin id is namespaced so it can never meet a built-in. */
 export function pluginPageId(id: string): PluginPage {

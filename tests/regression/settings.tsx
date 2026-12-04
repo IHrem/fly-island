@@ -18,7 +18,6 @@ import { checkTodoRotation } from "./settingsTodoRotation";
 import { checkTodoIcons } from "./settingsTodoIcons";
 import { checkTodoFileSync } from "./settingsTodoFileSync";
 import { checkMessagePreview } from "./settingsMessagePreview";
-import { checkMusicShortcuts } from "./settingsMusicShortcuts";
 import { checkClockWeatherSettingsPage, prepareClockWeatherSettings } from "./clockWeatherSettings";
 import { PLUGINS_ENABLED } from "../../src/features/releaseFlags.ts";
 const query = new URLSearchParams(location.search);
@@ -47,9 +46,6 @@ localStorage.setItem("fly-island-qq-notification-access-requested", "true");
 localStorage.removeItem("fly-island-agent-approval");
 localStorage.removeItem("fly-island-agent-sounds");
 localStorage.removeItem("fly-island-detached-settings");
-localStorage.removeItem("fly-island-music-shortcuts");
-// The player order as the old Music page saved it.
-localStorage.setItem("fly-island-music-sources", JSON.stringify([{ id: "Spotify.exe", label: "Spotify" }, { id: "QQMusic", label: "QQ音乐" }]));
 
 const root = createRoot(document.getElementById("root")!);
 const mount = () => root.render(<StrictMode><I18nProvider><SettingsWindow /></I18nProvider></StrictMode>);
@@ -119,7 +115,7 @@ if (!automated) {
       // Appearance 16 -> 19: the page text colour row and the whole-look presets (empty state + name row); 24 -> 28: idle text, pending display, auto min/max.
       // General: v3.2.6 adds game mode's "still show notifications"; appearance +3 open and collapsed corners.
       // Todos has two icon rows: the built-in choices and the custom SVG.
-      const maxRows = category === "agents" ? 16 : category === "general" ? 20 : category === "appearance" ? 29 : category === "shelf" ? 3 : category === "todos" ? 11 : category === "music" ? 12 : 8;
+      const maxRows = category === "agents" ? 16 : category === "general" ? 20 : category === "appearance" ? 29 : category === "shelf" ? 3 : category === "todos" ? 11 : 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("贴边圆角"))!;
         const toggle = row.querySelector<HTMLInputElement>("[role='switch']")!;
@@ -269,25 +265,7 @@ if (!automated) {
     const approvalSwitch = agentRow("在岛上允许或拒绝 Agent 的操作")?.querySelector<HTMLInputElement>("[role='switch']");
     check(approvalSwitch && !approvalSwitch.checked, "Approving on the island sits on the sessions page, off by default");
 
-    // Settings → Music → Player order: the saved order, new players added after it, each one's
-    // state, and moving a row saves the old format.
-    await openPage("music"); await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
-    check(document.querySelector(".editor-panel")?.textContent?.includes("播放器兼容性") &&
-      document.querySelector(".editor-panel")?.textContent?.includes("21.10.2962.0") &&
-      document.querySelector(".editor-panel")?.textContent?.includes("网易云需要安装进度插件"), "Music settings lists detected players and compatibility status using settings rows");
-    const players = () => [...document.querySelectorAll<HTMLElement>(".reorder-list__item")].map((row) => row.querySelector(".reorder-list__name")?.textContent);
-    const hints = [...document.querySelectorAll<HTMLElement>(".reorder-list__hint")].map((hint) => hint.textContent);
-    check(players().join() === "Spotify,QQ音乐,网易云音乐" && hints.join() === "没有打开,已打开,正在播放",
-      `The Music page lists the saved player order, then newly seen players, with their state (${players().join()} / ${hints.join()})`);
-    await act(async () => {
-      document.querySelectorAll<HTMLElement>(".reorder-list__handle")[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
-    });
-    const savedPlayers = JSON.parse(localStorage.getItem("fly-island-music-sources") ?? "[]") as { id: string; label: string }[];
-    check(players().join() === "Spotify,网易云音乐,QQ音乐" && savedPlayers.map((source) => source.id).join() === "Spotify.exe,cloudmusic.exe,QQMusic"
-      && savedPlayers[1].label === "网易云音乐", "Moving a player saves the order in the same key and format");
-
     // Shortcuts: the recorder reads the physical key (Shift+1 gives "!" and Chinese input
-    await checkMusicShortcuts(check, openPage);
     // gives "Process"), and another part of the page saving later keeps the new keys.
     // In the app, clicking into a window that was not active makes WebView2 put the focus
     // back where it was before (wry's WM_SETFOCUS handler), so the keys arrive somewhere

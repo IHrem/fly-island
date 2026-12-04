@@ -11,7 +11,6 @@ import { AgentSessionsPanel } from "../../src/features/agent-status/AgentSession
 import type { AgentSessionSummary } from "../../src/features/agent-status/api";
 import type { AgentSessionGroup, AgentSessionView } from "../../src/features/appearance/types";
 import { getExpandedIslandHeight } from "../../src/windows/island/expandedHeight";
-import { DEFAULT_MEDIA_STATE } from "../../src/features/media/mediaState";
 
 const SETTINGS_STORAGE_KEY = "fly-island-settings";
 
@@ -115,7 +114,6 @@ mockIPC((command, payload) => {
       return { status: "connected", usage: { remaining: 240, total: 500, updatedAt: now } };
     case "set_island_interaction": interaction = args; return "disabled";
     case "get_island_top_attachment": return true;
-    case "get_media_state": return { ...DEFAULT_MEDIA_STATE, updatedAt: now };
     case "get_audio_level": return { active: false, peak: 0, updatedAt: now };
     case "get_file_shelf": return { items: [] };
     case "get_qq_notification_state": return { revision: 1, enabled: false, status: "off", items: [], error: null };
@@ -302,8 +300,7 @@ try {
       page: "agents",
       todoPageMode: "today",
       todos: [],
-      hasMediaCommandError: false,
-      messageSource: "qq",
+        messageSource: "qq",
       isReadingMail: false,
       maxPanelHeight: 490,
       borrowVisibleRows: 4,

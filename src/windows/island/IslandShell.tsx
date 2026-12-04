@@ -7,7 +7,6 @@ import type { BatteryAlert } from "../../features/device-battery/lowBattery";
 import type { QuotaAlert } from "../../features/agent-status/quotaAlerts";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import type { CollapsedItem, CollapsedSlot, IslandCornerShape, IslandShape, Material, PageButtonStyle, PageDot, TuckStyle } from "../../features/appearance/types";
-import type { MediaState } from "../../features/media/api";
 import type { MessagePreview, MessageSource } from "../../features/messages/messagePreview";
 import type { MailController } from "../../features/messages/mail/MailPanel";
 import type { QQNotificationsController } from "../../features/messages/qq-notifications/QQNotifications";
@@ -28,7 +27,6 @@ import { useIslandPreparing } from "./useIslandPreparing";
 import { useMotionLayer } from "./useMotionLayer";
 import { useCollapsedWheelSwitch } from "./useCollapsedWheelSwitch";
 import { usePageFadeIn } from "./usePageFadeIn";
-import type { LyricsSettings } from "../../features/media/lyrics/useLyrics";
 import type { TodoTimer } from "../../features/todos/timer";
 import type { TodoRotationDisplay } from "./CollapsedTodoContent";
 import type { TodoIconDisplay } from "../../features/todos/icons/todoIconSettings";
@@ -78,22 +76,16 @@ type IslandShellProps = {
   todoRotation?: TodoRotationDisplay | null;
   collapsedTodoCount: number | null;
   todoBadge?: TodoIconDisplay | null;
-  /** Which of the agent, the lyric line and a todo the collapsed island's text shows, if any. */
+  /** Which of the agent and a todo the collapsed island's text shows, if any. */
   collapsedItem: CollapsedItem | null;
   /** Scrolling over the collapsed island: the next (1) or previous (-1) item for its text. */
   onSwitchCollapsedItem?: (direction: 1 | -1) => void;
-  collapsedLyrics?: import("../../features/media/lyrics/lrc").LyricLine[] | null;
-  lyricsPreview?: boolean;
   collapsedLayout: readonly CollapsedSlot[];
   battery?: BatterySnapshot | null;
   batteryEstimate?: BatteryPowerEstimate | null;
   batteryDisplay: BatteryDisplayMode;
   batteryReadoutStyle: BatteryReadoutStyle;
   collapsedOrder?: readonly CollapsedSlot[];
-  /** The playing song's cover for the collapsed island, or null when it is not shown. */
-  collapsedCover: string | null;
-  /** Where the collapsed island's lyric line comes from. */
-  lyricsSettings: LyricsSettings & { lyricsOffsetMs: number };
   /** Order of the header's page dots, and saving a new one after a drag. */
   pageOrder: PageDot[];
   pageButtonStyle: PageButtonStyle;
@@ -102,7 +94,6 @@ type IslandShellProps = {
   agentSession: AgentSession | null;
   /** Agent sessions still working, shown in place of the tuck dot while the AI Agent switch is on. */
   activeAgentSessionCount: number;
-  mediaState: MediaState;
   agentVisualState: AgentVisualState;
   agentStatusLabel: string;
   /** Modules switched on; the header and collapsed bar hide the rest. */
@@ -174,22 +165,17 @@ export function IslandShell({
   todoBadge,
   collapsedItem,
   onSwitchCollapsedItem,
-  collapsedLyrics,
-  lyricsPreview,
   collapsedLayout,
   battery,
   batteryEstimate,
   batteryDisplay,
   batteryReadoutStyle,
   collapsedOrder,
-  collapsedCover,
-  lyricsSettings,
   pageOrder,
   pageButtonStyle,
   onPageOrderChange,
   agentSession,
   activeAgentSessionCount,
-  mediaState,
   agentVisualState,
   agentStatusLabel,
   features,
@@ -220,7 +206,7 @@ export function IslandShell({
   const { handleGlassPointerMove, resetGlassPointer } = useGlassPointer(isLiquidGlass);
   const isPreparing = useIslandPreparing(isExpanded);
   const islandRef = useRef<HTMLElement>(null);
-  const wheelSwitches = !isExpanded && !isTucked && !preview && !quotaAlert && !batteryAlert && !lyricsPreview;
+  const wheelSwitches = !isExpanded && !isTucked && !preview && !quotaAlert && !batteryAlert;
   useCollapsedWheelSwitch(islandRef, wheelSwitches ? onSwitchCollapsedItem ?? null : null);
   const tuckMorphClass = useTuckMorph(isTucked, tuckStyle);
   const contentRef = usePageFadeIn<HTMLDivElement>(page, mode);
@@ -251,8 +237,6 @@ export function IslandShell({
     else if (collapsedTodoCount !== null) collapsedLabel = collapsedTodoCount === 0 ? t.island.allTodosDone : t.island.pendingTodos(collapsedTodoCount);
   } else if (showCollapsedText && collapsedItem === "agent" && agentSession) {
     collapsedLabel = t.island.agentSession(agentSession.label, agentSession.title);
-  } else if (showCollapsedText && collapsedItem === "lyrics") {
-    collapsedLabel = t.island.collapsedLyricsLabel;
   }
   return (
     <section
@@ -335,20 +319,14 @@ export function IslandShell({
             collapsedTodoCount={collapsedTodoCount}
             todoBadge={todoBadge}
             collapsedItem={collapsedItem}
-            collapsedLyrics={collapsedLyrics}
-            lyricPreviewText={lyricsPreview ? t.settings.lyrics.widthSample : undefined}
             collapsedLayout={collapsedLayout}
             battery={battery}
             batteryEstimate={batteryEstimate}
             batteryDisplay={batteryDisplay}
             batteryReadoutStyle={batteryReadoutStyle}
             collapsedOrder={collapsedOrder}
-            collapsedCover={collapsedCover}
-            lyricsSettings={lyricsSettings}
             agentSession={agentSession}
             agentSessionCount={features.agents ? activeAgentSessionCount : null}
-            mediaState={mediaState}
-            showMusic={features.music}
             shelfCount={shelfCount}
             quotaAlert={quotaAlert}
             batteryAlert={batteryAlert}

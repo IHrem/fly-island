@@ -12,7 +12,6 @@ import { DEFAULT_SCREENSHOT_SETTINGS, type ScreenshotSettings } from "../../feat
 import { useScreenshotSettings, updateScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
 import { buildShortcutFromEvent } from "../../utils/shortcut";
 import { useTranslationSettings } from "../../features/translation/useTranslationSettings";
-import { useMusicShortcuts } from "../../features/media/useMusicShortcuts";
 import type { IslandSettings } from "../../features/appearance/types";
 import { useTranslation } from "../../i18n";
 import { useSettingsShortcutOwners } from "./useSettingsShortcutOwners";
@@ -31,8 +30,8 @@ export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssu
   const config = useScreenshotSettings();
   const issue = suppliedIssue ?? config.shortcutIssue;
   const resolveIssue = () => { updateScreenshotSettings({ shortcutIssue: null }); onIssueResolved(); };
-  const [translation] = useTranslationSettings(), [music] = useMusicShortcuts();
-  const owners = useSettingsShortcutOwners(settings, translation, music);
+  const [translation] = useTranslationSettings();
+  const owners = useSettingsShortcutOwners(settings, translation);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [available, setAvailable] = useState(false);

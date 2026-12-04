@@ -3,58 +3,8 @@
 import type { AgentSessionSummary } from "../../src/features/agent-status/api";
 import type { BorrowRecord } from "../../src/features/borrow/types";
 import type { FileShelfItem } from "../../src/features/file-shelf/api";
-import type { MediaState } from "../../src/features/media/api";
-import { DEFAULT_MEDIA_STATE } from "../../src/features/media/mediaState";
 
 const now = Date.now();
-const svg = (body: string) =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`)}`;
-
-/** A cover with a warm gradient and a few shapes, so blur and tint have something to work with. */
-export const COVER = svg(
-  '<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#f6b26b"/><stop offset=".55" stop-color="#c2557a"/><stop offset="1" stop-color="#3b3a7a"/></linearGradient></defs>' +
-    '<rect width="100" height="100" fill="url(#g)"/><circle cx="68" cy="34" r="20" fill="#ffe2a8" opacity=".85"/><path d="M0 78 Q30 58 55 76 T100 70 V100 H0Z" fill="#231942" opacity=".7"/>',
-);
-
-export type TourMedia = "playing" | "paused" | "nocover" | "long" | "nolyrics" | "none" | "audioOnly";
-
-const LONG_TITLE = "This Is a Very Long Song Title That Keeps Going (Live at the Royal Albert Hall, 2019 Remaster)";
-
-export function tourMediaState(kind: TourMedia, withSession = false): MediaState {
-  if (kind === "none") return { ...DEFAULT_MEDIA_STATE, updatedAt: now };
-  if (kind === "audioOnly") return { ...DEFAULT_MEDIA_STATE, audioActive: true, audioPeak: 0.5, playbackStatus: "playing", updatedAt: Date.now() };
-  return {
-    ...DEFAULT_MEDIA_STATE,
-    available: true,
-    audioActive: kind !== "paused",
-    playbackStatus: kind === "paused" ? "paused" : "playing",
-    title: kind === "long" ? LONG_TITLE : kind === "nolyrics" ? "七里香" : "晴天",
-    artist: kind === "long" ? "The Extraordinarily Long-Named Orchestra and Friends" : "周杰伦",
-    album: "叶惠美",
-    thumbnail: kind === "nocover" ? null : COVER,
-    positionMs: 62_000,
-    durationMs: 269_000,
-    canNext: true,
-    canPrevious: true,
-    sourceApp: "QQ音乐",
-    ...(withSession ? {
-      activeSessionId: "QQ音乐",
-      sessions: [{ id: "QQ音乐", label: "QQ音乐", playing: kind !== "paused" }],
-    } : {}),
-    updatedAt: Date.now(),
-  };
-}
-
-export const TOUR_LRC = [
-  "[00:50.00]故事的小黄花",
-  "[00:55.00]从出生那年就飘着",
-  "[01:00.00]童年的荡秋千",
-  "[01:05.00]随记忆一直晃到现在",
-  "[01:10.00]吹着前奏望着天空",
-  "[01:15.00]我想起花瓣试着掉落",
-].join("\n");
-export const TOUR_TRANSLATION = TOUR_LRC.replace(/(\])[^\n]+/g, "$1示例翻译");
-
 /** One item out and one item back, so the borrow page shows both states of a row. */
 export const TOUR_BORROW: BorrowRecord[] = [
   { id: "b1", item: "《设计心理学》", quantity: 1, borrower: "小林", returned: false, createdAt: now - 90_000 },

@@ -1,5 +1,4 @@
 // Reading saved settings, part 3 (normalizeSettings in settings.ts): behaviour and modules.
-import { normalizeLyricsSettings } from "../media/lyrics/lyricsSettings.ts";
 import { normalizeBatteryPreferences } from "../battery/preferences.ts";
 import { normalizeTodoIcon } from "../todos/index.ts";
 import { DEFAULT_SETTINGS } from "./settingsDefaults.ts";
@@ -10,7 +9,7 @@ import { normalizeCollapsedHidden, normalizeCollapsedLayout } from "./collapsedL
 import { normalizeIdleText, normalizeTodoPendingDisplay } from "./idleText.ts";
 import { TODO_ROTATION_SECONDS, TODO_SCROLL_SPEED, MESSAGE_PREVIEW_SECONDS, MESSAGE_EXPAND_MAX_WIDTH, MESSAGE_EXPAND_MAX_HEIGHT, MESSAGE_EXPAND_SECONDS, GAME_NOTICE_SECONDS } from "./settingsLimits.ts";
 
-/** Todos, tucking and opening, module switches, the file shelf and lyrics. */
+/** Todos, tucking and opening, module switches and the file shelf. */
 export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null | undefined) {
   const autoTuck = typeof settings?.autoTuck === "boolean" ? settings.autoTuck : DEFAULT_SETTINGS.autoTuck;
   const todoIcon = normalizeTodoIcon({ style: settings?.todoIconStyle, svg: settings?.customTodoIconSvg, svgs: settings?.customTodoIconSvgs });
@@ -73,27 +72,20 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     // Module switches: anything but an explicit false keeps the module on.
     todoEnabled: settings?.todoEnabled !== false,
     ...normalizeBatteryPreferences(settings),
-    musicEnabled: settings?.musicEnabled !== false,
-    musicWaveformPlayingOnly: settings?.musicWaveformPlayingOnly === true,
-    musicPageStyle: oneOf(["classic", "vinyl"] as const, settings?.musicPageStyle, DEFAULT_SETTINGS.musicPageStyle),
     agentStatusEnabled: settings?.agentStatusEnabled !== false,
     agentTitleEnabled: settings?.agentTitleEnabled !== false,
     shelfEnabled: settings?.shelfEnabled !== false,
     translationEnabled: settings?.translationEnabled !== false,
     shelfAutoCleanupDays: oneOf(SHELF_CLEANUP_DAYS, settings?.shelfAutoCleanupDays, DEFAULT_SETTINGS.shelfAutoCleanupDays),
-    ...normalizeLyricsSettings(settings),
     mailEnabled: settings?.mailEnabled !== false,
     autoCopyOtp: typeof settings?.autoCopyOtp === "boolean" ? settings.autoCopyOtp : DEFAULT_SETTINGS.autoCopyOtp,
     collapsedPriority: normalizeOrder(settings?.collapsedPriority, COLLAPSED_ITEMS),
-    collapsedShowCover: settings?.collapsedShowCover !== false,
     collapsedLayout: normalizeCollapsedLayout(settings?.collapsedLayout),
     collapsedHidden: normalizeCollapsedHidden(settings?.collapsedHidden),
     pageOrder: normalizeOrder(settings?.pageOrder, PAGE_DOTS),
     // Selected activities pause automatic tucking only with an explicit boolean setting.
     keepVisibleWhileAgentRunning: typeof settings?.keepVisibleWhileAgentRunning === "boolean"
       ? settings.keepVisibleWhileAgentRunning : DEFAULT_SETTINGS.keepVisibleWhileAgentRunning,
-    keepVisibleWhileLyrics: typeof settings?.keepVisibleWhileLyrics === "boolean"
-      ? settings.keepVisibleWhileLyrics : DEFAULT_SETTINGS.keepVisibleWhileLyrics,
     keepVisibleWhileTodoRunning: typeof settings?.keepVisibleWhileTodoRunning === "boolean"
       ? settings.keepVisibleWhileTodoRunning : DEFAULT_SETTINGS.keepVisibleWhileTodoRunning,
   } satisfies Partial<IslandSettings>;

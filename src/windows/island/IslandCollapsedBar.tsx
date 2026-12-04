@@ -12,15 +12,10 @@ import { QuotaAlertPopup } from "../../features/agent-status/QuotaAlertPopup";
 import type { AgentSession } from "../../features/agent-status/session";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import type { CollapsedItem, CollapsedSlot } from "../../features/appearance/types";
-import type { MediaState } from "../../features/media/api";
-import { CollapsedLyric } from "../../features/media/CollapsedLyric";
-import type { LyricsSettings } from "../../features/media/lyrics/useLyrics";
-import type { LyricLine } from "../../features/media/lyrics/lrc";
 import { CollapsedMessageContent } from "../../features/messages/CollapsedMessageContent";
 import { MessageSourceIcon } from "../../features/messages/MessageSourceIcon";
 import { MessageNoticeReader } from "../../features/messages/MessageNoticeReader";
 // After CollapsedMessageContent, matching the original stylesheet order.
-import { MusicWaveButton } from "../../features/media/MusicWaveButton";
 import { isOfficeSource, messagePreviewText, type MessagePreview, type MessageSource } from "../../features/messages/messagePreview";
 import { openOfficeClient } from "../../features/messages/office-im/useOfficeIm";
 import type { MailController } from "../../features/messages/mail/MailPanel";
@@ -67,10 +62,8 @@ type IslandCollapsedBarProps = {
   todoRotation?: TodoRotationDisplay | null;
   collapsedTodoCount: number | null;
   todoBadge?: TodoIconDisplay | null;
-  /** Which of the agent, the lyric line and a todo the text shows (Settings → Appearance), if any. */
+  /** Which of the agent and a todo the text shows (Settings → Appearance), if any. */
   collapsedItem: CollapsedItem | null;
-  collapsedLyrics?: LyricLine[] | null;
-  lyricPreviewText?: string;
   /** Where the text and each status icon sit, left to right (Settings → Appearance). */
   collapsedLayout: readonly CollapsedSlot[];
   battery?: BatterySnapshot | null;
@@ -78,18 +71,12 @@ type IslandCollapsedBarProps = {
   batteryDisplay: BatteryDisplayMode;
   batteryReadoutStyle: BatteryReadoutStyle;
   collapsedOrder?: readonly CollapsedSlot[];
-  /** The playing song's cover, or null when it is not shown. */
-  collapsedCover: string | null;
-  lyricsSettings: LyricsSettings & { lyricsOffsetMs: number };
   agentSession: AgentSession | null;
   /**
    * Agent sessions still working, shown where the tuck dot was; null while the AI Agent switch
    * is off, which keeps the tuck dot.
    */
   agentSessionCount: number | null;
-  mediaState: MediaState;
-  /** False while music is switched off, which hides the waveform button. */
-  showMusic: boolean;
   /** Files on the shelf, or null when the count is not shown. */
   shelfCount: number | null;
   /** Claude's or Codex's usage reaching the alert level, or resetting; it takes the place of the text while shown. */
@@ -104,7 +91,7 @@ type IslandCollapsedBarProps = {
   onTuck: () => void;
 };
 
-/** The collapsed island: agent pulse, todo or message summary, mail badge, music button and tuck handle. */
+/** The collapsed island: agent pulse, todo or message summary, mail badge and tuck handle. */
 export function IslandCollapsedBar({
   qqMail,
   qqNotifications,
@@ -128,20 +115,14 @@ export function IslandCollapsedBar({
   collapsedTodoCount,
   todoBadge,
   collapsedItem,
-  collapsedLyrics = null,
-  lyricPreviewText,
   collapsedLayout,
   battery,
   batteryEstimate,
   batteryDisplay,
   batteryReadoutStyle,
   collapsedOrder = collapsedLayout,
-  collapsedCover,
-  lyricsSettings,
   agentSession,
   agentSessionCount,
-  mediaState,
-  showMusic,
   shelfCount,
   quotaAlert = null,
   batteryAlert = null,
@@ -168,7 +149,6 @@ export function IslandCollapsedBar({
   const updatePending = useUpdatePending();
   const { didDragRef, prepareWindowDrag, handleWindowDragMove, cancelWindowDrag } =
     useWindowDragGesture(isTucked || positionLocked, onWindowDragStart);
-  const isMusicPlaying = mediaState.playbackStatus === "playing";
   const pulseClassName = [
     "island__pulse",
     `island__pulse--agent-${agentVisualState}`,
@@ -269,7 +249,6 @@ export function IslandCollapsedBar({
             {quotaAlert ? (
               <QuotaAlertPopup alert={quotaAlert} />
             ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : <>
-            {collapsedCover && showCollapsedText && <img className="collapsed-cover" src={collapsedCover} alt="" draggable={false} />}
             {showCollapsedText && brandText !== null && collapsedItem !== "centeredClock" && (
               <span className="island__brand">{brandText}</span>
             )}
@@ -283,9 +262,6 @@ export function IslandCollapsedBar({
                 )}
                 <span className="island__agent-session-title">{shownAgent.title}</span>
               </span>
-            )}
-            {showCollapsedText && collapsedItem === "lyrics" && (
-              <CollapsedLyric mediaState={mediaState} lyricsSettings={lyricsSettings} lines={collapsedLyrics} active={!isExpanded} previewText={lyricPreviewText} />
             )}
             {showCollapsedText && collapsedItem === "todo" && collapsedTaskTitle && (todoTimer && !todoRotation ? (
               <span className={`island__active-task island__active-task--timed${isTodoTimerEndingSoon(todoTimer) ? " island__active-task--ending" : ""}`} key={collapsedTaskTitle}>
@@ -322,16 +298,6 @@ export function IslandCollapsedBar({
         <Inbox size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
         <span>{shelfCount}</span>
       </button>
-      ),
-    music: showMusic && (
-      <MusicWaveButton
-        isAvailable={mediaState.available || mediaState.audioActive}
-        isPlaying={isMusicPlaying}
-        audioPeak={mediaState.audioPeak}
-        volume={mediaState.volume}
-        label={t.island.openMusic}
-        onClick={() => onOpenPage("music")}
-      />
       ),
     battery: battery && (
       <BatteryStatusButton

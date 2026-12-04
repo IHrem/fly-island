@@ -7,8 +7,8 @@ import { DEFAULT_SETTINGS } from "../../src/features/appearance/settings.ts";
 
 const original = { mode: "expanded", page: "todo", isTucked: false, retractsAfterPeek: true, peekRetractDelayMs: 500 };
 const idle = { hovering: false, interacted: false, blocked: false };
-const pageModes = { todoPanel: "todo", agentsPanel: "agents", batteryPanel: "battery", offWorkCountdownPanel: "offWorkCountdown", musicPanel: "music" };
-const modes = ["expanded", "collapsed", "tucked", "lyrics", "todoIcon", "collapsedMin", "collapsedMax", "centeredClock", "message", ...Object.keys(pageModes)];
+const pageModes = { todoPanel: "todo", agentsPanel: "agents", batteryPanel: "battery", offWorkCountdownPanel: "offWorkCountdown" };
+const modes = ["expanded", "collapsed", "tucked", "todoIcon", "collapsedMin", "collapsedMax", "centeredClock", "message", ...Object.keys(pageModes)];
 
 test("appearance controls preview their affected shape, with no requests for unchanged or behavioral data", () => {
   for (const patch of [{ topEdgeShoulders: true }, { topEdgeShoulderSize: 20 }, { opacity: 80 }, { pulseColor: "#123456" }, { collapsedLayout: [...DEFAULT_SETTINGS.collapsedLayout].reverse() }]) {
@@ -59,16 +59,12 @@ test("auto width previews take a draft bound over saved settings, without changi
   assert.equal(previewCollapsedWidth(null, settings), undefined);
 });
 
-test("feature appearance requests target their own content without duplicating lyric-width requests", () => {
+test("feature appearance requests target their own content and leave behavioral data alone", () => {
   for (const [key, value, mode] of [
     ["todoVisibleRows", DEFAULT_SETTINGS.todoVisibleRows + 1, "todoPanel"],
     ["todoScrollSpeed", DEFAULT_SETTINGS.todoScrollSpeed + 1, "todoIcon"],
     ["agentVisibleRows", DEFAULT_SETTINGS.agentVisibleRows + 1, "agentsPanel"],
-    ["musicPageStyle", "vinyl", "musicPanel"],
-    ["musicWaveformPlayingOnly", !DEFAULT_SETTINGS.musicWaveformPlayingOnly, "collapsed"],
-    ["lyricMarquee", !DEFAULT_SETTINGS.lyricMarquee, "lyrics"],
     ["messageExpandMaxWidth", DEFAULT_SETTINGS.messageExpandMaxWidth + 20, "message"],
-    ["collapsedLyricsWidth", 340, undefined],
     ["messageExpandSeconds", DEFAULT_SETTINGS.messageExpandSeconds + 1, undefined],
   ]) {
     assert.equal(featurePreviewMode(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, [key]: value }), mode);
@@ -94,7 +90,7 @@ test("restore only while idle, unblocked and still in the preview target", () =>
   for (const key of Object.keys(idle)) {
     assert.equal(shouldRestorePreview(target, target, { ...idle, [key]: true }), false);
   }
-  for (const patch of [{ page: "music" }, { isTucked: false }, { mode: "expanded" }]) {
+  for (const patch of [{ page: "shelf" }, { isTucked: false }, { mode: "expanded" }]) {
     assert.equal(shouldRestorePreview(target, { ...target, ...patch }, idle), false);
   }
 });

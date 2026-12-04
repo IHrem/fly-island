@@ -11,7 +11,7 @@ export type PreviewSnapshot = {
 };
 
 const PREVIEW_PAGES: Partial<Record<PanelPreviewMode, IslandPage>> = {
-  todoPanel: "todo", agentsPanel: "agents", batteryPanel: "battery", offWorkCountdownPanel: "offWorkCountdown", musicPanel: "music",
+  todoPanel: "todo", agentsPanel: "agents", batteryPanel: "battery", offWorkCountdownPanel: "offWorkCountdown",
 };
 
 export function panelPreviewPage(mode: PanelPreviewMode | null) {

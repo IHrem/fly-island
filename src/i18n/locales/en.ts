@@ -11,7 +11,6 @@ import * as battery from "../sections/battery.ts";
 import * as agent from "../sections/agent.ts";
 import * as notebook from "../sections/notebook.ts";
 import * as archive from "../sections/archive.ts";
-import * as music from "../sections/music.ts";
 import * as todo from "../sections/todo.ts";
 import * as borrow from "../sections/borrow.ts";
 import * as clipboard from "../sections/clipboard.ts";
@@ -42,7 +41,6 @@ const en: Translations = {
 
   archive: archive.en,
 
-  music: music.en,
 
   todo: todo.en,
 

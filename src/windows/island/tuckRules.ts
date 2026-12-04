@@ -21,9 +21,8 @@ export type TuckState = {
 
 /**
  * Brings an island that tucked itself back out once something it should stay visible for
- * starts (a song with lyrics, an agent, a todo timer). Without this a switch like "Lyrics are
- * showing" only stopped the next tuck, and an island that had already tucked while nothing
- * played stayed a line through the whole song.
+ * starts (a running agent, a todo timer). Without this such a switch only stopped the next
+ * tuck, and an island that had already tucked stayed a line through the whole activity.
  */
 export function revealsForKeepVisible(state: TuckState): boolean {
   return state.isTucked && state.tuckedAutomatically && state.keepVisible && !state.isPreviewing && !state.gameHolds;

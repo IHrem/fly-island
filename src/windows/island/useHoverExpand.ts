@@ -4,7 +4,7 @@ import type { IslandMode } from "./types";
 import { isIslandPickerOpen } from "../../lib/islandPicker";
 
 // Controls on the collapsed island that act on their own (message preview, mail,
-// music). Resting on them must not open the panel over them.
+// the shelf count). Resting on them must not open the panel over them.
 const OWN_ACTION_SELECTOR = ".island__collapsed button:not(.island__open-button):hover";
 
 type HoverExpandOptions = {

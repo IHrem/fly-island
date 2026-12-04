@@ -81,7 +81,7 @@ export function formatTemperature(temperature: number) { return `${Math.round(te
 /**
  * Manual width: the user's width is the whole island. The time and weather share it with the text
  * (side space 36 and at least 64 for the text); when they do not fit, the weather goes first, then
- * the time. Other slots (mail, music…) are not counted here.
+ * the time. Other slots (mail, agents…) are not counted here.
  */
 export function fitClockWeather(width: number, clock: boolean, weather: boolean, fontScale = 1) {
   const room = width - 36 - 64 * fontScale;

@@ -13,8 +13,6 @@ export type Material = "classic" | "liquidGlass" | "frostedGlass";
 export type ColorScheme = "dark" | "light" | "system";
 export type IslandFont = "system" | "pixel" | "local";
 export type PageButtonStyle = "capsule" | "icon" | "iconLabel";
-/** Expanded music page layout: the default compact cover view, or a spinning vinyl record. */
-export type MusicPageStyle = "classic" | "vinyl";
 /** Shape of the island's corners: CSS `corner-shape: squircle`, or a circular arc. */
 export type IslandCornerShape = "squircle" | "round";
 /** Notch: flush with the top edge (the original look). Capsule: a floating pill below it (islandShape.ts). */
@@ -49,17 +47,16 @@ export type AgentQuotaSource = "claudeCode" | "codex" | "dsh" | "workbuddy" | "k
 export type AgentAlertStarted = "everyTurn" | "newSession" | "off";
 /** What double-clicking a file shelf entry does. */
 export type ShelfDoubleClick = "open" | "reveal";
-/** What the collapsed island can show in its text: a running agent, the lyric line, a todo. */
-export type CollapsedItem = "agent" | "lyrics" | "todo" | "centeredClock";
+/** What the collapsed island can show in its text: a running agent, a todo, or a centred clock. */
+export type CollapsedItem = "agent" | "todo" | "centeredClock";
 /**
  * What sits on the collapsed island, in the order the user arranged it (Appearance → Collapsed
- * island): the text (pulse, cover and the agent, lyric or todo line) and the status icons —
- * the new-mail badge, files on the shelf, the music waveform, running Agent sessions (or the tuck
- * dot). Icons before the text sit on its left.
+ * island): the text (pulse and the agent or todo line) and the status icons — the new-mail badge,
+ * files on the shelf, running Agent sessions (or the tuck dot). Icons before the text sit on its left.
  */
-export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "mail" | "shelf" | "music" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown";
+export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "mail" | "shelf" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
-export type PageDot = "todo" | "borrow" | "music" | "shelf" | "translation" | "battery" | "offWorkCountdown" | "history";
+export type PageDot = "todo" | "borrow" | "shelf" | "translation" | "battery" | "offWorkCountdown" | "history";
 
 export type IslandSettings = BatteryPreferences & {
   topEdgeLayoutVersion: 1;
@@ -79,8 +76,6 @@ export type IslandSettings = BatteryPreferences & {
   collapsedAutoWidth: boolean;
   collapsedAutoWidthMin: number;
   collapsedAutoWidthMax: number;
-  /** Preferred width of the collapsed island while showing lyrics in adaptive mode. */
-  collapsedLyricsWidth: number | null;
   collapsedWidth: number;
   collapsedHeight: number;
   /** Space (px) between the collapsed island's sides and its first and last items. */
@@ -225,7 +220,6 @@ export type IslandSettings = BatteryPreferences & {
   tuckedHoverAction: TuckedHoverAction;
   // Keep the collapsed island visible during selected activities (idle timer B only).
   keepVisibleWhileAgentRunning: boolean;
-  keepVisibleWhileLyrics: boolean;
   keepVisibleWhileTodoRunning: boolean;
   /**
    * Module switches. Off hides the module on the island and stops its background work;
@@ -233,9 +227,6 @@ export type IslandSettings = BatteryPreferences & {
    */
   todoEnabled: boolean;
   borrowEnabled: boolean;
-  musicEnabled: boolean;
-  musicWaveformPlayingOnly: boolean;
-  musicPageStyle: MusicPageStyle;
   agentStatusEnabled: boolean;
   shelfEnabled: boolean;
   /** Off hides the island's translate button and releases the global translation shortcut. */
@@ -254,34 +245,13 @@ export type IslandSettings = BatteryPreferences & {
   shelfDoubleClick: ShelfDoubleClick;
   /** The collapsed island shows how many files are on the shelf. */
   shelfShowCount: boolean;
-  /** Folder of .lrc files searched for the playing song's lyrics; empty for none. */
-  lyricsFolder: string;
-  /** Lyrics not in the folder are looked up on LRCLIB. */
-  lyricsOnline: boolean;
-  /** With online lyrics, also ask Kugou and NetEase (unofficial sources). */
-  lyricsChinese: boolean;
-  /** Fill word-timed lyrics as they are sung, in both island states. */
-  lyricWordFill: boolean;
-  /** Scroll collapsed lyric lines that overflow the lyric slot. */
-  lyricMarquee: boolean;
-  /** Show a translated second lyric line on the collapsed island when available. */
-  collapsedAdditionalLyrics: boolean;
-  /** With online lyrics, also ask Apple Music for its own word-timed lyrics. */
-  lyricsAppleMusic: boolean;
-  /** The port of LX Music's local open-api, asked when that player is the media source. */
-  lyricsLxEnabled: boolean;
-  lyricsLxPort: number;
-  /** Lyrics shown this many ms later (positive) or earlier than the position Windows reports. */
-  lyricsOffsetMs: number;
   mailEnabled: boolean;
   /** Copy a newly arrived mail verification code straight to the system clipboard. */
   autoCopyOtp: boolean;
   /** Show the running agent's icon and session title on the collapsed island. */
   agentTitleEnabled: boolean;
-  /** Which of the agent, the lyric line and a todo the collapsed island shows first when several could. */
+  /** Which of the agent and a todo the collapsed island shows first when both could. */
   collapsedPriority: CollapsedItem[];
-  /** The playing song's cover on the collapsed island. */
-  collapsedShowCover: boolean;
   /** Where the text and each status icon sit on the collapsed island, left to right. */
   collapsedLayout: CollapsedSlot[];
   /** Slots dragged off the island in Appearance → On the island; never the text. */
