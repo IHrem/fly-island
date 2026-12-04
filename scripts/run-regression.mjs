@@ -103,8 +103,10 @@ export function freePort() {
 }
 
 /** A DevTools protocol session on the browser's first tab. */
-async function connect(port) {
-  const deadline = Date.now() + 15_000;
+async function connect(port, timeoutMs = 45_000) {
+  // 45s, not 15: a freshly booted CI runner unpacks Chrome and scans it with Defender first,
+  // and a cold start that missed the shorter window failed the whole run (see launchBrowser).
+  const deadline = Date.now() + timeoutMs;
   let page;
   while (!page && Date.now() < deadline) {
     try {
@@ -243,7 +245,7 @@ export async function runPage(session, url) {
 }
 
 /** A headless browser with its own profile (so its own localStorage) and a DevTools session. */
-async function launchBrowser() {
+async function launchOnce() {
   const debugPort = await freePort();
   const profile = mkdtempSync(path.join(tmpdir(), "fly-regression-"));
   // Pages that do not pick a language follow the browser's, and their checks are written
@@ -252,7 +254,10 @@ async function launchBrowser() {
   // REGRESSION_GPU=1 draws on the graphics card through Direct3D, as WebView2 does
   // (scripts/measure-island-motion.mjs --gpu); otherwise in software, the same on every machine.
   const graphics = process.env.REGRESSION_GPU ? ["--use-angle=d3d11", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"] : ["--disable-gpu"];
-  const browser = spawn(findBrowser(), ["--headless=new", ...graphics, "--no-first-run", "--no-default-browser-check", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, `--lang=${language}`, `--accept-lang=${language}`, "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+  const browser = spawn(findBrowser(), ["--headless=new", ...graphics, "--no-first-run", "--no-default-browser-check", `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, `--lang=${language}`, `--accept-lang=${language}`, "--window-size=1280,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  // A browser that dies on launch says why on stderr; `ignore` kept that out of the CI log.
+  let stderr = "";
+  browser.stderr?.on("data", (chunk) => { stderr = (stderr + chunk).slice(-2000); });
   let session;
   const stop = async () => {
     session?.close();
@@ -270,9 +275,20 @@ async function launchBrowser() {
     session = await connect(debugPort);
   } catch (error) {
     await stop();
-    throw error;
+    const detail = stderr.trim();
+    throw detail ? new Error(`${error.message}\n${findBrowser()} said: ${detail}`) : error;
   }
   return { session, stop };
+}
+
+/** A browser session; a cold CI runner occasionally misses the first launch, so try three times. */
+async function launchBrowser() {
+  for (let attempt = 1; ; attempt += 1) {
+    try { return await launchOnce(); } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`Browser launch ${attempt} failed (${error.message}); starting another.`);
+    }
+  }
 }
 
 /**
