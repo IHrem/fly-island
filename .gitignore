@@ -42,4 +42,7 @@ src-tauri/tauri.release.conf.json
 /demo.mp4
 *.vsix
 /artifacts/plugins/
+# Installers the Windows workflow copies out of src-tauri/target for upload.
+/artifacts/*.exe
+/artifacts/*.msi
 /plugins/**/target/
