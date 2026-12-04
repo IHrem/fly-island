@@ -14,11 +14,14 @@ on:
     tags:
       - "v*"
 
-# A tag or a manual run is deliberate and keeps its own slot. Branch pushes share one slot
-# and cancel each other: a cold build runs ~15 minutes, so without this a burst of commits
-# would queue that many full builds, most already obsolete by the time they start.
+# A cold build runs ~15 minutes, so a burst of commits would otherwise queue that many full
+# builds with most already obsolete before they start. Branch pushes therefore share one slot
+# and cancel each other, while a tag or a manual run gets its own slot and is never cancelled
+# by a push. The event name is part of the group for that reason: a manual dispatch on main
+# and a push to main are both `refs/heads/main`, and without it the push would kill the run
+# someone had just started on purpose.
 concurrency:
-  group: build-windows-${{ github.ref }}
+  group: build-windows-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') }}
 
 # Needed to create the draft release; nothing else writes to the repo.
