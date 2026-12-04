@@ -15,9 +15,8 @@ use super::state::{read_window_state, IslandPosition, IslandWindowState, Monitor
 use crate::win32::{self, taskbar_edge::TaskbarRect};
 
 // 720 (widest collapsed island) × 1.4 (largest collapsed scale) + room for the shoulders and shadow.
-// Keep in step with COLLAPSED_WIDTH (settingsLimits.ts), STAGE_WIDTH (noticeLayout.ts) and the
-// main window's width in tauri.conf.json; 4 more than a multiple of 8 keeps the island's edges on
-// whole device pixels.
+// Keep in step with COLLAPSED_WIDTH (settingsLimits.ts) and the main window's width in
+// tauri.conf.json; 4 more than a multiple of 8 keeps the island's edges on whole device pixels.
 pub(super) const STAGE_WINDOW_WIDTH: f64 = 1100.0;
 pub(super) const STAGE_WINDOW_HEIGHT: f64 = 460.0;
 pub(super) const DEFAULT_MARGIN_Y: f64 = 0.0;

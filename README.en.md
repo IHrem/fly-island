@@ -3,7 +3,7 @@
 
   <h1>fly-island</h1>
 
-  <p>An ultra-lightweight Dynamic Island for Windows: WeChat, QQ and mail messages, multi-session AI agents with quota rings, a music player, to-dos, clipboard history, a file shelf and more. It expands when needed and tucks away when done.</p>
+  <p>An ultra-lightweight Dynamic Island for Windows: multi-session AI agents with quota rings, a music player, to-dos, clipboard history, a file shelf and more. It expands when needed and tucks away when done.</p>
 
   <p>
     <a href="https://island.flyliu.org/">Live Preview</a>
@@ -26,7 +26,7 @@
   </p>
 
   <a href="https://island.flyliu.org/">
-    <img src="docs/assets/promo-preview.webp" alt="Fly Island promo: WeChat, QQ, DingTalk, Feishu and mail alerts, plugin market, multi-session AI agents with eight quota rings, weather and dual battery plugins, on-island approvals, file shelf, music lyrics and theme styles" width="860">
+    <img src="docs/assets/promo-preview.webp" alt="Fly Island promo: plugin market, multi-session AI agents with eight quota rings, weather and dual battery plugins, on-island approvals, file shelf, music lyrics and theme styles" width="860">
   </a>
 
   <p><sub>Click to open the live preview and try it without installing (video captions are in Chinese)</sub></p>
@@ -36,7 +36,7 @@
 
 ## What is this?
 
-fly-island is a Windows-first Dynamic Island that lives at the top of your screen. WeChat, QQ and mail messages pop up right on the island. You can see at a glance what Claude Code, Codex and other AI tools are doing and whether they need your approval. Lyrics, to-dos, clipboard history, a file shelf and quick translation live there too. It expands when you need it, tucks away when you are done, and uses about 0.2–0.5% of memory.
+fly-island is a Windows-first Dynamic Island that lives at the top of your screen. You can see at a glance what Claude Code, Codex and other AI tools are doing and whether they need your approval. Lyrics, to-dos, clipboard history, a file shelf and quick translation live there too. It expands when you need it, tucks away when you are done, and uses about 0.2–0.5% of memory.
 
 Want to try it first? The [live preview](https://island.flyliu.org/) runs the real island interface with demo data, and you can click around.
 
@@ -49,17 +49,11 @@ While working or studying I keep a to-do list in one app, music in another to bl
 
 ## Most of the time, it's tiny
 
-When you're not using it, it's just a small pill at the top of the screen: the AI task that's running, unread messages, a music visualizer and your laptop's charge. Choose what shows and in which order by dragging items in the Appearance settings.
+When you're not using it, it's just a small pill at the top of the screen: the AI task that's running, how many to-dos are left, a music visualizer and your laptop's charge. Choose what shows and in which order by dragging items in the Appearance settings.
 
-<p align="center"><img src="docs/assets/screenshots/collapsed-en.webp" alt="The collapsed island with the running AI task, unread count, music visualizer, agent count and laptop charge" width="560"></p>
+<p align="center"><img src="docs/assets/screenshots/collapsed-en.webp" alt="The collapsed island with the running AI task, todo count, music visualizer, agent count and laptop charge" width="560"></p>
 
 Click it (or hover, if you prefer) and it expands into the views below.
-
-## Messages without switching windows
-
-New WeChat, QQ and mail messages pop up on the island: who sent it and what they said, at a glance. Muted group chats only alert you when someone @mentions you. DingTalk, Feishu, WeCom and Telegram are available from the plugin market.
-
-<p align="center"><img src="docs/assets/screenshots/messages-en.webp" alt="WeChat, DingTalk, Feishu, WeCom, QQ and mail messages on the island" width="620"></p>
 
 ## Stop babysitting your AI coding tools
 
@@ -130,9 +124,6 @@ Keep it open all day: on a Windows laptop with about 15 GB of memory, fly-island
 
 | Feature | How |
 | --- | --- |
-| WeChat alerts | Just stay signed in to WeChat for PC. [Details](docs/wechat-reminder-compatibility.md) |
-| QQ alerts | Stay signed in to QQ and enable system notifications in QQ. [Details](docs/qq-notification-compatibility.md) |
-| Mail | Enable IMAP in your mailbox's web settings, get an app password, and enter it in Settings → Mail. [Details](docs/mail.md) |
 | AI agents | Click Install in Settings → Agent, then restart your terminal. [Details](docs/agent-status-hooks.md) |
 | Translation | Works by default. To use DeepSeek, Qwen, OpenAI and other models, add an API key in Settings → Translation |
 | Plugins | Click Install in Settings → Plugins; each installed plugin gets its own page in the settings sidebar |
@@ -142,7 +133,7 @@ Keep it open all day: on a Windows laptop with about 15 GB of memory, fly-island
 <details>
 <summary><b>Is my data safe?</b></summary>
 
-To-dos, clipboard history and settings stay on your own computer. WeChat and QQ messages are only kept in memory and are gone when you quit. Mail bodies are only fetched when you open them, and never marked as read. Passwords and keys are stored in Windows Credential Manager.
+To-dos, clipboard history and settings stay on your own computer. Passwords and keys are stored in Windows Credential Manager.
 
 </details>
 

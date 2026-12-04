@@ -4,7 +4,6 @@ export type SettingsModulesText = {
   todo: string;
   borrow: string;
   agents: string;
-  mail: string;
   shelf: string;
   translation: string;
 };
@@ -15,7 +14,6 @@ export const zhCN: SettingsModulesText = {
   todo: "启用待办",
   borrow: "启用物品借还",
   agents: "启用 AI Agent 状态灯",
-  mail: "启用邮箱",
   shelf: "启用文件中转",
   translation: "启用快捷翻译",
 };
@@ -26,7 +24,6 @@ export const en: SettingsModulesText = {
   todo: "Enable todos",
   borrow: "Enable borrowed items",
   agents: "Enable the AI Agent status light",
-  mail: "Enable mail",
   shelf: "Enable the file shelf",
   translation: "Enable quick translation",
 };

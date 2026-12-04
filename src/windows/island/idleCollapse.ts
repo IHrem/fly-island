@@ -12,12 +12,11 @@ type IdleSettings = Pick<IslandSettings, "autoTuck" | "neverAutoTuck" | "gameAut
  * The idle timer for the island as it is now, or null when it has none. Two separate timers:
  * (A) the open island collapses `autoCollapseSeconds` after the cursor leaves it (it waits while
  * the cursor is on it); (B) the collapsed island tucks into a line after `tuckDelaySeconds`
- * without use, when tucking is on and no message preview shows. (A) never tucks by itself.
+ * without use, when tucking is on. (A) never tucks by itself.
  */
 export function idlePlan(
   mode: IslandMode,
   settings: IdleSettings,
-  hasMessagePreview: boolean,
   isHovering = false,
   keepVisible = false,
 ): IdlePlan | null {
@@ -26,6 +25,6 @@ export function idlePlan(
     if (seconds <= 0 || isHovering) return null;
     return { seconds, action: "collapse" };
   }
-  if (!canAutoTuck(settings, "idle_timer") || hasMessagePreview || keepVisible) return null;
+  if (!canAutoTuck(settings, "idle_timer") || keepVisible) return null;
   return { seconds: settings.tuckDelaySeconds, action: "tuck" };
 }

@@ -1,10 +1,5 @@
 import type { SessionRemoval } from "../../features/agent-status/useHiddenSessions";
 import { lazy, Suspense, type ReactNode } from "react";
-import { MessagesPanel } from "../../features/messages/Messages";
-import type { useQQNotifications } from "../../features/messages/qq-notifications/QQNotifications";
-import type { useWeChatReminders } from "../../features/messages/wechat/WeChatReminders";
-import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
-import type { useMail } from "../../features/messages/mail/MailPanel";
 import { TodoNotebook } from "../../features/todos/TodoNotebook";
 import type { useTodos } from "../../features/todos/useTodos";
 import { openSettingsWindow } from "../settings/api";
@@ -23,21 +18,18 @@ import type { IslandSettings } from "../../features/appearance/types";
 import { BorrowPanel } from "../../features/borrow/BorrowPanel";
 import type { useBorrowRecords } from "../../features/borrow/useBorrowRecords";
 import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
-import { NotificationHistoryPanel } from "../../features/notification-capture/NotificationHistoryPanel";
 import type { useFileShelf } from "../../features/file-shelf/useFileShelf";
 import { getTodoScrollStartRows } from "./layout";
 import { isPageEnabled, isPluginPage, pluginIdOfPage } from "./features";
 import type { useIslandAgentAlerts } from "./useIslandAgentAlerts";
 import type { useIslandFeatures } from "./useIslandFeatures";
 import type { useIslandNavigation } from "./useIslandNavigation";
-import type { useMessageView } from "./useMessageView";
 
 const DeviceDashboard = lazy(() => import("../../features/device-battery/DeviceDashboard").then(({ DeviceDashboard }) => ({ default: DeviceDashboard })));
 const EyeCareIslandPanel = lazy(() => import("../../features/eye-care/EyeCareIslandPanel").then(({ EyeCareIslandPanel }) => ({ default: EyeCareIslandPanel })));
 const OffWorkCountdownPanel = lazy(() => import("../../features/off-work-countdown/OffWorkCountdownPanel").then(({ OffWorkCountdownPanel }) => ({ default: OffWorkCountdownPanel })));
 const PluginPanel = lazy(() => import("../../features/plugins/PluginPanel").then(({ PluginPanel }) => ({ default: PluginPanel })));
 
-type MessageView = ReturnType<typeof useMessageView>;
 type AgentAlerts = ReturnType<typeof useIslandAgentAlerts>;
 
 type IslandPagesProps = {
@@ -54,12 +46,6 @@ type IslandPagesProps = {
   battery?: BatterySnapshot | null;
   batteryHistory: BatteryHistory;
   batteryEstimate: BatteryPowerEstimate | null;
-  qqMail: ReturnType<typeof useMail>;
-  qqNotifications: ReturnType<typeof useQQNotifications>;
-  wechatReminders: ReturnType<typeof useWeChatReminders>;
-  telegram: TelegramNotificationsController;
-  messageSource: MessageView["messageSource"];
-  openMessages: MessageView["openMessages"];
   borrow: ReturnType<typeof useBorrowRecords>;
   agentSessions: AgentSessionSummary[];
   unseenAgentSessions: UnseenSessions;
@@ -87,12 +73,6 @@ export function IslandPages({
   battery,
   batteryHistory,
   batteryEstimate,
-  qqMail,
-  qqNotifications,
-  wechatReminders,
-  telegram,
-  messageSource,
-  openMessages,
   borrow,
   agentSessions,
   unseenAgentSessions,
@@ -107,23 +87,15 @@ export function IslandPages({
 }: IslandPagesProps): ReactNode {
   return (
     <Suspense fallback={null}>
-      {page === "history" && <NotificationHistoryPanel />}
       {page === "settings" && (
         <div className="island-settings">
           <SettingsPanel
             settings={settings}
             onSettingsChange={onSettingsChange}
-            qqNotifications={qqNotifications}
-            wechatReminders={wechatReminders}
             detached={detachedSettings}
             onDetachedChange={onDetachedSettingsChange}
             onContentHeight={onSettingsHeight}
           />
-        </div>
-      )}
-      {page === "qq" && (
-        <div className="message-panel">
-          <MessagesPanel qqMail={qqMail} qqNotifications={qqNotifications} wechatReminders={wechatReminders} telegram={telegram} source={messageSource} enabledSources={features} onSourceChange={openMessages} onOpenMailSettings={() => openSettingsWindow("mail")} />
         </div>
       )}
       {page === "borrow" && (

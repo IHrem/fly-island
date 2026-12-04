@@ -15,8 +15,8 @@ import { checkCollapsedShape, checkIslandShapeMotion } from "./islandTourShape";
 import { checkCollapsedItemSwitch } from "./islandTourCollapsedItem"; import { checkIslandAutoWidth } from "./islandTourAutoWidth";
 import { checkClassicShoulders, checkGlassShoulders, checkMaterial, checkTone } from "./islandTourTheme";
 import { prepareTourGlassBackdrop, runShoulderFixture } from "./islandTourShoulders";
-import { installTourPlugins, tourOffice } from "./islandTourOffice";
-import { TOUR_BORROW, TOUR_KIMI_USAGE, TOUR_MAIL, TOUR_QQ_ITEMS, TOUR_SHELF, TOUR_TODOS, tourSessions } from "./islandTourMocks";
+import { installTourPlugins } from "./islandTourPlugins";
+import { TOUR_BORROW, TOUR_KIMI_USAGE, TOUR_SHELF, TOUR_TODOS, tourSessions } from "./islandTourMocks";
 import { prepareBatteryTour, runBatteryTour, tourBattery } from "./islandTourBattery";
 const query = new URLSearchParams(location.search);
 const automated = query.has("test");
@@ -46,8 +46,7 @@ localStorage.setItem("fly-island-detached-settings", "false");
 installTourPlugins();
 localStorage.setItem("fly-island-todos", JSON.stringify(empty ? [] : TOUR_TODOS));
 localStorage.setItem("fly-island-borrow-records", JSON.stringify(empty ? [] : TOUR_BORROW));
-localStorage.setItem("fly-island-qq-notification-access-requested", "true");
-// ?priority=agent,todo reorders the collapsed island's text; ?layout=text,mail,shelf,agents
+// ?priority=agent,todo reorders the collapsed island's text; ?layout=text,shelf,agents
 // arranges it; ?scale=0.85…1.2 sets the expanded size.
 localStorage.setItem("fly-island-settings", JSON.stringify({
   ...(query.get("scale") ? { expandedScale: Number(query.get("scale")) } : {}), ...prepareBatteryTour(query),
@@ -71,7 +70,6 @@ localStorage.setItem("fly-island-settings", JSON.stringify({
 if (query.has("bg")) localStorage.setItem("fly-island-color-refresh-v1", "1");
 if (query.has("detached")) localStorage.setItem("fly-island-position", JSON.stringify({ x: 300, y: 60 }));
 
-let revision = 0;
 const windowDrags: Record<string, unknown>[] = [];
 let interaction: Record<string, unknown> = {};
 mockIPC((command, payload) => {
@@ -79,7 +77,6 @@ mockIPC((command, payload) => {
   switch (command) {
     case "get_current_weather": return clockWeatherMock.current();
     case "get_workbuddy_usage": return { status: "signedOut" };
-    case "get_office_im_state": case "set_office_im_enabled": case "clear_office_im": return tourOffice(empty);
     case "plugin:app|version": return "3.0.9";
     case "get_launch_at_startup": return false;
     case "get_default_todo_save_directory": return "D:\\Notes";
@@ -94,12 +91,6 @@ mockIPC((command, payload) => {
     case "set_island_interaction": interaction = args; return "disabled";
     case "start_island_drag": windowDrags.push(args); return null;
     case "get_island_top_attachment": return !query.has("detached");
-    case "get_notification_capture_config": return { enabled: false, captureSound: "off", apps: [] };
-    case "get_captured_notifications": case "get_notification_history": case "list_notification_app_entries": return [];
-    case "set_qq_notifications_enabled":
-    case "get_qq_notification_state": return { revision: ++revision, enabled: true, status: "listening", items: empty ? [] : TOUR_QQ_ITEMS, error: null };
-    case "set_wechat_reminders_enabled": return { revision: ++revision, enabled: true, status: "listening", pending: false, lastAttentionAt: null, error: null, previewEnabled: false, previewStatus: "off", hideMinimizedTaskbar: false, messages: [] };
-    case "get_qq_mail_state": return empty ? [] : TOUR_MAIL;
     case "has_translation_secret": return false;
     case "set_translation_shortcut": return args.shortcut;
     case "read_translation_clipboard": return "";
@@ -240,7 +231,7 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
     };
     await drag(".dot-button--todo", ".dot-button--borrow");
     const savedOrder = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").pageOrder as string[] | undefined;
-    check(dotOrder().join() === "borrow,todo,shelf,translation" && savedOrder?.join() === "borrow,todo,shelf,translation,battery,offWorkCountdown,history" && island().className === pageBefore,
+    check(dotOrder().join() === "borrow,todo,shelf,translation" && savedOrder?.join() === "borrow,todo,shelf,translation,battery,offWorkCountdown" && island().className === pageBefore,
       `拖动页面圆点可以调整顺序并保存，拖完不切页（${dotOrder().join()}）`);
     await drag(".dot-button--todo", ".dot-button--borrow");
     check(dotOrder()[0] === "todo", "圆点可以拖回原来的位置");
@@ -296,7 +287,6 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
       [".dot-button--borrow", "借还"],
       [".dot-button--shelf", "文件中转"],
       [".island__agent-button", "AI Agent"],
-      [".dot-button--messages", "消息"],
       [".dot-button--translation", "翻译"],
       [".island-settings-button", "设置"],
     ];
@@ -319,18 +309,22 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
     // The page panel's own height (it is scaled, the shape around it is not), so the check holds
     // at every expanded size.
     const short = panel().offsetHeight;
-    await click(".settings-sidebar__item[data-category='messages']");
+    await click(".settings-sidebar__item[data-category='appearance']");
     const tall = panel().offsetHeight;
     check(short >= 340 && short <= tall && tall <= 560 && (short < tall || short === 560),
-      `设置页按内容定高，到 560px 上限后滚动（待办 ${short}px，消息 ${tall}px）`);
+      `设置页按内容定高，到 560px 上限后滚动（待办 ${short}px，外观 ${tall}px）`);
     // Appearance → Collapsed island: three items in order, moved with the arrow keys on a handle.
     await click(".settings-sidebar__item[data-category='appearance']");
     const capsule = document.querySelector<HTMLButtonElement>('[aria-label="页面按钮"] button:first-child')!;
-    check(capsule.getAttribute("aria-pressed") === "true" && document.querySelectorAll(".dot-button--capsule").length === 6, "已保存为胶囊的页面按钮保持胶囊（含消息）");
+    check(capsule.getAttribute("aria-pressed") === "true"
+      && document.querySelectorAll(".dot-button--capsule").length === document.querySelectorAll(".dot-button").length,
+      "已保存为胶囊的页面按钮全部保持胶囊");
     await click('[aria-label="页面按钮"] button:nth-child(2)');
     const savedStyle = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").pageButtonStyle;
-    check(document.querySelectorAll(".dot-button--icon svg, .island__agent-button svg.lucide-bot").length === 7 &&
-      document.querySelectorAll(".agent-page-preview__dots svg").length === 7 && savedStyle === "icon", "七个入口切换为图标，外观预览和保存同步");
+    const headerIcons = document.querySelectorAll(".dot-button--icon svg, .island__agent-button svg.lucide-bot").length;
+    const previewIcons = document.querySelectorAll(".agent-page-preview__dots svg").length;
+    check(headerIcons >= 4 && headerIcons === previewIcons && savedStyle === "icon",
+      `全部 ${headerIcons} 个入口切换为图标，外观预览和保存同步`);
     await click('[aria-label="页面按钮"] button:first-child');
     const priority = () => [...document.querySelectorAll<HTMLElement>(".reorder-list__item")].map((item) => item.dataset.reorderId);
     check(priority().join() === (query.has("centeredClock") ? "centeredClock,agent,todo" : "agent,todo"), `外观页列出优先级（${priority().join()}；安装=${localStorage.getItem("fly-island-native-plugins")}）`);
@@ -347,7 +341,7 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
       });
     }
     const savedLayout = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").collapsedLayout as string[] | undefined;
-    check(savedLayout?.filter((slot) => slot !== "centeredClock" && slot !== "offWorkCountdown").join() === "text,pulse,todoIcon,mail,shelf,agents,clock,weather,battery" && collapsedBarOrder().startsWith("island__text-slot"),
+    check(savedLayout?.filter((slot) => slot !== "centeredClock" && slot !== "offWorkCountdown").join() === "text,pulse,todoIcon,shelf,agents,clock,weather,battery" && collapsedBarOrder().startsWith("island__text-slot"),
       `岛上的排列：文字移到最左边，收起的岛也跟着变（${collapsedBarOrder()}）`);
     await click(".settings-sidebar__item[data-category='general']");
     const lockSwitch = () => [...document.querySelectorAll<HTMLElement>(".settings-row")]

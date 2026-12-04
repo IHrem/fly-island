@@ -15,7 +15,6 @@ import { DISABLED_NATIVE_PLUGINS_KEY, NATIVE_PLUGINS, NATIVE_PLUGINS_KEY } from 
 import { CLOCK_WEATHER_KEY } from "../../src/features/weather/storage";
 import { DEFAULT_SETTINGS } from "../../src/features/appearance/settings";
 import type { IslandSettings } from "../../src/features/appearance/types";
-import { OFFICE_IM_ENABLED_KEY } from "../../src/features/messages/office-im/storage";
 import { MARKET_PACKAGES, PACKAGED_MARKET_PLUGINS } from "../../src/features/plugins/native/catalog";
 import eyeCareManifest from "../../plugins/eye-care/fly-island-plugin.json";
 import "../../src/styles/tokens.css";
@@ -106,7 +105,6 @@ try {
   localStorage.removeItem(NATIVE_PLUGINS_KEY);
   localStorage.removeItem(DISABLED_NATIVE_PLUGINS_KEY);
   localStorage.removeItem(CLOCK_WEATHER_KEY);
-  localStorage.setItem(OFFICE_IM_ENABLED_KEY, JSON.stringify({ dingtalk: false, feishu: true, wecom: true }));
   await act(async () => app.render(<StrictMode><I18nProvider><Page /></I18nProvider></StrictMode>)); await wait();
   const batterySidebar = () => document.querySelector("[data-category='battery']");
   check(!batterySidebar() && !hostCalls.includes("get_notebook_battery"), "没装电池插件时没有它的栏目，也不读取电池");
@@ -117,13 +115,12 @@ try {
     const market = TRANSLATIONS[locale].settings.plugins.market;
     check(cards.length === NATIVE_PLUGINS.length + PACKAGED_MARKET_PLUGINS.length && cards.every((card) => Math.abs(card.offsetWidth - card.offsetHeight) <= 1), "插件市场是一组方形卡片");
     await checkPluginAuthors(cards, market.items, market.authors, check);
-    const get = document.querySelector<HTMLButtonElement>(`button[aria-label='${market.installNamed(market.items.dingtalk.name)}']`)!;
-    const dingtalkCard = get.closest<HTMLElement>(".plugin-card")!;
+    const get = document.querySelector<HTMLButtonElement>(`button[aria-label='${market.installNamed(market.items.calendarMarks.name)}']`)!;
+    const marksCard = get.closest<HTMLElement>(".plugin-card")!;
     await act(async () => get.click());
-    check(JSON.stringify(JSON.parse(localStorage.getItem(NATIVE_PLUGINS_KEY) ?? "[]")) === JSON.stringify(["dingtalk"]) && dingtalkCard.classList.contains("plugin-card--installed"), "安装后写入已安装列表并显示已安装");
-    check(JSON.parse(localStorage.getItem(OFFICE_IM_ENABLED_KEY) ?? "{}").dingtalk === true, "安装钉钉同时打开它在消息设置里的开关");
-    await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label='${market.uninstallNamed(market.items.dingtalk.name)}']`)!.click());
-    check(localStorage.getItem(NATIVE_PLUGINS_KEY) === "[]" && !dingtalkCard.classList.contains("plugin-card--installed"), "卸载后恢复为未安装");
+    check(JSON.stringify(JSON.parse(localStorage.getItem(NATIVE_PLUGINS_KEY) ?? "[]")) === JSON.stringify(["calendarMarks"]) && marksCard.classList.contains("plugin-card--installed"), "安装后写入已安装列表并显示已安装");
+    await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label='${market.uninstallNamed(market.items.calendarMarks.name)}']`)!.click());
+    check(localStorage.getItem(NATIVE_PLUGINS_KEY) === "[]" && !marksCard.classList.contains("plugin-card--installed"), "卸载后恢复为未安装");
     await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label='${market.installNamed(market.items.cursor.name)}']`)!.click());
     check(latestSettings.agentShowCursor, "安装 Cursor 同时打开它在 Agent 设置里的开关");
     await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label='${market.installNamed(market.items.zcode.name)}']`)!.click());

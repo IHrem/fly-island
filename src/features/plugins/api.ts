@@ -12,9 +12,8 @@ export type PluginPanel = { headline: string; note: string | null; rows: PluginP
 export type PluginManifest = { id: string; name: Localized; description: Localized; version: string; apiVersion: 1; runtime: { command: string }; permissions: string[]; contributes: string[]; panel?: { icon: PluginPanelIcon }; settings: PluginSetting[]; actions: { id: string; label: Localized }[] };
 export type PluginQuota = { id: string; label: string; remainingPercent: number | null; secondaryPercent: number | null; balance: string | null; resetsAt: number | null; updatedAt: number };
 export type PluginSession = { id: string; title: string; cwd: string | null; status: "running" | "waiting" | "completed"; updatedAt: number; action: string | null };
-export type PluginNotification = { id: string; sourceId: string; appName: string; icon: string; title: string; body: string; receivedAt: number; action: string | null };
 export type InstalledPlugin = { manifest: PluginManifest; enabled: boolean; directory: string; development: boolean; settings: Record<string, boolean | string> };
-export type PluginsSnapshot = { registry: { developerMode: boolean; indexUrl: string; installed: Record<string, InstalledPlugin> }; live: Record<string, { status: string; quota: PluginQuota[]; sessions: PluginSession[]; notifications: PluginNotification[]; panel?: PluginPanel | null }> };
+export type PluginsSnapshot = { registry: { developerMode: boolean; indexUrl: string; installed: Record<string, InstalledPlugin> }; live: Record<string, { status: string; quota: PluginQuota[]; sessions: PluginSession[]; panel?: PluginPanel | null }> };
 export type PluginIndexEntry = { id: string; version: string; name: Localized; description: Localized; apiVersion: number; url: string; sha256: string; size: number; minAppVersion: string };
 /** Mirrors plugin_host/jobs.rs (Phase, Progress). */
 export type PluginInstallPhase = "downloading" | "verifying" | "installing" | "uninstalling" | "done" | "failed" | "cancelled";

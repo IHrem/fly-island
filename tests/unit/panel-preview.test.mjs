@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS } from "../../src/features/appearance/settings.ts";
 const original = { mode: "expanded", page: "todo", isTucked: false, retractsAfterPeek: true, peekRetractDelayMs: 500 };
 const idle = { hovering: false, interacted: false, blocked: false };
 const pageModes = { todoPanel: "todo", agentsPanel: "agents", batteryPanel: "battery", offWorkCountdownPanel: "offWorkCountdown" };
-const modes = ["expanded", "collapsed", "tucked", "todoIcon", "collapsedMin", "collapsedMax", "centeredClock", "message", ...Object.keys(pageModes)];
+const modes = ["expanded", "collapsed", "tucked", "todoIcon", "collapsedMin", "collapsedMax", "centeredClock", ...Object.keys(pageModes)];
 
 test("appearance controls preview their affected shape, with no requests for unchanged or behavioral data", () => {
   for (const patch of [{ topEdgeShoulders: true }, { topEdgeShoulderSize: 20 }, { opacity: 80 }, { pulseColor: "#123456" }, { collapsedLayout: [...DEFAULT_SETTINGS.collapsedLayout].reverse() }]) {
@@ -64,8 +64,8 @@ test("feature appearance requests target their own content and leave behavioral 
     ["todoVisibleRows", DEFAULT_SETTINGS.todoVisibleRows + 1, "todoPanel"],
     ["todoScrollSpeed", DEFAULT_SETTINGS.todoScrollSpeed + 1, "todoIcon"],
     ["agentVisibleRows", DEFAULT_SETTINGS.agentVisibleRows + 1, "agentsPanel"],
-    ["messageExpandMaxWidth", DEFAULT_SETTINGS.messageExpandMaxWidth + 20, "message"],
-    ["messageExpandSeconds", DEFAULT_SETTINGS.messageExpandSeconds + 1, undefined],
+    ["agentTitleEnabled", !DEFAULT_SETTINGS.agentTitleEnabled, "collapsed"],
+    ["autoTuck", !DEFAULT_SETTINGS.autoTuck, undefined],
   ]) {
     assert.equal(featurePreviewMode(DEFAULT_SETTINGS, { ...DEFAULT_SETTINGS, [key]: value }), mode);
   }

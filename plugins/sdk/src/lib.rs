@@ -8,15 +8,12 @@ const MAX_LINE: usize = 256 * 1024;
 static READY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub fn now() -> i64 { SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64) }
-pub fn empty() -> Value { json!({"quota":[],"sessions":[],"notifications":[]}) }
+pub fn empty() -> Value { json!({"quota":[],"sessions":[]}) }
 pub fn quota(id: &str, label: &str, percent: Option<f64>, balance: Option<String>, reset: Option<i64>) -> Value {
     json!({"id":id,"label":label,"remainingPercent":percent.map(|v| v.clamp(0.0,100.0)),"secondaryPercent":null,"balance":balance,"resetsAt":reset,"updatedAt":now()})
 }
 pub fn session(id: &str, title: &str, cwd: Option<&str>, status: &str, updated: i64, action: Option<&str>) -> Value {
     json!({"id":id,"title":title,"cwd":cwd,"status":status,"updatedAt":updated,"action":action})
-}
-pub fn notification(id: &str, source_id: &str, app_name: &str, icon: &str, title: &str, body: &str, action: Option<&str>) -> Value {
-    json!({"id":id,"sourceId":source_id,"appName":app_name,"icon":icon,"title":title,"body":body,"receivedAt":now(),"action":action})
 }
 
 pub fn send(value: Value) -> io::Result<()> {
@@ -31,7 +28,7 @@ pub fn publish(data: Value) -> io::Result<()> {
 }
 
 fn bounded_contributions(mut data: Value) -> Value {
-    for (field, cap) in [("quota", 32), ("sessions", 200), ("notifications", 100)] {
+    for (field, cap) in [("quota", 32), ("sessions", 200)] {
         // Read the field, never index it: indexing a missing key would add a null the host
         // cannot read as an array. A plugin that only sends a panel leaves the others out.
         if let Some(items) = data.get_mut(field).and_then(Value::as_array_mut) {
@@ -44,7 +41,7 @@ fn bounded_contributions(mut data: Value) -> Value {
     }
     // Count bounds alone do not bound UTF-8 payload size. Preserve the newest entries.
     while data.to_string().len() > MAX_LINE - 128 {
-        let field = ["sessions", "notifications", "quota"].into_iter()
+        let field = ["sessions", "quota"].into_iter()
             .max_by_key(|key| data[*key].as_array().map_or(0, Vec::len));
         let Some(items) = field.and_then(|key| data.get_mut(key)).and_then(Value::as_array_mut).filter(|items| !items.is_empty()) else { return empty(); };
         items.pop();
@@ -249,7 +246,7 @@ mod tests {
     #[test]
     fn histories_are_deduplicated_sorted_and_bounded_by_count_and_bytes() {
         let sessions: Vec<_> = (0..500).map(|i| session(&format!("s{i}"), &"a".repeat(4000), None, "completed", i, None)).collect();
-        let data = bounded_contributions(json!({"quota":[],"sessions":sessions,"notifications":[]}));
+        let data = bounded_contributions(json!({"quota":[],"sessions":sessions}));
         let items = data["sessions"].as_array().unwrap();
         assert!(items.len() < 200 && !items.is_empty());
         assert_eq!(items[0]["updatedAt"], 499);

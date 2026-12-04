@@ -9,7 +9,6 @@ export type BrowserTuckState = {
   tuckSource: TuckSource | null;
   isHovering: boolean;
   gameHolds: boolean;
-  hasMessagePreview: boolean;
   isPreviewing: boolean;
 };
 
@@ -23,14 +22,13 @@ type BrowserLeaveState = Pick<
   | "tuckSource"
   | "isHovering"
   | "gameHolds"
-  | "hasMessagePreview"
   | "isPreviewing"
 >;
 
 export function browserCollapsedLeaveTuck(state: BrowserLeaveState) {
   return state.enabled && state.browserOnIslandMonitor && state.collapseOnLeave
     && state.mode === "collapsed" && !state.isTucked && state.tuckSource !== "manual"
-    && !state.isHovering && !state.gameHolds && !state.hasMessagePreview && !state.isPreviewing;
+    && !state.isHovering && !state.gameHolds && !state.isPreviewing;
 }
 
 export function browserTuckDecision(state: BrowserTuckState, tuckedSinceBrowserCameFront = false) {
@@ -40,7 +38,6 @@ export function browserTuckDecision(state: BrowserTuckState, tuckedSinceBrowserC
   if (state.gameHolds) return "blocked_game";
   if (state.isPreviewing) return "blocked_settings_preview";
   if (!active) return state.enabled ? "revealed_browser_left" : "revealed_disabled";
-  if (state.hasMessagePreview) return "blocked_message_preview";
   if (state.tuckSource === "manual") return "skipped_already_tucked";
   if (state.isTucked) {
     if (ownsTuck) return "tucked";

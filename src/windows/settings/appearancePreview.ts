@@ -30,7 +30,6 @@ const FEATURE_PREVIEWS = [
   ["todoIcon", "showIdleTodoCount", "rotateTodos", "todoRotationMode", "todoScrollSpeed", "todoRotationSeconds"],
   ["agentsPanel", "agentVisibleRows", "agentSessionSort", "agentSessionGroup"],
   ["collapsed", "agentTitleEnabled"],
-  ["message", "messageAutoExpand", "messageExpandMaxWidth", "messageExpandMaxHeight"],
 ] as const satisfies readonly (readonly [PanelPreviewMode, ...(keyof IslandSettings)[]])[];
 
 export function featurePreviewMode(current: IslandSettings, next: IslandSettings): PanelPreviewMode | undefined {

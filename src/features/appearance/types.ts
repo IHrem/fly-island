@@ -54,9 +54,9 @@ export type CollapsedItem = "agent" | "todo" | "centeredClock";
  * island): the text (pulse and the agent or todo line) and the status icons — the new-mail badge,
  * files on the shelf, running Agent sessions (or the tuck dot). Icons before the text sit on its left.
  */
-export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "mail" | "shelf" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown";
+export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "shelf" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
-export type PageDot = "todo" | "borrow" | "shelf" | "translation" | "battery" | "offWorkCountdown" | "history";
+export type PageDot = "todo" | "borrow" | "shelf" | "translation" | "battery" | "offWorkCountdown";
 
 export type IslandSettings = BatteryPreferences & {
   topEdgeLayoutVersion: 1;
@@ -95,7 +95,7 @@ export type IslandSettings = BatteryPreferences & {
   // Optional concave corners where the island joins the screen top.
   topEdgeShoulders: boolean;
   topEdgeShoulderSize: number;
-  /** Tallest expanded panel (px) before the todo list, borrow list and messages scroll. */
+  /** Tallest expanded panel (px) before the todo list and borrow list scroll. */
   maxPanelHeight: number;
   /** Agent sessions the expanded Agent page shows before it scrolls. */
   agentVisibleRows: number;
@@ -169,17 +169,6 @@ export type IslandSettings = BatteryPreferences & {
   todoRotationMode: "switch" | "scroll";
   /** Vertical travel in logical pixels per second. */
   todoScrollSpeed: number;
-  messagePreviewSeconds: number;
-  /** A message preview grows with its text, up to the two sizes below, and scrolls past them. */
-  messageAutoExpand: boolean;
-  /** Largest width and height (before the collapsed scale) of an adaptive preview. */
-  messageExpandMaxWidth: number;
-  messageExpandMaxHeight: number;
-  /** Seconds an adaptive preview stays (instead of `messagePreviewSeconds`). */
-  messageExpandSeconds: number;
-  /** Game mode still shows message previews, for `gameNoticeSeconds`, without taking clicks. */
-  gameShowNotices: boolean;
-  gameNoticeSeconds: number;
   /** Starting a todo timer can also ask for a reminder before it ends; optionally with a sound. */
   todoTimerReminder: boolean;
   todoTimerReminderSound: boolean;
@@ -209,8 +198,6 @@ export type IslandSettings = BatteryPreferences & {
   autoTuckRetract: boolean;
   /** How long (ms) it waits after the cursor leaves before sliding back. */
   autoTuckRetractDelayMs: number;
-  /** A tucked island slides back into view to show a new message preview. */
-  revealOnMessage: boolean;
   expandTrigger: ExpandTrigger;
   /** Pointer rest time (ms) before a hover opens the island. */
   hoverExpandDelayMs: number;
@@ -245,9 +232,6 @@ export type IslandSettings = BatteryPreferences & {
   shelfDoubleClick: ShelfDoubleClick;
   /** The collapsed island shows how many files are on the shelf. */
   shelfShowCount: boolean;
-  mailEnabled: boolean;
-  /** Copy a newly arrived mail verification code straight to the system clipboard. */
-  autoCopyOtp: boolean;
   /** Show the running agent's icon and session title on the collapsed island. */
   agentTitleEnabled: boolean;
   /** Which of the agent and a todo the collapsed island shows first when both could. */
@@ -258,7 +242,7 @@ export type IslandSettings = BatteryPreferences & {
   collapsedHidden: CollapsedSlot[];
   /** Order of the page dots in the expanded island's header. */
   pageOrder: PageDot[];
-  /** While a full-screen app (game, video, slides) is in front: no hover opening or focus, no message pop-ups. */
+  /** While a full-screen app (game, video, slides) is in front: no hover opening or focus. */
   gameDoNotDisturb: boolean;
   /** While a full-screen app is in front, the island tucks to the top edge and comes back after. */
   gameAutoTuck: boolean;

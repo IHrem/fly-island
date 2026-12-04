@@ -13,20 +13,12 @@ mod plugin_host;
 mod eye_care;
 mod device_battery;
 mod release_flags;
-mod messenger_activation;
-mod notification_diagnostics;
-mod mail;
-mod qq_notifications;
-mod notification_capture;
-mod telegram_notifications;
 mod settings_window;
 mod system;
 mod translation;
 mod tray;
-mod office_im;
 mod screenshot;
 mod weather;
-mod wechat_reminders;
 mod win32;
 
 use tauri::{Manager, WindowEvent};
@@ -44,19 +36,13 @@ macro_rules! collect_commands {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     system::startup::note_launch();
-    let verification_identifier = notification_diagnostics::verification_identifier();
-    let isolated = verification_identifier.is_some();
     // Migrate the old app-data roots before Tauri creates its first WebView; if that fails, stop
     // here rather than let Tauri create empty new ones (the next launch retries).
-    // A verification instance already has its own roots and must leave real startup entries alone.
-    if !isolated && !legacy_migration::run() {
+    if !legacy_migration::run() {
         return;
     }
     agent_status::uninstall::handle_startup();
-    let mut context = tauri::generate_context!();
-    if let Some(identifier) = verification_identifier {
-        context.config_mut().identifier = identifier;
-    }
+    let context = tauri::generate_context!();
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if !system::startup::is_startup_command(args.iter().skip(1)) {
@@ -103,25 +89,6 @@ pub fn run() {
             if let Err(error) = agent_approval::init(app.handle()) {
                 eprintln!("failed to start the agent approval endpoint: {error}");
             }
-            if let Err(error) = mail::init(app.handle()) {
-                eprintln!("failed to initialize QQ mail: {error}");
-            }
-            notification_capture::init(app.handle());
-            if let Err(error) = qq_notifications::init(app.handle()) {
-                eprintln!("failed to initialize QQ notifications: {error}");
-            }
-            if let Err(error) = telegram_notifications::init(app.handle()) {
-                eprintln!("failed to initialize Telegram notifications: {error}");
-            }
-            if let Err(error) = wechat_reminders::init(app.handle()) {
-                eprintln!("failed to initialize WeChat reminders: {error}");
-            }
-            if let Err(error) = office_im::init(app.handle()) {
-                eprintln!("failed to initialize office reminders: {error}");
-            }
-            if let Err(error) = notification_diagnostics::start(app.handle()) {
-                eprintln!("failed to initialize notification diagnostics: {error}");
-            }
             if let Ok(window) = island::main_window(app.handle()) {
                 island::start_taskbar_tracking(window.clone());
                 island::start_gpu_adapter_watch(window.clone());
@@ -147,19 +114,12 @@ pub fn run() {
             app_log::record_plugins(app.handle());
             agent_status::reply_marker::init();
             agent_status::workbuddy_connection::init(app.handle());
-            if !isolated {
-                agent_status::hook_migration::repair_legacy_hooks(app.handle());
-                system::startup::repair_registration();
-            }
+            agent_status::hook_migration::repair_legacy_hooks(app.handle());
+            system::startup::repair_registration();
             Ok(())
         })
         .invoke_handler(collect_commands!([]
             file_shelf;
-            mail;
-            wechat_reminders;
-            office_im;
-            qq_notifications;
-            telegram_notifications;
             island;
             system;
             agent_status;
@@ -177,7 +137,6 @@ pub fn run() {
             ; weather
             ; screenshot
             ; holidays
-            ; notification_capture
         ))
         .build(context)
         .map(|app| {
@@ -186,7 +145,6 @@ pub fn run() {
                 if let tauri::RunEvent::Exit = event {
                     clipboard_window::remember_bounds(handle);
                     agent_approval::shutdown();
-                    wechat_reminders::shutdown();
                     plugin_host::shutdown(handle);
                 }
             })

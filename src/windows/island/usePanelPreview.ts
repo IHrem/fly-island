@@ -8,7 +8,6 @@ import type { useIslandNavigation } from "./useIslandNavigation";
 type PreviewOptions = {
   navigation: ReturnType<typeof useIslandNavigation>;
   quiet: boolean;
-  hasMessagePreview: boolean;
 };
 
 /** A settings preview borrows navigation until it rests or the user takes over. */
@@ -23,26 +22,26 @@ export function usePanelPreview(options: PreviewOptions) {
     if (!ended) return;
     session.current = null;
     window.clearTimeout(timer.current);
-    const { navigation, quiet, hasMessagePreview } = latest.current;
+    const { navigation, quiet } = latest.current;
     const canRestore = restore && shouldRestorePreview(ended.target, navigation, {
       hovering: !ended.inline && (hovering.current || Boolean(document.querySelector(".island:hover"))),
       interacted: false,
-      blocked: quiet || hasMessagePreview,
+      blocked: quiet,
     });
     navigation.setPreviewRequest(null);
     if (canRestore) navigation.applyPreviewState(ended.original);
   }, []);
 
   useEffect(() => {
-    if (options.quiet || options.hasMessagePreview) finish(false);
-  }, [finish, options.quiet, options.hasMessagePreview]);
+    if (options.quiet) finish(false);
+  }, [finish, options.quiet]);
 
   useEffect(() => {
     const takeOver = () => finish(false);
     const showPreview = (stored: string | null, inline = false) => {
       const request = parsePanelPreview(stored);
-      const { navigation, quiet, hasMessagePreview } = latest.current;
-      if (!request || quiet || hasMessagePreview || (inline && panelPreviewPage(request.mode))) return;
+      const { navigation, quiet } = latest.current;
+      if (!request || quiet || (inline && panelPreviewPage(request.mode))) return;
       // Preserve the first state across repeated changes and changes of preview mode.
       const original = session.current?.original ?? {
         mode: navigation.mode, page: navigation.page, isTucked: navigation.isTucked,

@@ -7,11 +7,6 @@ import type { BatteryAlert } from "../../features/device-battery/lowBattery";
 import type { QuotaAlert } from "../../features/agent-status/quotaAlerts";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import type { CollapsedItem, CollapsedSlot, IslandCornerShape, IslandShape, Material, PageButtonStyle, PageDot, TuckStyle } from "../../features/appearance/types";
-import type { MessagePreview, MessageSource } from "../../features/messages/messagePreview";
-import type { MailController } from "../../features/messages/mail/MailPanel";
-import type { QQNotificationsController } from "../../features/messages/qq-notifications/QQNotifications";
-import type { WeChatRemindersController } from "../../features/messages/wechat/WeChatReminders";
-import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
 import { useTranslation } from "../../i18n";
 import type { IslandFeatures } from "./features";
 import { isPluginPage } from "./features";
@@ -20,6 +15,7 @@ import type { BatteryPowerEstimate } from "../../features/battery/powerEstimate"
 import type { BatterySnapshot } from "../../features/battery/snapshot";
 import type { BatteryDisplayMode, BatteryReadoutStyle } from "../../features/battery/preferences";
 import { IslandHeader } from "./IslandHeader";
+import { GlassBend } from "./GlassBend";
 import type { IslandDragSource, IslandMode, IslandPage, NativeGlassState } from "./types";
 import { useWindowDragGesture } from "./useWindowDragGesture";
 import { useGlassPointer } from "./useGlassPointer";
@@ -30,29 +26,20 @@ import { usePageFadeIn } from "./usePageFadeIn";
 import type { TodoTimer } from "../../features/todos/timer";
 import type { TodoRotationDisplay } from "./CollapsedTodoContent";
 import type { TodoIconDisplay } from "../../features/todos/icons/todoIconSettings";
-import type { NoticeSize } from "./noticeLayout";
 import "./IslandShell.css";
 import "./IslandPageText.css";
 import "./IslandGlass.css";
 import "./IslandTuckStyle.css";
 import { useTuckMorph } from "./useTuckMorph";
-import { usePendingOfficeSource } from "../../features/messages/office-im/useOfficeIm";
 
 type IslandShellProps = {
-  qqMail: MailController;
-  qqNotifications: QQNotificationsController;
-  wechatReminders: WeChatRemindersController;
-  telegram?: TelegramNotificationsController;
-  onOpenMessages: (source: MessageSource) => void;
-  /** The newest message preview to show on the collapsed island (useIslandNotices), or null. */
-  preview: MessagePreview | null;
-  /** The size the adaptive preview grew the island to (useMessageNotice), or null. */
-  notice: NoticeSize | null;
   mode: IslandMode;
   page: IslandPage;
   /** The open page's height (unscaled); a change resizes the shape around the panel. */
   expandedHeight: number;
   material: Material;
+  /** Liquid glass strength 0–100: how far its edge bends what is behind the pane. */
+  glassIntensity: number;
   nativeGlassState: NativeGlassState;
   isTucked: boolean;
   /** How the island looks while tucked: its own rim (edge), a short line, or nothing. */
@@ -133,17 +120,11 @@ function updateShoulderMotion(event: TransitionEvent<HTMLDivElement>) {
 }
 
 export function IslandShell({
-  qqMail,
-  qqNotifications,
-  wechatReminders,
-  telegram,
-  onOpenMessages,
-  preview,
-  notice,
   mode,
   page,
   expandedHeight,
   material,
+  glassIntensity,
   nativeGlassState,
   isTucked,
   tuckStyle,
@@ -206,14 +187,11 @@ export function IslandShell({
   const { handleGlassPointerMove, resetGlassPointer } = useGlassPointer(isLiquidGlass);
   const isPreparing = useIslandPreparing(isExpanded);
   const islandRef = useRef<HTMLElement>(null);
-  const wheelSwitches = !isExpanded && !isTucked && !preview && !quotaAlert && !batteryAlert;
+  const wheelSwitches = !isExpanded && !isTucked && !quotaAlert && !batteryAlert;
   useCollapsedWheelSwitch(islandRef, wheelSwitches ? onSwitchCollapsedItem ?? null : null);
   const tuckMorphClass = useTuckMorph(isTucked, tuckStyle);
   const contentRef = usePageFadeIn<HTMLDivElement>(page, mode);
   const panelRef = useMotionLayer<HTMLDivElement>(mode, page, expandedHeight);
-  const qqNotificationCount = qqNotifications.snapshot.items.length;
-  const wechatPending = wechatReminders.snapshot.pending;
-  const officePending = usePendingOfficeSource();
   const className = [
     "island",
     `island--${mode}`,
@@ -227,13 +205,11 @@ export function IslandShell({
     topEdgeShoulders && islandShape !== "capsule" ? "island--shoulders" : "",
     glass ? `island--glass-${nativeGlassState}` : "",
     showTitle ? "" : "island--title-hidden",
-    notice && !isExpanded ? "island--notice" : "",
     widthMoving && !isExpanded ? "island--width-motion" : "",
   ].filter(Boolean).join(" ");
   let collapsedLabel = t.island.appName;
   if (showCollapsedText && collapsedItem === "todo") {
     if (todoTimer) collapsedLabel = t.todo.actionOnTask(todoTimer.notified ? t.todo.timeUp : t.todo.countdown, collapsedTaskTitle ?? "");
-    else if (collapsedTaskTitle) collapsedLabel = t.messages.collapsedTask(collapsedTaskTitle);
     else if (collapsedTodoCount !== null) collapsedLabel = collapsedTodoCount === 0 ? t.island.allTodosDone : t.island.pendingTodos(collapsedTodoCount);
   } else if (showCollapsedText && collapsedItem === "agent" && agentSession) {
     collapsedLabel = t.island.agentSession(agentSession.label, agentSession.title);
@@ -290,6 +266,9 @@ export function IslandShell({
           {glass && <div className="island__glass-backdrop"><canvas /></div>}
         </div>
         <div className="island__surface-contents">
+          {/* Before .island__glass and outside it: a layer inside that group cannot see the
+              backdrop behind it, and would bend nothing. */}
+          {isLiquidGlass && <GlassBend intensity={glassIntensity} />}
           {glass && (
             <div className="island__glass" aria-hidden="true">
               {isLiquidGlass && <span className="island__glass-refraction" />}
@@ -297,12 +276,6 @@ export function IslandShell({
             </div>
           )}
           <IslandCollapsedBar
-            qqMail={qqMail}
-            qqNotifications={qqNotifications}
-            wechatReminders={wechatReminders}
-            telegram={telegram}
-            preview={preview}
-            noticeReader={notice?.reader ? { scrolls: notice.scrolls } : null}
             animateWidth={widthMoving}
             page={page}
             isExpanded={isExpanded}
@@ -332,7 +305,6 @@ export function IslandShell({
             batteryAlert={batteryAlert}
             agentVisualState={agentVisualState}
             onOpenPage={onOpenPage}
-            onOpenMessages={onOpenMessages}
             onWindowDragStart={onWindowDragStart}
             onTuck={onTuck}
           />
@@ -356,15 +328,10 @@ export function IslandShell({
               isDetached={isDetached}
               agentVisualState={agentVisualState}
               agentStatusLabel={agentStatusLabel}
-              qqNotificationCount={qqNotificationCount}
-              wechatPending={wechatPending}
-              telegramPending={Boolean(telegram?.active && telegram.snapshot.items.length)}
-              officePending={officePending}
               onPageChange={onPageChange}
               onCollapse={onCollapse}
               onOpenSettings={onOpenSettings}
-              onOpenMessages={onOpenMessages}
-              onOpenTranslator={onOpenTranslator}
+                onOpenTranslator={onOpenTranslator}
               onResetPosition={onResetPosition}
               minimizesToTray={minimizesToTray}
               onMinimize={onMinimize}

@@ -69,14 +69,3 @@ export const TOUR_TODOS = [
   { id: "t2", title: "回复设计评审邮件", completed: false, createdAt: now - 3_000_000 },
   { id: "t3", title: "跑一次完整回归", completed: true, createdAt: now - 2_000_000 },
 ];
-
-export const TOUR_MAIL = [{
-  revision: 1, email: "test@qq.com", configured: true, enabled: true, syncing: false, status: "connected", unreadCount: 1,
-  items: [{ id: "mail:1", uid: 1, sender: "GitHub", subject: "[fly-island] Release v3.0.0 is ready for review", receivedAt: now - 300_000, unread: true }],
-  lastSyncedAt: now, error: null,
-}];
-
-export const TOUR_QQ_ITEMS = [
-  { id: "q1", title: "产品群", body: "明天上午十点评审，记得带上新的原型。", createdAt: now - 90_000 },
-  { id: "q2", title: "小林", body: "收到，文件我放到共享盘了。", createdAt: now - 600_000 },
-];

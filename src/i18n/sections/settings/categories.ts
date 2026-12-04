@@ -8,10 +8,6 @@ export type SettingsCategoriesText = {
   general: string;
   appearance: string;
   shortcuts: string;
-  /** QQ, WeChat and Mail on one page. */
-  messages: string;
-  /** Mail's group on the Messages page. */
-  mail: string;
   todos: string;
   translation: string;
   /** The file shelf's own page. */
@@ -33,8 +29,6 @@ export const zhCN: SettingsCategoriesText = {
   general: "通用",
   appearance: "外观",
   shortcuts: "快捷键",
-  messages: "消息",
-  mail: "邮箱",
   todos: "待办",
   translation: "翻译",
   shelf: "文件中转",
@@ -54,8 +48,6 @@ export const en: SettingsCategoriesText = {
   general: "General",
   appearance: "Appearance",
   shortcuts: "Shortcuts",
-  messages: "Messages",
-  mail: "Mail",
   todos: "Todos",
   translation: "Translation",
   shelf: "File shelf",

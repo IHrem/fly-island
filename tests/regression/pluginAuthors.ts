@@ -2,7 +2,6 @@ import { act } from "react";
 
 /** Card name key → the GitHub logins its authors link to, in the order they must show. */
 const CONTRIBUTED: Readonly<Record<string, string>> = {
-  telegram: "baiyu0111",
   codebuddy: "yiumanlenong",
   antigravity: "lilipeng0615-cyber",
   calendarMarks: "gyl-coding",
@@ -57,7 +56,7 @@ export async function checkPluginAuthors(
   const wideOk = oneLine() && namesShown("antigravity");
   fixture.style.width = "168px";
   await settle();
-  check(wideOk && oneLine() && !namesShown("antigravity") && namesShown("dingtalk"),
+  check(wideOk && oneLine() && !namesShown("antigravity") && namesShown("clockWeather"),
     "Authors stay on one line; a crowded row shows avatars alone and a short one keeps the name");
   fixture.style.width = "";
   await settle();

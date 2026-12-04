@@ -1,10 +1,7 @@
 import { islandPanelActions } from "../../features/plugins/panelActions.ts";
 import type { InstalledPlugin, Localized, PluginsSnapshot } from "../../features/plugins/api";
 import { isPluginPanelIcon, type PluginPanelIcon } from "../../features/plugins/panelTypes.ts";
-import type { MessageSource } from "../../features/messages/messagePreview";
-import { DEFAULT_SOURCE_ORDER } from "../../features/messages/sourceOrder.ts";
 import type { BuiltinPage, IslandPage, PluginPage } from "./types";
-import { PLUGIN_RUNTIME_ENABLED } from "../../features/releaseFlags.ts";
 
 /** A plugin's own page: its button in the header and the panel the page shows. */
 export type PluginPageInfo = {
@@ -32,15 +29,6 @@ export type IslandFeatures = {
   todo: boolean;
   borrow: boolean;
   shelf: boolean;
-  qq: boolean;
-  wechat: boolean;
-  qqMail: boolean;
-  telegram?: boolean;
-  plugin?: boolean;
-  /** Office clients installed from the plugin market and switched on. */
-  dingtalk?: boolean;
-  feishu?: boolean;
-  wecom?: boolean;
   /** The AI Agent switch; off hides the Agent page. */
   agents: boolean;
   /** Translation is on and set to open as an island page rather than its own window. */
@@ -48,13 +36,11 @@ export type IslandFeatures = {
   battery?: boolean;
   /** The off-work countdown plugin is installed and switched on. */
   offWorkCountdown?: boolean;
-  /** Notification capture is on; shows the history page. */
-  history?: boolean;
   /** Installed, enabled plugins that bring a page of their own. */
   pluginPages?: readonly PluginPageInfo[];
 };
 
-const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "shelf", "qq", "agents", "translation", "battery", "offWorkCountdown", "history"];
+const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "shelf", "agents", "translation", "battery", "offWorkCountdown"];
 
 /** The page id of a plugin's page; the plugin id is namespaced so it can never meet a built-in. */
 export function pluginPageId(id: string): PluginPage {
@@ -96,23 +82,12 @@ export function pluginPagesFrom(installed: Record<string, InstalledPlugin>, live
 
 export function isPageEnabled(page: IslandPage, features: IslandFeatures): boolean {
   if (page === "settings") return true;
-  if (page === "history") return features.history === true;
   if (isPluginPage(page)) return features.pluginPages?.some((info) => info.page === page) ?? false;
-  return page === "qq"
-    ? features.qq || features.wechat || features.qqMail || features.telegram === true || features.dingtalk === true || features.feishu === true || features.wecom === true
-      || (PLUGIN_RUNTIME_ENABLED && features.plugin === true)
-    : features[page] === true;
+  return features[page] === true;
 }
 
 /** `page` when it is on, otherwise the first page that is, or null when every page is off. */
 export function resolveIslandPage(page: IslandPage, features: IslandFeatures): IslandPage | null {
   if (isPageEnabled(page, features)) return page;
   return PAGE_ORDER.find((candidate) => isPageEnabled(candidate, features)) ?? features.pluginPages?.[0]?.page ?? null;
-}
-
-/** `source` when it is on, otherwise the first message source that is (or `source` if none). */
-export function resolveMessageSource(source: MessageSource, features: IslandFeatures): MessageSource {
-  const enabled = (candidate: MessageSource) => (PLUGIN_RUNTIME_ENABLED || candidate !== "plugin") && features[candidate] === true;
-  if (enabled(source)) return source;
-  return DEFAULT_SOURCE_ORDER.find(enabled) ?? (source === "plugin" && !PLUGIN_RUNTIME_ENABLED ? "qqMail" : source);
 }

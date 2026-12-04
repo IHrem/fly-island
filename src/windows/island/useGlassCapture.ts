@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Channel, isTauri } from "@tauri-apps/api/core";
 import { setGlassCaptureRegion, startGlassCapture, stopGlassCapture } from "./api";
 import { backdropLuma, glassFramePlacement, parseGlassFrame } from "./glassFrame";
+import { paintGlassBend } from "./glassBendPaint";
 
 const PLACEMENT = ["--glass-frame-x", "--glass-frame-y", "--glass-frame-width", "--glass-frame-height", "--glass-backdrop-luma"];
 
@@ -57,6 +58,9 @@ export function useGlassCapture(enabled: boolean, paused: boolean, blur: number)
       if (canvas.width !== frame.width) canvas.width = frame.width;
       if (canvas.height !== frame.height) canvas.height = frame.height;
       context.putImageData(new ImageData(frame.pixels, frame.width, frame.height), 0, 0);
+      // The pane's own copy, bent at its rim (glassBendPaint.ts). Only while the island asks for it:
+      // a canvas that is not in the document costs a selector and nothing else.
+      paintGlassBend();
       host = canvas.parentElement;
       if (host) {
         for (const [name, value] of Object.entries(glassFramePlacement(frame, window.devicePixelRatio))) writeVariable(host, name, value);

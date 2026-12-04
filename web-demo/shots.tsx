@@ -30,10 +30,8 @@ const today = new Date();
 localStorage.setItem(LOCALE_STORAGE_KEY, language === "en" ? "en" : "zh-CN");
 localStorage.setItem("fly-island-current-date", `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`);
 localStorage.setItem("fly-island-detached-settings", "false");
-localStorage.setItem("fly-island-qq-notification-access-requested", "true");
 localStorage.setItem("fly-island-community-invite-seen", "true");
-localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify((query.get("plugins") ?? "battery,antigravity,kimiCode,zcode,relay,dingtalk,feishu,wecom").split(",").filter(Boolean)));
-localStorage.setItem("fly-island-message-source-order", JSON.stringify(["wechat", "dingtalk", "feishu", "wecom", "qq", "qqMail"]));
+localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify((query.get("plugins") ?? "battery,antigravity,kimiCode,zcode,relay").split(",").filter(Boolean)));
 localStorage.setItem("fly-island-settings", JSON.stringify({
   // Smaller corners than the default, as most people set them.
   islandCornerRadius: 20,

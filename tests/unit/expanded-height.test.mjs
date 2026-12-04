@@ -23,8 +23,6 @@ const baseExpandedInput = (overrides = {}) => ({
   page: "agents",
   todoPageMode: "today",
   todos: [],
-  messageSource: "qq",
-  isReadingMail: false,
   maxPanelHeight: 490,
   clipboardVisibleRows: 4,
   todoVisibleRows: 8,
@@ -199,5 +197,5 @@ test("getExpandedIslandHeight sizes the Agent page from measured or estimated co
   assert.equal(getAgentPageExpandedHeight(4, 1, "list", 1, 5, 0), getAgentPageExpandedHeight(4, 1, "list", 1, 5));
   assert.equal(getAgentPageExpandedHeight(4, 1, "list", 1, 5, Number.NaN), getAgentPageExpandedHeight(4, 1, "list", 1, 5));
   // Other pages keep their own heights unaffected.
-  assert.equal(getExpandedIslandHeight(baseExpandedInput({ page: "qq", messageSource: "qqMail", isReadingMail: true })), 450);
+  assert.equal(getExpandedIslandHeight(baseExpandedInput({ page: "offWorkCountdown" })), 350);
 });

@@ -1,6 +1,5 @@
 import type { SettingsFileShelfText } from "./fileShelf";
 import type { SettingsModulesText } from "./modules";
-import type { SettingsMessageSourcesText } from "./messageSources";
 import type { SettingsResetAppearanceText } from "./resetAppearance";
 import type { SettingsCategoriesText } from "./categories";
 import type { SettingsPluginsText } from "./plugins";
@@ -26,7 +25,6 @@ import type { SettingsConfigTransferText } from "./configTransfer";
 import type { SettingsSearchText } from "./search";
 import * as fileShelf from "./fileShelf.ts";
 import * as modules from "./modules.ts";
-import * as messageSources from "./messageSources.ts";
 import * as resetAppearance from "./resetAppearance.ts";
 import * as categories from "./categories.ts";
 import * as plugins from "./plugins.ts";
@@ -54,7 +52,6 @@ import * as search from "./search.ts";
 export type SettingsText = {
   configTransfer: SettingsConfigTransferText;
   fileShelf: SettingsFileShelfText;
-  messageSources: SettingsMessageSourcesText;
 
   modules: SettingsModulesText;
   title: string;
@@ -102,7 +99,6 @@ export type SettingsText = {
 export const zhCN: SettingsText = {
   configTransfer: configTransfer.zhCN,
   fileShelf: fileShelf.zhCN,
-  messageSources: messageSources.zhCN,
 
   modules: modules.zhCN,
   title: "设置",
@@ -151,7 +147,6 @@ export const zhCN: SettingsText = {
 export const en: SettingsText = {
   configTransfer: configTransfer.en,
   fileShelf: fileShelf.en,
-  messageSources: messageSources.en,
 
   modules: modules.en,
   title: "Settings",

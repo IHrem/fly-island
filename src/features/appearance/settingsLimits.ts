@@ -27,7 +27,6 @@ export const MIN_AGENT_VISIBLE_ROWS = 2;
 export const MAX_AGENT_VISIBLE_ROWS = 5;
 // File shelf cap; matches MAX_ITEMS in src-tauri/src/file_shelf/store.rs.
 export const DEFAULT_SHELF_ITEMS = 100;
-export const DEFAULT_AUTO_COPY_OTP = true;
 /**
  * Seconds the open island waits after the cursor leaves before it collapses (0 never), and the
  * seconds the collapsed island idles before it tucks into a line at the top edge. Both typed in.
@@ -38,13 +37,6 @@ export const TUCK_DELAY_SECONDS = { min: 3, max: 600, default: 30 } as const;
 export const BROWSER_AUTO_TUCK_DELAY_SECONDS = { min: 0, max: 10, step: 0.01, default: 0.65 } as const;
 export const TODO_ROTATION_SECONDS = { min: 1, max: 60, default: 5 } as const;
 export const TODO_SCROLL_SPEED = { min: 10, max: 40, step: 5, default: 20 } as const;
-export const MESSAGE_PREVIEW_SECONDS = { min: 3, max: 30, step: 1, default: 5 } as const;
-/** Adaptive message previews (messageAutoExpand): the largest size, before scale, and how long one stays. */
-export const MESSAGE_EXPAND_MAX_WIDTH = { min: 320, max: 720, step: 20, default: 520 } as const;
-export const MESSAGE_EXPAND_MAX_HEIGHT = { min: 80, max: 360, step: 10, default: 180 } as const;
-export const MESSAGE_EXPAND_SECONDS = { min: 3, max: 60, step: 1, default: 12 } as const;
-/** How long a message preview stays while game mode is quiet (gameShowNotices). */
-export const GAME_NOTICE_SECONDS = { min: 2, max: 30, step: 1, default: 4 } as const;
 /** Auto-cleanup choices for the file shelf, in days; 0 never cleans up. */
 export const SHELF_CLEANUP_DAYS = [0, 1, 7, 30] as const;
 export const DEFAULT_TASK_TEXT_COLOR = "#FFFFFF";
@@ -96,9 +88,9 @@ export function normalizeExpandedScale(value: unknown) {
 /** The collapsed island's items, in their default order: a running agent, then todos, then the clock. */
 export const COLLAPSED_ITEMS: readonly CollapsedItem[] = ["agent", "todo", "centeredClock"];
 /** The collapsed island's layout as it always was: the light and the text, then the icons on its right. */
-export const COLLAPSED_SLOTS: readonly CollapsedSlot[] = ["pulse", "todoIcon", "text", "centeredClock", "mail", "shelf", "agents", "clock", "weather", "battery", "offWorkCountdown"];
+export const COLLAPSED_SLOTS: readonly CollapsedSlot[] = ["pulse", "todoIcon", "text", "centeredClock", "shelf", "agents", "clock", "weather", "battery", "offWorkCountdown"];
 /** The header's page dots in their default order; translation joined last (2026-11-11). */
-export const PAGE_DOTS: readonly PageDot[] = ["todo", "borrow", "shelf", "translation", "battery", "offWorkCountdown", "history"];
+export const PAGE_DOTS: readonly PageDot[] = ["todo", "borrow", "shelf", "translation", "battery", "offWorkCountdown"];
 
 /** `value` when it is one of `allowed`, else `fallback`: a saved choice from an older or newer build. */
 export function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {

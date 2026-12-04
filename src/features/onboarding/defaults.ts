@@ -9,11 +9,6 @@ export const FIRST_LAUNCH_STORAGE: Readonly<Record<string, string>> = {
   "fly-island-detached-settings": "true",
   "fly-island-tray-visible": "true",
   "fly-island-auto-update": "true",
-  "fly-island-qq-notifications-enabled": "true",
-  "fly-island-wechat-reminders-enabled": "true",
-  "fly-island-wechat-message-preview-enabled": "false",
-  "fly-island-wechat-hide-minimized-taskbar": "false",
-  "fly-island-office-im-enabled": JSON.stringify({ dingtalk: true, feishu: true, wecom: true }),
   "fly-island-native-plugins": JSON.stringify(["calendarMarks", "clockWeather", "antigravity", "battery"]),
   "fly-island-native-plugins-disabled": JSON.stringify(["battery"]),
   "fly-island-clock-weather": JSON.stringify({

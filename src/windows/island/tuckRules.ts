@@ -7,12 +7,11 @@
  */
 export type TuckState = {
   isTucked: boolean;
-  /** Out on a peek (hover or a message) and due to slide back once it ends. */
+  /** Out on a peek (hover) and due to slide back once it ends. */
   isPeeking: boolean;
   /** The current tuck came from the idle timer, not from the user or game mode. */
   tuckedAutomatically: boolean;
   keepVisible: boolean;
-  hasMessagePreview: boolean;
   /** A settings preview drives the island; nothing else moves it meanwhile. */
   isPreviewing: boolean;
   /** Game mode is holding the island back (quiet) or tucked (tuck). */
@@ -29,11 +28,11 @@ export function revealsForKeepVisible(state: TuckState): boolean {
 }
 
 /**
- * Whether a peeking island slides back now that the peek is over. A message preview holds
- * it; and an island that tucked itself does not tuck again while it should stay visible.
+ * Whether a peeking island slides back now that the peek is over. An island that tucked
+ * itself does not tuck again while it should stay visible.
  */
 export function retractsPeek(state: TuckState): boolean {
-  if (!state.isPeeking || state.hasMessagePreview || state.isPreviewing) return false;
+  if (!state.isPeeking || state.isPreviewing) return false;
   return !(state.keepVisible && state.tuckedAutomatically);
 }
 

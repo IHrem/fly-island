@@ -1,6 +1,6 @@
 # 开发规范 / Development specification
 
-> **先看[插件开发规范](README.md)。** 本文是小岛内部已有的「外部数据接入」机制（把其他 AI 工具的额度、会话、消息接进 Agent 页，外部进程 + JSON-RPC）的技术说明，**不是插件的定义**。插件是对小岛源码的改造，只有当你的插件需要接入外部数据源时才需要参考本文。
+> **先看[插件开发规范](README.md)。** 本文是小岛内部已有的「外部数据接入」机制（把其他 AI 工具的额度、会话接进 Agent 页，外部进程 + JSON-RPC）的技术说明，**不是插件的定义**。插件是对小岛源码的改造，只有当你的插件需要接入外部数据源时才需要参考本文。
 >
 > **Read the [plugin guide](README.md) first.** This page documents the island's existing external data adapter mechanism (an external process over JSON-RPC that feeds quota, sessions and messages into the Agent page). It is **not the definition of a plugin**: plugins change the island's source. Refer to it only if your plugin needs an external data source.
 
@@ -47,7 +47,7 @@ Use UTF-8 JSON in `fly-island-plugin.json`, at most **65,536 bytes**. Every mani
 | `runtime` | 是 / Yes | 仅含 `command: string`。/ Object containing only `command: string`. |
 | `runtime.command` | 是 / Yes | 包内相对路径，以小写 `.exe` 结尾，子目录用 `/`；无参数、不经 shell。规范化后必须在插件目录内。/ Relative packaged path ending in lowercase `.exe`; use `/` for subdirectories. No arguments or shell; resolved executable must remain inside the plugin directory. |
 | `permissions` | 是 / Yes | 下表允许值的字符串数组；不需要权限时也写 `[]`。/ String array of allowed values below; use `[]` if none. |
-| `contributes` | 是 / Yes | `quota`、`sessions`、`notifications`、`panel` 的数组；每项必须同时存在于 permissions。/ Array of `quota`, `sessions`, `notifications`, `panel`; each requires the matching permission. |
+| `contributes` | 是 / Yes | `quota`、`sessions`、`panel` 的数组；每项必须同时存在于 permissions。/ Array of `quota`, `sessions`, `panel`; each requires the matching permission. |
 | `settings` | 否 / No | `Setting[]`，缺省 `[]`。/ `Setting[]`, default `[]`. |
 | `actions` | 否 / No | `Action[]`，缺省 `[]`。/ `Action[]`, default `[]`. |
 
@@ -121,7 +121,6 @@ This illustrates the schema. A real implementation must make every setting, acti
 | `write-home-files` | 配置用户明确要求连接的本地钩子 / Configure opted-in local hooks |
 | `quota` | 发布额度 / Publishing quota |
 | `sessions` | 发布会话 / Publishing sessions |
-| `notifications` | 发布消息 / Publishing notifications |
 | `panel` | 发布小岛原生面板数据 / Publishing native island-panel data |
 | `desktop-windows` | 探测窗口或用户点击后前台唤起 / Inspecting windows or activating them after a click |
 | `private-browser` | 明确用户操作启动的独立登录浏览器 / Starting an isolated sign-in browser on an explicit user action |
@@ -144,9 +143,9 @@ SDK `credentials::load/save(plugin, key, …)` 使用同一命名空间；插件
 
 SDK `credentials::load/save(plugin, key, …)` shares this namespace. Use your own plugin ID and declared secret keys for plugin-saved credentials so host uninstall can remove them. SDK save does not trigger a host settings update or restart. Keep secrets out of files, command arguments, stdout, stderr, screenshots, recordings, fixtures and error replies. Host log redaction covers known initialized secrets only, not secrets independently read by your process.
 
-应用数据目录还包含 `plugins/<id>/` 与 `plugin-logs/<id>.log`（索引诊断为 `plugin-logs/catalog.log`）。快照只在内存，不是历史数据库；不依赖宿主长期保存消息或会话。现有数据位置见[存储约定](../architecture/data-storage.md)。
+应用数据目录还包含 `plugins/<id>/` 与 `plugin-logs/<id>.log`（索引诊断为 `plugin-logs/catalog.log`）。快照只在内存，不是历史数据库；不依赖宿主长期保存会话。现有数据位置见[存储约定](../architecture/data-storage.md)。
 
-App data also contains `plugins/<id>/`, `plugin-logs/<id>.log` and index diagnostics in `plugin-logs/catalog.log`. Live snapshots are in memory, not a history database. Do not rely on permanent host retention of messages or sessions. See [storage conventions](../architecture/data-storage.md).
+App data also contains `plugins/<id>/`, `plugin-logs/<id>.log` and index diagnostics in `plugin-logs/catalog.log`. Live snapshots are in memory, not a history database. Do not rely on permanent host retention of sessions. See [storage conventions](../architecture/data-storage.md).
 
 ## 资源与退出要求 / Resource and shutdown requirements
 
@@ -159,9 +158,9 @@ These are **review requirements/advisory budgets, not host-enforced CPU or memor
 - 文件读取、数据库结果、队列、内存、日志与 RPC 必须有界；增量读取会话并保留真实时间。任何 RPC 主循环都不能被网络、登录或大文件扫描长时间阻塞。/ Bound file reads, queries, queues, memory, logs and RPC; scan incrementally and preserve real timestamps. Do not block the RPC loop with long network, sign-in or scan work.
 - action 必须及时响应；耗时登录异步启动。收到 shutdown 或 stdin EOF 后取消任务、结束自己创建的浏览器/子进程、关闭文件并退出；正常清理应在宿主 **3 秒**宽限内完成。宿主使用 Windows kill-on-close Job Object 兜底结束进程树，不能把它当作取消逻辑。/ Respond promptly to actions; launch long sign-in work asynchronously. On shutdown or stdin EOF cancel tasks, close files and owned browsers/children, and exit within the host's **3-second** grace period. Windows Job Object cleanup is a fallback, not a cancellation strategy.
 
-硬限制（字节、数量、超时、重试）见 [API](api.md)。示例会周期性制造演示通知，仅用于协议验证；不得原样作为生产提醒策略。
+硬限制（字节、数量、超时、重试）见 [API](api.md)。示例会周期性制造演示会话，仅用于协议验证；不得原样作为生产策略。
 
-See the [API](api.md) for enforced byte/count limits, timeouts and restart policy. The example deliberately generates periodic demo notifications; this is not an acceptable production notification policy.
+See the [API](api.md) for enforced byte/count limits, timeouts and restart policy. The example deliberately generates demo sessions; this is not acceptable as a production policy.
 
 ## 版本、打包与分发 / Versioning, packaging and distribution
 

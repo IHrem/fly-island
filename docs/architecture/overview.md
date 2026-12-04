@@ -13,11 +13,11 @@
 ┌──────────────────────────────── Rust（Tauri 2）──────────────────────────────────────┐
 │  lib.rs 组装：插件 / setup / 托盘 / generate_handler!                                  │
 │  领域模块：island · agent_status · system · clipboard_history · file_shelf · media_control │
-│           mail · qq_notifications · wechat_reminders · telegram_notifications · translation · settings_window │
-│  后台服务：IMAP IDLE 收信、剪贴板监听、通知监听、微信提醒与摘要、鼠标穿透循环          │
+│           translation · settings_window · plugin_host                                     │
+│  后台服务：剪贴板监听、Agent 会话扫描、鼠标穿透循环、插件进程                          │
 └────────────┬─────────────────────────────────────────────────────────────────────────┘
              ▼
-   Windows：Win32 / WinRT（SMTC 媒体、音频端点、通知监听、注册表、窗口）、凭据管理器
+   Windows：Win32 / WinRT（SMTC 媒体、音频端点、注册表、窗口）、凭据管理器
 ```
 
 各项数据存在哪里见 [data-storage.md](data-storage.md)。
@@ -34,7 +34,7 @@
 
 产品更名兼容由原生 `legacy_migration/` 与前端 `shared/storage/legacyMigration.ts` 负责。原生迁移在 `tauri::Builder` 前迁移应用数据目录、凭据、自启、Hook 配置和回复标记；前端入口同步迁移 WebView localStorage。普通业务模块只使用新名字。
 
-根目录 `release-features.json` 是前端与 Rust 的发布功能开关单一来源：`plugins`、`mailOtp` 当前关闭；`pluginMarket` 自 3.2.8 起在正式版打开（用户要求 2026-11-19）。`pluginMarket` 只在前端生效：关闭时插件页不显示内置插件市场（钉钉 / 飞书 / 企业微信、Cursor / Kimi Code / Hermes / Z Code、时间与天气），`useNativePlugins` 一律报告未安装，测试版存下的安装记录保留不读；3.2.8-beta 先在测试版开放，3.2.8 起正式版也开放。前端通过 `features/releaseFlags.ts` 读取，`src-tauri/build.rs` 将同一配置转为编译期 cfg，由 `release_flags.rs` 导出常量。关闭时保留旧数据与 IPC 契约，插件宿主不启动进程、请求索引或修改配置，邮箱同步不提取验证码或为此请求正文，复制入口也不运行。每项仅改 JSON 中对应的一个值并重新构建即可恢复。回归运行器分别启动正式配置和开启保留功能的 Vite 测试实例；测试覆盖不通过生产运行时开关实现。
+根目录 `release-features.json` 是前端与 Rust 的发布功能开关单一来源：`plugins` 当前关闭；`pluginMarket` 自 3.2.8 起在正式版打开（用户要求 2026-11-19）。`pluginMarket` 只在前端生效：关闭时插件页不显示内置插件市场（Cursor / Kimi Code / Hermes / Z Code、时间与天气），`useNativePlugins` 一律报告未安装，测试版存下的安装记录保留不读；3.2.8-beta 先在测试版开放，3.2.8 起正式版也开放。前端通过 `features/releaseFlags.ts` 读取，`src-tauri/build.rs` 将同一配置转为编译期 cfg，由 `release_flags.rs` 导出常量。关闭时保留旧数据与 IPC 契约，插件宿主不启动进程、请求索引或修改配置。每项仅改 JSON 中对应的一个值并重新构建即可恢复。回归运行器分别启动正式配置和开启保留功能的 Vite 测试实例；测试覆盖不通过生产运行时开关实现。
 
 Codex 的会话展示仍由 `agent_status/session_scan.rs` 读取 rollout 尾部；`codex_activity.rs` 在内存中增量保存完整文件的 turn 边界、用户提示时间和最后完成时间，避免长上下文把开始记录挤出尾部。按文件修改时间扫描所有日期目录，兼容旧目录中恢复的会话。前端 `features/agent-status/completion.ts` 统一判定显式完成时间变化，供弹出与声音使用。无新增持久化文件。实测与限制见 [Codex 会话排查记录](../investigations/codex-thinking-sessions-2026-11-15.md)。
 
@@ -47,10 +47,6 @@ WorkBuddy 官方授权与账单解析在 `workbuddy_official.rs`，登录任务�
 Z Code 的 Coding Plan 额度由 `agent_status/zcode_usage.rs` 查询，优先读取 Windows 凭据管理器中的手动 API Key 配置（`zcode_api_key.rs`），未配置时回退到 Z Code 桌面版登录凭据；设置页只拿到 Key 是否存在与掩码。额度缓存在原生内存中，Key 或平台变更时清除。
 
 Antigravity 的额度仍由 `agent_status/antigravity_quota.rs` 向本机语言服务器查询，`antigravity_quota_windows.rs` 解析 `RetrieveUserQuotaSummary` 的真实 5 小时／每周窗口，`antigravity_quota_cache.rs` 在岛屿自己的缓存目录保存成功快照，关闭来源应用或重启岛屿后沿用原始时间与模型窗口。前端 `QuotaRings.tsx` 负责上下弧与独立悬停区域，`AgentProviderMark.tsx` 使用 `assets/brands/marks/` 的无底板品牌标志；会话列表的 `AgentProviderIcon.tsx` 继续使用原始应用磁贴。
-
-微信的进程解析、窗口归属和主窗口选择统一在 `wechat_reminders/source.rs`，供打开动作、提醒监听、摘要读取和探测程序复用；需比较完整路径时使用 `win32/process.rs` 的 canonicalize 与归一化回退。微信摘要开启时，微信提醒服务通过 `win32/caption_close.rs` 将微信关闭按钮的点击转为最小化，通过 `win32/taskbar.rs` 控制最小化窗口的任务栏按钮。
-
-Telegram Desktop 使用 Windows 通知时，`telegram_notifications` 通过 WinRT 读取摘要。用户点击后，服务从当前用户的系统通知数据库只读查询该条通知的激活参数，并交给 Telegram 的原生通知回调。目标失效或激活失败时保留仍可见的卡片，并显示错误。
 
 ## 目标结构
 

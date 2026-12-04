@@ -1,12 +1,12 @@
 // Plugins built into the island's own source. Installing one switches on a feature that lives
-// beside the original ones (a message source, an Agent provider, a collapsed status); nothing else changes until then.
+// beside the original ones (an Agent provider, a collapsed status); nothing else changes until then.
 
 import marketPackageIds from "../../../../plugins/market-packages.json" with { type: "json" };
 
-export type NativePluginId = "dingtalk" | "feishu" | "wecom" | "telegram" | "cursor" | "kimiCode" | "codebuddy" | "antigravity" | "zcode" | "hermes" | "clockWeather" | "calendarMarks" | "battery" | "centeredClock" | "relay" | "screenshot" | "offWorkCountdown";
+export type NativePluginId = "cursor" | "kimiCode" | "codebuddy" | "antigravity" | "zcode" | "hermes" | "clockWeather" | "calendarMarks" | "battery" | "centeredClock" | "relay" | "screenshot" | "offWorkCountdown";
 
-/** Where an installed plugin shows up: the Messages page, the Agent page or the collapsed island. */
-export type NativePluginKind = "messages" | "agent" | "island";
+/** Where an installed plugin shows up: the Agent page or the collapsed island. */
+export type NativePluginKind = "agent" | "island";
 
 export type PluginAuthor = { name: string; url: string };
 
@@ -19,7 +19,7 @@ function contributed(login: string, name = login): readonly PluginAuthor[] {
 }
 
 /** The kind of settings page a plugin belongs on. Rules: docs/design/settings.md, "插件设置归类规范（长期）". */
-export type PluginSettingsPlacementName = "standalone" | "agentSessions" | "agentConnect" | "messages";
+export type PluginSettingsPlacementName = "standalone" | "agentSessions" | "agentConnect";
 
 export type PluginSettingsPlacement = {
   placement: PluginSettingsPlacementName;
@@ -40,17 +40,12 @@ export type NativePlugin = {
   settings: PluginSettingsPlacement | null;
 };
 
-const MESSAGES = { placement: "messages" } as const;
 const AGENT_SESSIONS = { placement: "agentSessions" } as const;
 
 export const NATIVE_PLUGINS: readonly NativePlugin[] = [
   { id: "centeredClock", kind: "island", accent: "#b8a5ff", authors: contributed("SeanWang114514"), settings: { placement: "standalone", category: "centeredClock" } },
   { id: "relay", kind: "agent", accent: "#82b7b4", authors: contributed("yiumanlenong"), settings: { placement: "agentSessions" } },
   { id: "screenshot", kind: "island", accent: "#7c9cff", authors: contributed("Philipfanw"), settings: { placement: "standalone", category: "screenshot" } },
-  { id: "dingtalk", kind: "messages", accent: "#0089ff", authors: OWN, settings: MESSAGES },
-  { id: "feishu", kind: "messages", accent: "#3370ff", authors: OWN, settings: MESSAGES },
-  { id: "wecom", kind: "messages", accent: "#0082f0", authors: OWN, settings: MESSAGES },
-  { id: "telegram", kind: "messages", accent: "#2aabee", authors: contributed("baiyu0111"), settings: MESSAGES },
   { id: "cursor", kind: "agent", accent: "#c9c7c0", authors: OWN, settings: AGENT_SESSIONS },
   { id: "kimiCode", kind: "agent", accent: "#8a8a8a", authors: OWN, settings: AGENT_SESSIONS },
   { id: "codebuddy", kind: "agent", accent: "#6c4dff", authors: contributed("yiumanlenong"), settings: AGENT_SESSIONS },

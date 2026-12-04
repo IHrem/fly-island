@@ -181,7 +181,7 @@ pub(super) fn notice_size_within_stage(width: Option<f64>, height: Option<f64>, 
     Some((width.clamp(MIN_COLLAPSED_ISLAND_WIDTH, widest), height.clamp(MIN_COLLAPSED_ISLAND_HEIGHT, tallest)))
 }
 
-/// Room left at the stage's sides beside the widest message preview (noticeLayout.ts keeps 40).
+/// Room left at the stage's sides when the front end asks for a wider collapsed island.
 const NOTICE_STAGE_SIDE_ROOM: f64 = 40.0;
 
 impl IslandWindowState {

@@ -161,7 +161,6 @@ test("options no longer in Settings load as their defaults, whatever was saved",
     autoTuckSeconds: 90,
     autoTuckRetract: false,
     autoTuckRetractDelayMs: 2_000,
-    revealOnMessage: false,
     hoverExpandDelayMs: 600,
     hoverCollapseDelayMs: 900,
     minimizeAction: "tray",
@@ -232,7 +231,7 @@ test("the options still in Settings are read back and fall back for older settin
   for (const key of [
     "todoEnabled", "agentStatusEnabled", "agentTitleEnabled",
     "agentShowClaudeCode", "agentShowCodex", "agentShowDsh",
-    "mailEnabled", "shelfEnabled", "translationEnabled",
+    "shelfEnabled", "translationEnabled",
   ]) {
     assert.equal(older[key], true, key);
     assert.equal(normalizeSettings({ [key]: false })[key], false, key);

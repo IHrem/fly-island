@@ -201,7 +201,7 @@ test("ending a keep-visible activity restarts the full idle wait and never revea
   const tuck = () => { tucks++; };
   const settings = { autoTuck: true, tuckDelaySeconds: 30, autoCollapseSeconds: 5 };
   const args = (keepVisible, isTucked = false) => {
-    const plan = idlePlan("collapsed", settings, false, false, keepVisible);
+    const plan = idlePlan("collapsed", settings, false, keepVisible);
     return [plan !== null, plan?.seconds ?? 0, isTucked, "collapsed:todo", tuck];
   };
   const app = mount("useIdleTuck", args(false));
@@ -225,7 +225,7 @@ function mountBrowser(overrides = {}) {
   const decisions = [];
   const state = {
     enabled: true, browserOnIslandMonitor: false, mode: "collapsed", collapseOnLeave: true, isTucked: false, tuckSource: null,
-    isHovering: false, gameHolds: false, hasMessagePreview: false, isPreviewing: false, ...overrides,
+    isHovering: false, gameHolds: false, isPreviewing: false, ...overrides,
   };
   const tuck = () => Object.assign(state, { isTucked: true, tuckSource: "browser" });
   const reveal = () => Object.assign(state, { isTucked: false, tuckSource: null });
@@ -258,20 +258,17 @@ test("browser takes over idle tucks but never undoes a manual tuck or peek", () 
   assert.deepEqual(app.decisions, ["took_over_idle_tuck", "tucked", "revealed_browser_left", "skipped_already_tucked"]);
 });
 
-test("browser retries after previews, waits through hover, and logs only changed decisions", () => {
-  const app = mountBrowser({ hasMessagePreview: true, isPreviewing: true });
+test("browser retries after a settings preview, waits through hover, and logs only changed decisions", () => {
+  const app = mountBrowser({ isPreviewing: true });
   app.change({ browserOnIslandMonitor: true });
   app.change();
   app.change({ isPreviewing: false });
-  assert.equal(app.state.isTucked, false);
-  app.change({ hasMessagePreview: false, isHovering: true });
-  assert.equal(app.state.isTucked, false);
-  app.change({ isHovering: false });
   assert.equal(app.state.isTucked, true);
   app.change({ isTucked: false, isHovering: true });
+  assert.equal(app.state.isTucked, false);
   app.change({ isHovering: false });
   assert.equal(app.state.isTucked, true);
-  assert.deepEqual(app.decisions, ["blocked_settings_preview", "blocked_message_preview", "waiting_hover", "tucked", "waiting_hover", "tucked"]);
+  assert.deepEqual(app.decisions, ["blocked_settings_preview", "tucked", "waiting_hover", "tucked"]);
 });
 
 test("browser re-tucks after interaction only when leave tucking is enabled", () => {
@@ -297,7 +294,7 @@ test("browser-collapsed leave fallback respects its setting and manual tucks", (
   const state = {
     enabled: true, browserOnIslandMonitor: true, mode: "collapsed", collapseOnLeave: true,
     isTucked: false, tuckSource: null, isHovering: false,
-    gameHolds: false, hasMessagePreview: false, isPreviewing: false,
+    gameHolds: false, isPreviewing: false,
   };
   assert.equal(browserTuck.browserCollapsedLeaveTuck(state), true);
   assert.equal(browserTuck.browserCollapsedLeaveTuck({ ...state, collapseOnLeave: false }), false);
@@ -306,7 +303,6 @@ test("browser-collapsed leave fallback respects its setting and manual tucks", (
   assert.equal(browserTuck.browserCollapsedLeaveTuck({ ...state, isTucked: true }), false);
   assert.equal(browserTuck.browserCollapsedLeaveTuck({ ...state, isHovering: true }), false);
   assert.equal(browserTuck.browserCollapsedLeaveTuck({ ...state, gameHolds: true }), false);
-  assert.equal(browserTuck.browserCollapsedLeaveTuck({ ...state, hasMessagePreview: true }), false);
   assert.equal(browserTuck.browserCollapsedLeaveTuck({ ...state, isPreviewing: true }), false);
 });
 

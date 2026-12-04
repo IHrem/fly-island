@@ -21,8 +21,8 @@ fn validates_manifest_and_protocol() {
     let invalid = json!({"quota":[{"id":"q","label":"q","remainingPercent":101,"secondaryPercent":null,"balance":null,"resetsAt":null,"updatedAt":1}]});
     assert!(protocol::parse_publish(&publish(invalid), &m).is_err());
     let mut restricted = m.clone(); restricted.contributes.clear();
-    let n = json!({"notifications":[{"id":"n","sourceId":"test","appName":"test","icon":"plugin","title":"test","body":"test","receivedAt":1,"action":null}]});
-    assert!(protocol::parse_publish(&publish(n), &restricted).is_err());
+    let sessions = json!({"sessions":[{"id":"s","title":"t","status":"running","updatedAt":1,"action":null,"cwd":null}]});
+    assert!(protocol::parse_publish(&publish(sessions), &restricted).is_err(), "a contribution needs its declaration");
     // A plugin page: the manifest names one of the host's icons, and the panel may only use
     // declared actions.
     let mut with_panel = serde_json::to_value(&m).unwrap();
@@ -328,7 +328,7 @@ fn example_worker_handshake_actions_and_stop() {
     let worker = Worker::start(root.clone(), manifest(), json!({"interval":"5"}), root.join("stderr.log"), Arc::new(move |data, status| { output.lock().unwrap().push((status.to_owned(), data)); }));
     let until = Instant::now() + Duration::from_secs(8);
     while !live.lock().unwrap().iter().any(|(_, d)| !d.quota.is_empty()) && Instant::now() < until { std::thread::sleep(Duration::from_millis(20)); }
-    assert!(live.lock().unwrap().iter().any(|(s, d)| s == "running" && d.quota.len() == 1 && d.notifications.len() == 1 && d.sessions.len() == 1));
+    assert!(live.lock().unwrap().iter().any(|(s, d)| s == "running" && d.quota.len() == 1 && d.sessions.len() == 1));
     assert_eq!(worker.request("action", json!({"id":"hello"})).unwrap().recv_timeout(Duration::from_secs(3)).unwrap().unwrap(), json!(true));
     let before = Instant::now(); drop(worker); assert!(before.elapsed() < Duration::from_secs(2));
     std::fs::remove_dir_all(root).unwrap();
@@ -349,7 +349,7 @@ fn local_index_install_enable_publish_disable_uninstall() {
     host.enable("example-hello", true).unwrap();
     let until = Instant::now() + Duration::from_secs(8);
     while !host.snapshot().live.get("example-hello").is_some_and(|l| !l.data.quota.is_empty()) && Instant::now() < until { std::thread::sleep(Duration::from_millis(20)); }
-    assert_eq!(host.snapshot().live["example-hello"].data.notifications.len(), 1);
+    assert_eq!(host.snapshot().live["example-hello"].data.sessions.len(), 1);
     assert_eq!(host.action("example-hello", "hello").unwrap(), json!(true));
     host.shutdown();
     assert!(host.workers.lock().unwrap().is_empty() && host.snapshot().live.is_empty());
@@ -462,7 +462,7 @@ fn built_artifacts_index_installs_and_runs() {
     let live = host.snapshot().live;
     assert!(live.contains_key("example-hello"));
     assert_eq!(live["example-hello"].data.quota.len(), 1);
-    assert_eq!(live["example-hello"].data.notifications.len(), 1);
+    assert_eq!(live["example-hello"].data.sessions.len(), 1);
 
     host.enable("example-hello", false).unwrap();
     assert!(host.snapshot().live.is_empty());

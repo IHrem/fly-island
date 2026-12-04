@@ -1,11 +1,11 @@
 import type { PageDot } from "../../features/appearance/types";
-import { isPageEnabled, type IslandFeatures } from "./features.ts";
+import type { IslandFeatures } from "./features.ts";
 import type { IslandPage } from "./types";
 
 /**
  * The pages the wheel steps through, in the header's order: the Agent page, the page dots
  * (translation only while it opens inside the island, since it otherwise opens a window of its
- * own), installed plugin pages, then messages.
+ * own), then installed plugin pages.
  */
 export function wheelPageOrder(pageOrder: PageDot[], features: IslandFeatures): IslandPage[] {
   const pages: IslandPage[] = [];
@@ -14,7 +14,6 @@ export function wheelPageOrder(pageOrder: PageDot[], features: IslandFeatures): 
     if (features[dot]) pages.push(dot);
   }
   pages.push(...(features.pluginPages ?? []).map((info) => info.page));
-  if (isPageEnabled("qq", features)) pages.push("qq");
   return pages;
 }
 

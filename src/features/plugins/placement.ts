@@ -7,7 +7,7 @@ import {
 import type { InstalledPlugin, PluginManifest } from "./api";
 
 /** The settings page a placement leads to. */
-export type PluginPageCategory = "agents" | "agentConnect" | "messages" | "clockWeather" | "devices" | "battery" | "centeredClock" | "screenshot" | `plugin:${string}`;
+export type PluginPageCategory = "agents" | "agentConnect" | "clockWeather" | "devices" | "battery" | "centeredClock" | "screenshot" | `plugin:${string}`;
 
 export type PlacedPlugin = {
   id: string;
@@ -23,7 +23,6 @@ export type PlacedPlugin = {
 export function fallbackPlacement(manifest: Pick<PluginManifest, "contributes">): PluginSettingsPlacement {
   const contributes = (name: string) => manifest.contributes.includes(name);
   if (contributes("quota") || contributes("sessions")) return { placement: "agentSessions" };
-  if (contributes("notifications")) return { placement: "messages" };
   return { placement: "standalone" };
 }
 
@@ -36,7 +35,6 @@ export function externalPlacement(id: string, manifest: Pick<PluginManifest, "co
 function pageFor(id: string, placement: PluginSettingsPlacementName, settings: PluginSettingsPlacement): PluginPageCategory {
   if (placement === "agentSessions") return "agents";
   if (placement === "agentConnect") return "agentConnect";
-  if (placement === "messages") return "messages";
   return settings.category ?? `plugin:${id}`;
 }
 

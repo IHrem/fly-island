@@ -6,7 +6,6 @@ import { AgentSettingsPage } from "./AgentSettingsPage";
 import { AgentConnectSettingsPage } from "./AgentConnectSettingsPage";
 import { ShelfSettingsPage } from "./ShelfSettingsPage";
 import { LayoutEditor } from "./LayoutEditor";
-import { MessagesSettingsPage } from "./MessagesSettingsPage";
 import { PluginsSettingsPage } from "./PluginsSettingsPage";
 import { DeviceBatterySettings } from "../../features/device-battery/DeviceBatterySettings";
 import { standalonePages } from "../../features/plugins/placement.ts";
@@ -29,8 +28,6 @@ import { DEFAULT_SETTINGS, withAppearanceFrom } from "../../features/appearance/
 import { ResetAppearanceButton } from "../../features/appearance/ResetAppearanceButton";
 import { withColorBackup } from "../../features/appearance/storage";
 import type { IslandSettings } from "../../features/appearance/types";
-import type { QQNotificationsController } from "../../features/messages/qq-notifications/QQNotifications";
-import type { WeChatRemindersController } from "../../features/messages/wechat/WeChatReminders";
 import { useSaveDirectorySetting } from "../../features/todos/useSaveDirectorySetting";
 import { useLocale } from "../../i18n";
 import { useCategoryTitle } from "./useCategoryTitle";
@@ -63,8 +60,6 @@ const STANDALONE_SETTINGS_PAGES: Partial<Record<SettingsCategory, ComponentType<
 export function SettingsPanel({
   settings,
   onSettingsChange,
-  qqNotifications,
-  wechatReminders,
   detached,
   standalone = false,
   onDetachedChange,
@@ -72,8 +67,6 @@ export function SettingsPanel({
 }: {
   settings: IslandSettings;
   onSettingsChange: (settings: IslandSettings | ((current: IslandSettings) => IslandSettings)) => void;
-  qqNotifications: QQNotificationsController;
-  wechatReminders: WeChatRemindersController;
   /** Whether settings open in their own window (General → Separate settings window). */
   detached: boolean;
   standalone?: boolean;
@@ -128,9 +121,6 @@ export function SettingsPanel({
             onPreview={onPreview}
           />
         )}
-        {entry === "messages" && (
-          <MessagesSettingsPage settings={settings} qqNotifications={qqNotifications} wechatReminders={wechatReminders} onSettingsChange={updateFeatureSettings} />
-        )}
         {entry === "translation" && <TranslationSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "shelf" && <ShelfSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "agents" && <AgentSettingsPage settings={settings} onSettingsChange={updateFeatureSettings} onOpenConnect={() => setCategory("agentConnect")} />}
@@ -175,7 +165,6 @@ export function SettingsPanel({
     if (section === "savePath") focusSavePath();
     if (section === "translation") changeCategory("translation");
     if (section === "devices") changeCategory("devices");
-    if (section === "mail") changeCategory("messages");
     if (section === "updates") changeCategory("about");
     if (section === "plugins") changeCategory("plugins");
   }, [changeCategory, focusSavePath]);

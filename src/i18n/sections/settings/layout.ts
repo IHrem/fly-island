@@ -43,7 +43,7 @@ export const zhCN: SettingsLayoutText = {
   browserAutoTuckCollapseOnLeaveHint: "浏览器在前台时，鼠标离开岛屿后自动折叠并立即贴边。",
   gameTitle: "游戏模式",
   gameQuiet: "全屏时免打扰",
-  gameQuietHint: "全屏游戏、视频或演示在前台时，岛屿不悬停展开、不抢焦点、不弹消息。",
+  gameQuietHint: "全屏游戏、视频或演示在前台时，岛屿不悬停展开、不抢焦点。",
   resetToDefault: "恢复默认值",
 };
 
@@ -67,6 +67,6 @@ export const en: SettingsLayoutText = {
   browserAutoTuckCollapseOnLeaveHint: "While a browser is in front, fold the island and tuck it as soon as the cursor leaves.",
   gameTitle: "Game mode",
   gameQuiet: "Quiet in full screen",
-  gameQuietHint: "While a full-screen game, video or slideshow is in front, the island doesn't open on hover, take the focus or pop up messages.",
+  gameQuietHint: "While a full-screen game, video or slideshow is in front, the island doesn't open on hover or take the focus.",
   resetToDefault: "Reset to default",
 };

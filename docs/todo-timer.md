@@ -25,7 +25,7 @@
 - `fly-island-todo-durations`：各项待办的时长，`{ 待办 id: 1–240 的整数分钟 }`。没有记录或数值无效的待办按 15 分钟；写入时顺带丢掉已删除待办的记录。旧版所有待办共用的 `fly-island-todo-duration` 不再读取。
 - 已有待办、进行中 ID、归档和日期 key 的格式不变。损坏或与当前未完成待办不匹配的倒计时会安全丢弃；存储不可用时本轮仍在内存中运行，无法保证关闭后的恢复。
 - 跨日归档保留正在计时或待处理时间到的任务及其 ID（即使关闭“结转未完成待办”）；其他任务仍遵循原有结转设置。完成或结束后恢复普通归档行为。
-- 声音复用 `src/assets/sounds/thumb-piano/complete.wav` 和现有 HTMLAudio 播放方式，不受 AI Agent 声音开关控制，没有循环播放。折叠文字隐藏设置和消息预览照旧生效。
+- 声音复用 `src/assets/sounds/thumb-piano/complete.wav` 和现有 HTMLAudio 播放方式，不受 AI Agent 声音开关控制，没有循环播放。折叠文字隐藏设置照旧生效。
 
 契约与位置见 [contracts.md](architecture/contracts.md)、[data-storage.md](architecture/data-storage.md)。
 

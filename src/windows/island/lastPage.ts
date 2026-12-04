@@ -5,7 +5,7 @@ import type { IslandPage } from "./types";
 export const LAST_PAGE_KEY = "fly-island-last-page";
 
 // Settings opens in its own window when detached, so it is not remembered.
-const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "borrow", "shelf", "qq", "agents", "translation"];
+const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "borrow", "shelf", "agents", "translation"];
 
 export function normalizeLastPage(value: unknown): IslandPage {
   return REMEMBERED_PAGES.find((page) => page === value) ?? "todo";

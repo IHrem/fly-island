@@ -5,7 +5,7 @@ import { keepIslandVisible, keepVisibleChangesAt } from "../../src/windows/islan
 import { releasesIdleTuck, retractsPeek, revealsForKeepVisible } from "../../src/windows/island/tuckRules.ts";
 
 const base = { isTucked: true, isPeeking: false, tuckedAutomatically: true, keepVisible: true,
-  hasMessagePreview: false, isPreviewing: false, gameHolds: false };
+  isPreviewing: false, gameHolds: false };
 
 test("turning off idle tucking releases only a tuck owned by the idle timer", () => {
   const settings = { neverAutoTuck: false, autoTuck: true, gameAutoTuck: true };
@@ -29,11 +29,10 @@ test("tucks by the user or game mode are never undone", () => {
   assert.equal(revealsForKeepVisible({ ...base, isPreviewing: true }), false, "settings preview");
 });
 
-test("a peek slides back unless a preview or a keep-visible activity holds an auto-tucked island", () => {
+test("a peek slides back unless a keep-visible activity holds an auto-tucked island", () => {
   const peeking = { ...base, isTucked: false, isPeeking: true, keepVisible: false };
   assert.equal(retractsPeek(peeking), true);
-  assert.equal(retractsPeek({ ...peeking, hasMessagePreview: true }), false, "message still showing");
-  assert.equal(retractsPeek({ ...peeking, keepVisible: true }), false, "a keep-visible activity after a message peek");
+  assert.equal(retractsPeek({ ...peeking, keepVisible: true }), false, "a keep-visible activity");
   assert.equal(retractsPeek({ ...peeking, keepVisible: true, tuckedAutomatically: false }), true, "minimized: peeks only");
   assert.equal(retractsPeek({ ...peeking, isPeeking: false }), false);
 });

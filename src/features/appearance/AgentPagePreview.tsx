@@ -93,11 +93,6 @@ export function AgentPagePreview({ pageOrder, pageButtonStyle }: { pageOrder: Pa
               </span>
             );
           })}
-          {labeled && (
-            <span className={`${pageClass} agent-page-preview__page--messages`} data-page-button="qq">
-              <PageButtonContent icon={<Bell size={16} strokeWidth={1.5} absoluteStrokeWidth />} label={t.messages.title} />
-            </span>
-          )}
         </span>
         <span className="agent-page-preview__buttons">
           {(labeled ? LABELED_HEADER_BUTTONS : HEADER_BUTTONS).map((Icon, index) => (

@@ -8,7 +8,6 @@ members = [
     "zcode",
     "doubao",
     "hermes",
-    "office-im",
     "eye-care",
     "minimax",
     "device-battery/engine",

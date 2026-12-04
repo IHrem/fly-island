@@ -12,17 +12,6 @@ import { QuotaAlertPopup } from "../../features/agent-status/QuotaAlertPopup";
 import type { AgentSession } from "../../features/agent-status/session";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import type { CollapsedItem, CollapsedSlot } from "../../features/appearance/types";
-import { CollapsedMessageContent } from "../../features/messages/CollapsedMessageContent";
-import { MessageSourceIcon } from "../../features/messages/MessageSourceIcon";
-import { MessageNoticeReader } from "../../features/messages/MessageNoticeReader";
-// After CollapsedMessageContent, matching the original stylesheet order.
-import { isOfficeSource, messagePreviewText, type MessagePreview, type MessageSource } from "../../features/messages/messagePreview";
-import { openOfficeClient } from "../../features/messages/office-im/useOfficeIm";
-import type { MailController } from "../../features/messages/mail/MailPanel";
-import { MailOtpCode } from "../../features/messages/mail/MailOtpCode";
-import type { QQNotificationsController } from "../../features/messages/qq-notifications/QQNotifications";
-import type { WeChatRemindersController } from "../../features/messages/wechat/WeChatReminders";
-import type { TelegramNotificationsController } from "../../features/messages/telegram/useTelegramNotifications";
 import { CollapsedClock, CollapsedWeather, useClockWeather, useCurrentWeather } from "../../features/weather";
 import { CollapsedCenteredClock, useCenteredClock } from "../../features/centered-clock";
 import { useTranslation } from "../../i18n";
@@ -40,13 +29,6 @@ import { useWindowDragGesture } from "./useWindowDragGesture";
 import "./IslandCollapsedBar.css";
 
 type IslandCollapsedBarProps = {
-  qqMail: MailController;
-  qqNotifications: QQNotificationsController;
-  wechatReminders: WeChatRemindersController;
-  telegram?: TelegramNotificationsController;
-  preview: MessagePreview | null;
-  /** The adaptive preview's reader (sender, then the whole text) in place of the bar, or null. */
-  noticeReader?: { scrolls: boolean } | null;
   animateWidth: boolean;
   page: IslandPage;
   isExpanded: boolean;
@@ -85,20 +67,13 @@ type IslandCollapsedBarProps = {
   /** A todo round reaching its reminder before the end; it takes the place of the text while shown. */
   agentVisualState: AgentVisualState;
   onOpenPage: (page: IslandPage) => void;
-  onOpenMessages: (source: MessageSource) => void;
   /** Quick translation line; it takes the place of the agent or todo text while shown. */
   onWindowDragStart: () => void;
   onTuck: () => void;
 };
 
-/** The collapsed island: agent pulse, todo or message summary, mail badge and tuck handle. */
+/** The collapsed island: agent pulse, todo summary, status icons and tuck handle. */
 export function IslandCollapsedBar({
-  qqMail,
-  qqNotifications,
-  wechatReminders,
-  telegram,
-  preview,
-  noticeReader = null,
   animateWidth,
   page,
   isExpanded,
@@ -128,7 +103,6 @@ export function IslandCollapsedBar({
   batteryAlert = null,
   agentVisualState,
   onOpenPage,
-  onOpenMessages,
   onWindowDragStart,
   onTuck,
 }: IslandCollapsedBarProps) {
@@ -137,7 +111,7 @@ export function IslandCollapsedBar({
   const clockWeather = useClockWeather();
   const centeredClock = useCenteredClock();
   const centeredClockVisible = centeredClock.installed && collapsedLayout.includes("centeredClock")
-    && collapsedItem === "centeredClock" && !preview && !quotaAlert && !batteryAlert;
+    && collapsedItem === "centeredClock" && !quotaAlert && !batteryAlert;
   const centerClock = isCenteredClockPosition(collapsedOrder);
   const clock = centeredClockVisible && <CollapsedCenteredClock className={centerClock ? "island__centered-clock" : ""}
     settings={centeredClock.settings} active={!isExpanded && !isTucked} />;
@@ -154,46 +128,15 @@ export function IslandCollapsedBar({
     `island__pulse--agent-${agentVisualState}`,
   ].join(" ");
   const shownAgent = collapsedItem === "agent" ? agentSession : null;
-  // Opens where the previewed message lives: the mail reader, or QQ / WeChat (else their page).
-  const openPreview = (shown: MessagePreview) => {
-    const source = shown.source;
-    if (source === "plugin") { onOpenMessages(source); return; }
-    if (source === "telegram") {
-      if (telegram && shown.telegramId) {
-        void telegram.openNotice(shown.telegramId).then((opened) => {
-          if (!opened) onOpenMessages(source);
-        });
-      }
-      return;
-    }
-    if (isOfficeSource(source)) {
-      void openOfficeClient(source).catch(() => onOpenMessages(source));
-      return;
-    }
-    if (source === "qqMail" && qqMail.preview) {
-      onOpenMessages("qqMail");
-      void qqMail.readMail(qqMail.preview, qqMail.previewAccount);
-      return;
-    }
-    const opening = source === "qq"
-      ? qqNotifications.openQQ(shown.title)
-      : wechatReminders.openWeChat(shown.wechatMessageId);
-    void opening.then((opened) => {
-      if (opened === false) onOpenMessages(source);
-    });
-  };
-
-  const reader = Boolean(noticeReader && preview && !isExpanded && !isTucked);
-  const contentKey = quotaAlert || batteryAlert ? "alert" : (showCollapsedText ? collapsedItem : null) ?? "idle";
 
   // The text and the status icons, placed in the order Settings → Appearance arranged.
   const slots: Record<CollapsedSlot, ReactNode> = {
-    // The agent light opens the Agent page (or the message being previewed); the text reopens the last page.
+    // The agent light opens the Agent page; the text reopens the last page.
     pulse: (
       <button
         className="island__agent-light"
         type="button"
-        aria-label={preview ? t.messages.openPreview(messagePreviewText(preview, t.messages), t.messages.sourceLabels[preview.source]) : t.island.agentPage}
+        aria-label={t.island.agentPage}
         onPointerDown={prepareWindowDrag}
         onPointerMove={handleWindowDragMove}
         onPointerUp={cancelWindowDrag}
@@ -201,7 +144,7 @@ export function IslandCollapsedBar({
         onClick={(event) => {
           if (event.detail !== 0 && didDragRef.current) return;
           event.stopPropagation();
-          if (preview) openPreview(preview); else onOpenPage("agents");
+          onOpenPage("agents");
         }}
       >
         <span className={pulseClassName} />
@@ -209,9 +152,9 @@ export function IslandCollapsedBar({
     ),
     clock: clockWeatherVisible && <CollapsedClock active={!isExpanded && !isTucked} />,
     centeredClock: !centerClock && clock,
-    offWorkCountdown: offWork.installed && offWork.settings.showCountdown && !preview && !quotaAlert && !batteryAlert
+    offWorkCountdown: offWork.installed && offWork.settings.showCountdown && !quotaAlert && !batteryAlert
       && <CollapsedCountdown active={!isExpanded && !isTucked} onOpen={() => onOpenPage("offWorkCountdown")} />,
-    todoIcon: todoBadge && !preview && !quotaAlert && !batteryAlert && (
+    todoIcon: todoBadge && !quotaAlert && !batteryAlert && (
       <button type="button" className="island__todo-icon"
         aria-label={todoBadge.count === 0 ? t.island.allTodosDone : t.island.pendingTodos(todoBadge.count)} onClick={() => onOpenPage("todo")}>
         <TodoNotebookIcon settings={todoBadge.settings} count={todoBadge.count} />
@@ -224,75 +167,63 @@ export function IslandCollapsedBar({
         <button
           className="island__open-button"
           type="button"
-          aria-label={preview
-            ? t.messages.openPreview(messagePreviewText(preview, t.messages), t.messages.sourceLabels[preview.source])
-            : t.messages.expand(todoBadge && collapsedTaskTitle && !quotaAlert && !batteryAlert
-              ? `${collapsedLabel} · ${t.island.pendingTodos(todoBadge.count)}` : collapsedLabel)}
-          aria-expanded={preview ? undefined : isExpanded}
-          aria-controls={preview ? undefined : "island-panel"}
+          aria-label={t.island.expand(todoBadge && collapsedTaskTitle && !quotaAlert && !batteryAlert
+            ? `${collapsedLabel} · ${t.island.pendingTodos(todoBadge.count)}` : collapsedLabel)}
+          aria-expanded={isExpanded}
+          aria-controls="island-panel"
           onPointerDown={prepareWindowDrag}
           onPointerMove={handleWindowDragMove}
           onPointerUp={cancelWindowDrag}
           onPointerCancel={cancelWindowDrag}
           onClick={(event) => {
             if (event.detail === 0 || !didDragRef.current) {
-              if (preview) {
-                openPreview(preview);
-              } else {
-                onOpenPage(batteryAlert ? "plugin:device-battery" : page);
-              }
+              onOpenPage(batteryAlert ? "plugin:device-battery" : page);
             }
           }}
         >
           {updatePending && <span className="island-update-dot island-update-dot--inline" aria-hidden="true" />}
-          <CollapsedMessageContent preview={preview} enabled={!isExpanded && !isTucked} contentKey={contentKey}>
-            {quotaAlert ? (
-              <QuotaAlertPopup alert={quotaAlert} />
-            ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : <>
-            {showCollapsedText && brandText !== null && collapsedItem !== "centeredClock" && (
-              <span className="island__brand">{brandText}</span>
-            )}
-            {showCollapsedText && shownAgent && (
-              <span className="island__agent-session" key={`${shownAgent.label}:${shownAgent.title}`}>
-                {showTitle && <span className="island__agent-session-separator">·</span>}
-                {shownAgent.provider ? (
-                  <AgentProviderIcon provider={shownAgent.provider} size={16} />
-                ) : (
-                  <Bot className="island__agent-session-bot" size={16} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
-                )}
-                <span className="island__agent-session-title">{shownAgent.title}</span>
-              </span>
-            )}
-            {showCollapsedText && collapsedItem === "todo" && collapsedTaskTitle && (todoTimer && !todoRotation ? (
-              <span className={`island__active-task island__active-task--timed${isTodoTimerEndingSoon(todoTimer) ? " island__active-task--ending" : ""}`} key={collapsedTaskTitle}>
-                {showTitle ? "· " : ""}
-                <>
-                  <span className="island__active-task-title">{collapsedTaskTitle}</span>
-                  <span className="island__timer-pill">
-                    {todoTimer.notified ? t.todo.timeUp : <TodoCountdown endsAt={todoTimer.endsAt} warning={isTodoTimerEndingSoon(todoTimer)} />}
-                  </span>
-                </>
-              </span>
-            ) : <CollapsedTodoContent title={collapsedTaskTitle} prefix={showTitle ? "· " : ""} rotation={todoRotation} />)}
-            {showCollapsedText && collapsedItem === "todo" && !collapsedTaskTitle && collapsedTodoCount !== null && (
-              <span className="island__todo-count">
-                {showTitle && pendingText === null ? "· " : ""}
-                {collapsedTodoCount === 0 ? t.island.allTodosDone : pendingText ?? t.island.pendingTodos(collapsedTodoCount)}
-              </span>
-            )}
-            </>}
-          </CollapsedMessageContent>
+          <span className="island__summary">
+            <span className="island__summary-row">
+              {quotaAlert ? (
+                <QuotaAlertPopup alert={quotaAlert} />
+              ) : batteryAlert ? <BatteryAlertPopup alert={batteryAlert} /> : <>
+              {showCollapsedText && brandText !== null && collapsedItem !== "centeredClock" && (
+                <span className="island__brand">{brandText}</span>
+              )}
+              {showCollapsedText && shownAgent && (
+                <span className="island__agent-session" key={`${shownAgent.label}:${shownAgent.title}`}>
+                  {showTitle && <span className="island__agent-session-separator">·</span>}
+                  {shownAgent.provider ? (
+                    <AgentProviderIcon provider={shownAgent.provider} size={16} />
+                  ) : (
+                    <Bot className="island__agent-session-bot" size={16} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+                  )}
+                  <span className="island__agent-session-title">{shownAgent.title}</span>
+                </span>
+              )}
+              {showCollapsedText && collapsedItem === "todo" && collapsedTaskTitle && (todoTimer && !todoRotation ? (
+                <span className={`island__active-task island__active-task--timed${isTodoTimerEndingSoon(todoTimer) ? " island__active-task--ending" : ""}`} key={collapsedTaskTitle}>
+                  {showTitle ? "· " : ""}
+                  <>
+                    <span className="island__active-task-title">{collapsedTaskTitle}</span>
+                    <span className="island__timer-pill">
+                      {todoTimer.notified ? t.todo.timeUp : <TodoCountdown endsAt={todoTimer.endsAt} warning={isTodoTimerEndingSoon(todoTimer)} />}
+                    </span>
+                  </>
+                </span>
+              ) : <CollapsedTodoContent title={collapsedTaskTitle} prefix={showTitle ? "· " : ""} rotation={todoRotation} />)}
+              {showCollapsedText && collapsedItem === "todo" && !collapsedTaskTitle && collapsedTodoCount !== null && (
+                <span className="island__todo-count">
+                  {showTitle && pendingText === null ? "· " : ""}
+                  {collapsedTodoCount === 0 ? t.island.allTodosDone : pendingText ?? t.island.pendingTodos(collapsedTodoCount)}
+                </span>
+              )}
+              </>}
+            </span>
+          </span>
         </button>
-        {!isExpanded && !isTucked && preview?.source === "qqMail" && preview.otpCode && <MailOtpCode
-          key={preview.otpCode} code={preview.otpCode} copied={qqMail.copiedOtp === preview.otpCode} onCopy={qqMail.copyOtp} />}
       </div>
     ),
-    mail: qqMail.preview !== null && (
-      <button className="island-message-button island-message-button--compact qq-mail-badge" type="button" aria-label={t.messages.newMailLabel} onClick={() => onOpenMessages("qqMail")}>
-        <MessageSourceIcon source="qqMail" size={16} />
-        <span className="island-message-button__dot" aria-hidden="true" />
-      </button>
-      ),
     shelf: shelfCount !== null && shelfCount > 0 && (
       <button className="island-shelf-count" type="button" aria-label={t.island.shelfCount(shelfCount)} onClick={() => onOpenPage("shelf")}>
         <Inbox size={14} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
@@ -333,12 +264,11 @@ export function IslandCollapsedBar({
       ) : null,
   };
 
-  return <>
+  return (
     <div
       className={`island__collapsed${centerClock && centeredClockVisible ? " island__collapsed--centered-clock" : ""}`}
-      data-under-notice={reader || undefined}
-      aria-hidden={isExpanded || reader}
-      inert={isExpanded || reader}
+      aria-hidden={isExpanded}
+      inert={isExpanded}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onOpenPage(page);
@@ -351,10 +281,5 @@ export function IslandCollapsedBar({
           {collapsedLayout.includes(slot) && slots[slot]}
         </CollapsedPresence>)}
     </div>
-    <CollapsedPresence className="island__collapsed island__collapsed--notice" animate={animateWidth}>
-      {reader && preview && noticeReader && <MessageNoticeReader preview={preview} scrolls={noticeReader.scrolls} onOpen={() => openPreview(preview)}
-        onRetry={qqMail.retryPreviewContent}
-        drag={{ onPointerDown: prepareWindowDrag, onPointerMove: handleWindowDragMove, onPointerUp: cancelWindowDrag, onPointerCancel: cancelWindowDrag }} />}
-    </CollapsedPresence>
-  </>;
+  );
 }

@@ -1,116 +1,54 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import type { IslandSettings } from "../../features/appearance/types";
-import type { MessageView } from "../../features/messages/Messages";
-import type { MailController } from "../../features/messages/mail/MailPanel";
-import { useOfficeSources } from "../../features/messages/office-im/useOfficeIm";
-import { getCaptureConfig, listenCaptureChanged } from "../../features/notification-capture/api";
 import { useNativePlugins, usePlugins } from "../../features/plugins";
 import { PLUGIN_RUNTIME_ENABLED } from "../../features/releaseFlags.ts";
-import { pluginPagesFrom, resolveIslandPage, resolveMessageSource, type IslandFeatures } from "./features";
+import { pluginPagesFrom, resolveIslandPage, type IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
 import type { IslandModeReason } from "./diagnosticMode";
 
 type IslandFeatureOptions = {
   settings: IslandSettings;
-  qqEnabled: boolean;
-  wechatEnabled: boolean;
-  telegramEnabled: boolean;
-  qqMail: MailController;
   page: IslandPage;
   /** The Battery plugin is installed and this computer has a battery. */
   hasBattery: boolean;
-  messageSource: MessageView;
   setPage: (page: IslandPage) => void;
-  setMessageSource: (source: MessageView) => void;
   openIslandPage: (page: IslandPage, reason?: IslandModeReason) => void;
 };
 
 /**
- * The modules switched on, and the island kept consistent with them: an open page or
- * message source that gets switched off moves to one still on, opening a page that is
- * off opens the first one on instead (or nothing when all are off), and switching mail
- * off pauses its sync until it is switched back on.
+ * The modules switched on, and the island kept consistent with them: an open page that gets
+ * switched off moves to one still on, and opening a page that is off opens the first one on
+ * instead (or nothing when all are off).
  */
 export function useIslandFeatures({
   settings,
-  qqEnabled,
-  wechatEnabled,
-  telegramEnabled,
-  qqMail,
   page,
   hasBattery,
-  messageSource,
   setPage,
-  setMessageSource,
   openIslandPage,
 }: IslandFeatureOptions) {
   const plugins = usePlugins();
   const nativePlugins = useNativePlugins();
-  const office = useOfficeSources();
-  const [captureEnabled, setCaptureEnabled] = useState(false);
-  useEffect(() => {
-    let off: (() => void) | undefined;
-    const load = () => { void getCaptureConfig().then((c) => setCaptureEnabled(c.enabled)).catch(() => {}); };
-    load();
-    let cancelled = false;
-    void listenCaptureChanged(load).then((unlisten) => {
-      if (cancelled) unlisten();
-      else off = unlisten;
-    }).catch(() => {});
-    return () => { cancelled = true; off?.(); };
-  }, []);
-  const hasPluginMessages = Object.values(plugins.registry.installed).some((p) => p.enabled && p.manifest.contributes.includes("notifications"));
   const pluginPages = useMemo(
     () => (PLUGIN_RUNTIME_ENABLED ? pluginPagesFrom(plugins.registry.installed, plugins.live) : []),
     [plugins],
   );
   const features = useMemo<IslandFeatures>(() => ({
-    history: captureEnabled,
-    plugin: hasPluginMessages,
-    dingtalk: office.dingtalk,
-    feishu: office.feishu,
-    wecom: office.wecom,
     todo: settings.todoEnabled,
     borrow: settings.borrowEnabled,
     shelf: settings.shelfEnabled,
-    qq: qqEnabled,
-    wechat: wechatEnabled,
-    telegram: telegramEnabled,
-    qqMail: settings.mailEnabled,
     agents: settings.agentStatusEnabled,
     translation: settings.translationEnabled && settings.translationTarget === "island",
     pluginPages,
     battery: hasBattery,
     offWorkCountdown: nativePlugins.offWorkCountdown,
-  }), [qqEnabled, settings.agentStatusEnabled, settings.borrowEnabled, settings.mailEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, wechatEnabled, hasBattery, telegramEnabled, hasPluginMessages, pluginPages, office.dingtalk, office.feishu, office.wecom, nativePlugins.offWorkCountdown, captureEnabled]);
+  }), [settings.agentStatusEnabled, settings.borrowEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, hasBattery, pluginPages, nativePlugins.offWorkCountdown]);
 
   useEffect(() => {
     const next = resolveIslandPage(page, features);
     if (next && next !== page) setPage(next);
     else if (!next && page === "battery") setPage("settings");
   }, [features, page, setPage]);
-
-  useEffect(() => {
-    const next = resolveMessageSource(messageSource, features);
-    if (next !== messageSource) setMessageSource(next);
-  }, [features, messageSource, setMessageSource]);
-
-  // Switching mail off pauses every mailbox; switching it back on resumes them.
-  // While mail is on, the panel's own receive switch is left to the user.
-  const mailConfigured = qqMail.anyConfigured;
-  const mailReceiving = qqMail.anyReceiving;
-  const setMailReceiving = qqMail.setAllEnabled;
-  const mailSwitch = settings.mailEnabled;
-  const lastMailSwitchRef = useRef(mailSwitch);
-  useEffect(() => {
-    if (!mailConfigured) return;
-    if (!mailSwitch && mailReceiving) {
-      void setMailReceiving(false);
-    } else if (mailSwitch && !lastMailSwitchRef.current && !mailReceiving) {
-      void setMailReceiving(true);
-    }
-    lastMailSwitchRef.current = mailSwitch;
-  }, [mailConfigured, mailReceiving, mailSwitch, setMailReceiving]);
 
   const openEnabledPage = useCallback((target: IslandPage, reason?: IslandModeReason) => {
     const next = resolveIslandPage(target, features);

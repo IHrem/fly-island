@@ -1,7 +1,6 @@
 // settings.html: each page's groups (docs/design/settings.md, 2026-11-14 regrouping, 2026-11-18 tidy-up,
 // 2026-11-19 appearance: one kind of setting per group, every corner in one).
 import { act } from "react";
-import { MAIL_OTP_ENABLED } from "../../src/features/releaseFlags.ts";
 
 const GROUPS: Record<string, string[]> = {
   general: ["启动与语言", "展开与收起", "位置", "贴边隐藏", "游戏模式", "备份与迁移"],
@@ -42,18 +41,6 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     await act(async () => translation!.click());
     check(JSON.parse(localStorage.getItem("fly-island-settings")!).collapsedAdditionalLyrics === true, "Layout: toggle updates the shared translation preference");
     await act(async () => translation!.click());
-  }
-  if (category === "messages") {
-    const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find(row => row.querySelector(".settings-row__title")?.textContent === "自动复制验证码");
-    const toggle = row?.querySelector<HTMLInputElement>("input[role='switch']");
-    if (MAIL_OTP_ENABLED) {
-      check(toggle?.checked, "Mail: verification codes are copied by default");
-      await act(async () => toggle!.click());
-      check(JSON.parse(localStorage.getItem("fly-island-settings")!).autoCopyOtp === false, "Mail: turning automatic code copying off is saved");
-      await act(async () => toggle!.click());
-    } else {
-      check(!row, "Mail: verification-code settings are hidden without changing saved preferences");
-    }
   }
   const expected = GROUPS[category];
   if (!expected) return;

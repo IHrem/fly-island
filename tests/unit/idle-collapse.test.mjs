@@ -8,36 +8,36 @@ const settings = (patch) => ({ autoTuck: true, tuckDelaySeconds: 30, autoCollaps
 test("defaults: the open island collapses 30 s after the cursor leaves, the collapsed one tucks after 30 s", () => {
   assert.equal(DEFAULT_SETTINGS.autoCollapseSeconds, 30);
   assert.equal(DEFAULT_SETTINGS.tuckDelaySeconds, 30);
-  assert.deepEqual(idlePlan("expanded", DEFAULT_SETTINGS, false), { seconds: 30, action: "collapse" });
-  assert.deepEqual(idlePlan("collapsed", DEFAULT_SETTINGS, false), { seconds: 30, action: "tuck" });
+  assert.deepEqual(idlePlan("expanded", DEFAULT_SETTINGS), { seconds: 30, action: "collapse" });
+  assert.deepEqual(idlePlan("collapsed", DEFAULT_SETTINGS), { seconds: 30, action: "tuck" });
 });
 
 test("saved panel pins do not override collapse or tuck after upgrading", () => {
   const upgraded = normalizeSettings({ islandPinned: true, autoTuck: true, autoCollapseSeconds: 10 });
   assert.equal("islandPinned" in upgraded, false);
-  assert.deepEqual(idlePlan("expanded", upgraded, false), { seconds: 10, action: "collapse" });
-  assert.deepEqual(idlePlan("collapsed", upgraded, false), { seconds: 30, action: "tuck" });
+  assert.deepEqual(idlePlan("expanded", upgraded), { seconds: 10, action: "collapse" });
+  assert.deepEqual(idlePlan("collapsed", upgraded), { seconds: 30, action: "tuck" });
 });
 
 test("(A) only ever collapses the open island, whatever (B) is", () => {
-  assert.deepEqual(idlePlan("expanded", settings({ autoCollapseSeconds: 45, tuckDelaySeconds: 10 }), false), { seconds: 45, action: "collapse" });
-  assert.deepEqual(idlePlan("expanded", settings({ autoCollapseSeconds: 7 }), false), { seconds: 7, action: "collapse" });
-  assert.deepEqual(idlePlan("expanded", settings({ autoTuck: false, autoCollapseSeconds: 30 }), false), { seconds: 30, action: "collapse" });
+  assert.deepEqual(idlePlan("expanded", settings({ autoCollapseSeconds: 45, tuckDelaySeconds: 10 })), { seconds: 45, action: "collapse" });
+  assert.deepEqual(idlePlan("expanded", settings({ autoCollapseSeconds: 7 })), { seconds: 7, action: "collapse" });
+  assert.deepEqual(idlePlan("expanded", settings({ autoTuck: false, autoCollapseSeconds: 30 })), { seconds: 30, action: "collapse" });
 });
 
 test("(A) waits while the cursor is on the open island", () => {
-  assert.equal(idlePlan("expanded", settings({}), false, true), null);
-  assert.deepEqual(idlePlan("collapsed", settings({}), false, true), { seconds: 30, action: "tuck" });
+  assert.equal(idlePlan("expanded", settings({}), true), null);
+  assert.deepEqual(idlePlan("collapsed", settings({}), true), { seconds: 30, action: "tuck" });
 });
 
 test("(B) follows its own delay, and only with tucking on", () => {
-  assert.deepEqual(idlePlan("collapsed", settings({ tuckDelaySeconds: 90, autoCollapseSeconds: 5 }), false), { seconds: 90, action: "tuck" });
-  assert.equal(idlePlan("collapsed", settings({ autoTuck: false }), false), null);
+  assert.deepEqual(idlePlan("collapsed", settings({ tuckDelaySeconds: 90, autoCollapseSeconds: 5 })), { seconds: 90, action: "tuck" });
+  assert.equal(idlePlan("collapsed", settings({ autoTuck: false })), null);
 });
 
-test("0 keeps the open island open; a message preview holds the collapsed island's timer", () => {
-  assert.equal(idlePlan("expanded", settings({ autoCollapseSeconds: 0 }), false), null);
-  assert.equal(idlePlan("collapsed", settings({}), true), null);
+test("0 keeps the open island open; a keep-visible activity holds the collapsed island's timer", () => {
+  assert.equal(idlePlan("expanded", settings({ autoCollapseSeconds: 0 })), null);
+  assert.equal(idlePlan("collapsed", settings({}), false, true), null);
 });
 
 test("typed-in delays are rounded and kept in range, and older settings keep what they did", () => {

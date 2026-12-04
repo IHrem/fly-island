@@ -116,8 +116,6 @@ mockIPC((command, payload) => {
     case "get_island_top_attachment": return true;
     case "get_audio_level": return { active: false, peak: 0, updatedAt: now };
     case "get_file_shelf": return { items: [] };
-    case "get_qq_notification_state": return { revision: 1, enabled: false, status: "off", items: [], error: null };
-    case "get_qq_mail_state": return [];
     case "get_foreground_fullscreen": return { active: false, onIslandMonitor: false };
     case "agent_sessions_in_front":
     case "agent_approval_pending":
@@ -300,8 +298,6 @@ try {
       page: "agents",
       todoPageMode: "today",
       todos: [],
-        messageSource: "qq",
-      isReadingMail: false,
       maxPanelHeight: 490,
       borrowVisibleRows: 4,
       agentVisibleRows: 4,

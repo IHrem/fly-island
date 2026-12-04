@@ -1,4 +1,3 @@
-import { messagePanelHeight, type MessageSource as MessageView } from "../../features/messages/messagePreview.ts";
 import type { TodoItem, TodoPageMode } from "../../features/todos/types";
 import { BASE_EXPANDED_ISLAND_HEIGHT, BORROW_ISLAND_HEIGHT, BORROW_ROW_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getAgentAlertExpandedHeight, getAgentPageExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout.ts";
 import { BORROW_VISIBLE_ROWS } from "../../features/appearance/settingsLimits.ts";
@@ -73,8 +72,6 @@ type ExpandedHeightInput = {
   todos: TodoItem[];
   /** Actual row heights, including the inline duration picker and time-up actions. */
   todoListHeight?: number | null;
-  messageSource: MessageView;
-  isReadingMail: boolean;
   maxPanelHeight: number;
   /** Rows the borrow list shows before it scrolls. */
   borrowVisibleRows?: number;
@@ -117,8 +114,6 @@ export function getExpandedIslandHeight({
   todoPageMode,
   todos,
   todoListHeight = null,
-  messageSource,
-  isReadingMail,
   maxPanelHeight,
   borrowVisibleRows = BORROW_VISIBLE_ROWS.default,
   todoVisibleRows = 8,
@@ -158,48 +153,50 @@ export function getExpandedIslandHeight({
   return page === "settings"
     ? getSettingsExpandedHeight(settingsContentHeight)
     : page === "todo"
-    ? todoPageMode === "calendar"
-      ? Math.min(TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)
-      : isTodoArchivePage
-      ? TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT
-      : todoPageMode === "daily"
-        ? DAILY_NOTE_EXPANDED_ISLAND_HEIGHT
-      : Math.min(todoListMax, BASE_EXPANDED_ISLAND_HEIGHT + (todoListHeight === null
-        ? Math.max(0, visibleTodoRows - TODO_GROW_START_ROWS) * TODO_ROW_HEIGHT
-        : Math.max(0, todoListHeight - (TODO_GROW_START_ROWS * TODO_ROW_HEIGHT - 6))))
-    : page === "shelf"
-      ? Math.min(getShelfExpandedHeight(shelfItems), maxPanelHeight)
-      : page === "battery"
-        // The summary, bar and stats (104px), plus the chart (120px); text grows with the font size.
-        ? (showBatteryHistory ? 312 : 192) + Math.round(Math.max(0, fontScale - 1) * (showBatteryHistory ? 90 : 70))
-      : page === "translation"
-        ? Math.min(TRANSLATION_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)
-      : page === "agents"
-        ? agentAlertRowHeight !== undefined
-          ? getAgentAlertExpandedHeight(agentAlertRowHeight)
-          : getAgentPageExpandedHeight(
-              agentVisibleRows,
-              agentUsageLines,
-              agentSessionView,
-              fontScale,
-              agentSessionCount ?? agentSessions?.length,
-              agentListHeight ?? (agentSessions
-                ? estimateAgentListHeight(agentSessions, {
-                    maxRows: agentVisibleRows,
-                    view: agentSessionView,
-                    sort: agentSessionSort,
-                    group: agentSessionGroup,
-                    showActivity: agentShowActivity,
+      ? todoPageMode === "calendar"
+        ? Math.min(TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)
+        : isTodoArchivePage
+          ? TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT
+          : todoPageMode === "daily"
+            ? DAILY_NOTE_EXPANDED_ISLAND_HEIGHT
+            : Math.min(todoListMax, BASE_EXPANDED_ISLAND_HEIGHT + (todoListHeight === null
+              ? Math.max(0, visibleTodoRows - TODO_GROW_START_ROWS) * TODO_ROW_HEIGHT
+              : Math.max(0, todoListHeight - (TODO_GROW_START_ROWS * TODO_ROW_HEIGHT - 6))))
+      : page === "shelf"
+        ? Math.min(getShelfExpandedHeight(shelfItems), maxPanelHeight)
+        : page === "battery"
+          // The summary, bar and stats (104px), plus the chart (120px); text grows with the font size.
+          ? (showBatteryHistory ? 312 : 192) + Math.round(Math.max(0, fontScale - 1) * (showBatteryHistory ? 90 : 70))
+          : page === "translation"
+            ? Math.min(TRANSLATION_EXPANDED_ISLAND_HEIGHT, maxPanelHeight)
+            : page === "agents"
+              ? agentAlertRowHeight !== undefined
+                ? getAgentAlertExpandedHeight(agentAlertRowHeight)
+                : getAgentPageExpandedHeight(
+                    agentVisibleRows,
+                    agentUsageLines,
+                    agentSessionView,
                     fontScale,
-                  })
-                : null),
-            )
-      : page === "borrow"
-        ? Math.min(BORROW_ISLAND_HEIGHT + borrowVisibleRows * BORROW_ROW_HEIGHT, maxPanelHeight)
-        : page === "plugin:device-battery" ? Math.min(420, maxPanelHeight)
-        : page === "plugin:eye-care"
-          ? Math.min(getEyeCareIslandHeight(pluginPanel?.rows ?? 0, pluginPanel?.actions ?? 0, pluginPanel?.note ?? false), maxPanelHeight)
-        : page.startsWith("plugin:")
-          ? Math.min(getPluginExpandedHeight(pluginPanel?.rows ?? 0, pluginPanel?.actions ?? 0), maxPanelHeight)
-          : Math.min(messagePanelHeight(messageSource, isReadingMail), maxPanelHeight);
+                    agentSessionCount ?? agentSessions?.length,
+                    agentListHeight ?? (agentSessions
+                      ? estimateAgentListHeight(agentSessions, {
+                          maxRows: agentVisibleRows,
+                          view: agentSessionView,
+                          sort: agentSessionSort,
+                          group: agentSessionGroup,
+                          showActivity: agentShowActivity,
+                          fontScale,
+                        })
+                      : null),
+                  )
+              : page === "borrow"
+                ? Math.min(BORROW_ISLAND_HEIGHT + borrowVisibleRows * BORROW_ROW_HEIGHT, maxPanelHeight)
+                : page === "plugin:device-battery"
+                  ? Math.min(420, maxPanelHeight)
+                  : page === "plugin:eye-care"
+                    ? Math.min(getEyeCareIslandHeight(pluginPanel?.rows ?? 0, pluginPanel?.actions ?? 0, pluginPanel?.note ?? false), maxPanelHeight)
+                    : page.startsWith("plugin:")
+                      ? Math.min(getPluginExpandedHeight(pluginPanel?.rows ?? 0, pluginPanel?.actions ?? 0), maxPanelHeight)
+                      // The off-work countdown panel keeps the height the message pages used to share.
+                      : Math.min(350, maxPanelHeight);
 }

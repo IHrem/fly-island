@@ -16,8 +16,6 @@ export function getIslandStageStyle(
   colors: ColorPalette,
   collapsedIslandWidth: number,
   expandedIslandHeight: number,
-  /** A message preview's grown height (useMessageNotice) in place of the collapsed height. */
-  noticeHeight: number | null = null,
 ) {
   return ({
     ...localIslandFontStyle(settings),
@@ -28,7 +26,7 @@ export function getIslandStageStyle(
     "--island-collapsed-scale-target": settings.collapsedScale,
     "--island-expanded-scale-target": settings.expandedScale,
     "--collapsed-island-width": `${collapsedIslandWidth}px`,
-    "--collapsed-island-height": `${noticeHeight ?? settings.collapsedHeight}px`,
+    "--collapsed-island-height": `${settings.collapsedHeight}px`,
     "--collapsed-island-padding": `${settings.collapsedPadding}px`,
     "--island-tuck-edge-height": `${settings.tuckEdgeHeight}px`,
     "--expanded-island-height": `${expandedIslandHeight}px`,

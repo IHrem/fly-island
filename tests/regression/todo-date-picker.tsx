@@ -30,19 +30,16 @@ const settings = { agentStatusEnabled: false, musicEnabled: false, shelfEnabled:
   colorScheme: query.get("theme") === "light" ? "light" : "dark", expandedScale: Number(query.get("scale") ?? 1), islandFontPercent: 120 };
 localStorage.setItem("fly-island-settings", JSON.stringify(settings));
 const calls: string[] = [];
-let revision = 0;
 mockIPC((command, payload) => {
   calls.push(command);
   switch (command) {
     case "get_file_shelf": return { items: [] };
-    case "get_agent_sessions": case "agent_approval_pending": case "get_qq_mail_state": return [];
+    case "get_agent_sessions": case "agent_approval_pending": return [];
     case "get_agent_status": return { codex: { phase: "idle", updatedAt: 0 }, claudeCode: { phase: "idle", updatedAt: 0 }, updatedAt: 0, statusPath: "" };
     case "get_foreground_fullscreen": return { active: false, onIslandMonitor: false };
     case "set_island_interaction": return "disabled";
     case "get_island_top_attachment": return true;
     case "take_island_hover_focus": case "release_island_hover_focus": return true;
-    case "set_qq_notifications_enabled": return { revision: ++revision, enabled: false, status: "disabled", items: [], error: null };
-    case "set_wechat_reminders_enabled": return { revision: ++revision, enabled: false, status: "disabled", pending: false, lastAttentionAt: null, error: null, previewEnabled: false, previewStatus: "off", hideMinimizedTaskbar: false, messages: [] };
     case "set_translation_shortcut": return (payload as { shortcut: string }).shortcut;
     case "updater_configured": case "has_translation_secret": return false;
     default: return null;

@@ -1,7 +1,4 @@
-//! Process lookups for windows owned by other applications (QQ, WeChat).
-//!
-//! Also compiled into `examples/wechat_reminder_probe.rs` through `#[path]`, so it
-//! must not depend on anything else in the crate.
+//! Process lookups for windows owned by other applications.
 
 use std::{
     mem::size_of,

@@ -15,8 +15,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const PAGE_BUTTONS = {
   todo: ".dot-button--todo", music: ".dot-button--music", clipboard: ".dot-button--clipboard", shelf: ".dot-button--shelf",
-  qq: ".dot-button--messages, .island-message-button", translation: ".dot-button--translation, .island-translate-button",
-  agents: ".island__agent-button",
+  borrow: ".dot-button--borrow", translation: ".dot-button--translation, .island-translate-button", agents: ".island__agent-button",
 };
 
 const HELPERS = `
@@ -44,7 +43,7 @@ const AUTO_WIDTH = { collapsedAutoWidth: true, collapsedAutoWidthMin: 160, colla
 
 // file: output name without the language suffix. A waiting Agent pops the island open after about
 // three seconds, so the collapsed shot uses &calm and is taken before that anyway.
-const PANELS = [["agents", "agents"], ["messages", "qq"], ["music", "music"], ["todo", "todo"], ["clipboard", "clipboard"], ["shelf", "shelf"]];
+const PANELS = [["agents", "agents"], ["music", "music"], ["todo", "todo"], ["clipboard", "clipboard"], ["shelf", "shelf"]];
 const SHOTS = [
   { file: "collapsed", width: 860, height: 108, query: { calm: "1", settings: JSON.stringify(AUTO_WIDTH) }, wait: 2500, after: 1500 },
   ...PANELS.map(([file, page]) => ({ file, page, width: 780, height: 700, fit: true })),
@@ -55,7 +54,7 @@ const SHOTS = [
 // The six looks in one picture, each on a different page.
 const STYLES = [
   ["classic", "dark", "shelf", {}, "dusk"],
-  ["liquid", "dark", "qq", { material: "liquidGlass" }, "dusk"],
+  ["liquid", "dark", "borrow", { material: "liquidGlass" }, "dusk"],
   ["frosted", "dark", "music", { material: "frostedGlass" }, "ocean"],
   ["classic", "light", "clipboard", { theme: "light" }, "ocean"],
   ["liquid", "light", "todo", { material: "liquidGlass", theme: "light" }, "ocean"],
@@ -101,7 +100,7 @@ async function launchBrowser() {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Emulation.setFocusEmulationEnabled", { enabled: true });
-  // The same clock wherever it runs, so the demo's message times look like a working afternoon.
+  // The same clock wherever it runs, so the demo's session times look like a working afternoon.
   await send("Emulation.setTimezoneOverride", { timezoneId: "Asia/Shanghai" });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   const evaluate = async (expression) => {

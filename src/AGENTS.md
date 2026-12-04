@@ -8,7 +8,7 @@
 src/
 ├── main.tsx                 # 唯一入口：按 ?window= 分发到 windows/ 下的根组件
 ├── windows/                 # 每个 Tauri 窗口一个目录，只负责组合与窗口级行为
-│   ├── island/              # 主窗口：IslandApp（只做组装）、IslandShell、展开后的页面面板（IslandPages）、按职责的接线 hook（useIslandNotices / Todos / Tucking / Shelf / Hover、useAgentIndicator；新功能的接线加在这里，不加进 IslandApp）、窗口尺寸/拖拽/贴边 hook、自动化 hook
+│   ├── island/              # 主窗口：IslandApp（只做组装）、IslandShell、展开后的页面面板（IslandPages）、按职责的接线 hook（useIslandTodos / Tucking / Shelf / Hover、useAgentIndicator；新功能的接线加在这里，不加进 IslandApp）、窗口尺寸/拖拽/贴边 hook、自动化 hook
 │   ├── settings/            # 设置窗口
 │   ├── clipboard/           # 剪贴板历史独立窗口：自绘标题栏（拖动、图钉置顶、关闭），内容复用 features/clipboard 的面板
 │   ├── screenshot/          # 按需加载的截图覆盖层：微信式框选与放大镜、键盘、标注交互、原位译文层、保存弹窗及自适应文字行；ScreenshotScrollOverlay / ScrollPreview 在选区外显示长截图控件
@@ -23,7 +23,6 @@ src/
 │   ├── config-transfer/     # 配置备份 / 迁移：格式校验、前缀过滤、批量存储恢复、原生对话框与启动恢复
 │   ├── file-shelf/          # 文件中转：拖到岛上的文件（只存路径）、拖出、复制、打开
 │   ├── battery/             # 笔记本电池：只读状态、续航、功率与容量
-│   ├── messages/            # 消息导航与预览；mail/、qq-notifications/、wechat/、telegram/ 等子目录
 │   ├── agent-status/        # AI 代理状态；sounds/ 为 Agent 音效：内置音效播放、设置 → 声音页、导入音效包
 │   ├── appearance/          # 外观设置、布局编辑器、预设；岛屿设置（fly-island-settings）的范围在 settingsLimits.ts、首次启动值在 settingsDefaults.ts、读取按领域在 normalizeLayout / Agent / BehaviorSettings.ts，新设置加在这几个文件里，settings.ts 只做入口
 │   ├── translation/         # 快捷翻译：服务与模型设置、凭据、快捷键的类型化封装，请求与自动翻译 hook，岛内翻译页
@@ -57,7 +56,7 @@ features/<领域>/
 └── <Name>.css                     # 与组件同名的样式文件
 ```
 
-`features/messages/` 下的 `mail/MailPanel.tsx`、`qq-notifications/QQNotifications.tsx`、`wechat/WeChatReminders.tsx`采用的就是"领域 hook + 面板 + 控件"的组织方式，可作为样板。迁移时再把其中的 invoke 调用和存储 key 拆到 `api.ts` 与 `storage.ts`。
+`features/file-shelf/`、`features/todos/` 采用的就是"领域 hook + 面板 + 控件"的组织方式，可作为样板：invoke 调用在 `api.ts`，存储 key 在 `storage.ts`。
 
 ## 分层与依赖方向
 
@@ -101,7 +100,7 @@ main.tsx → windows/ → features/ → components/、lib/、utils/、i18n/、st
 
 - 组件的样式放在同目录、同名的 `.css` 文件中，由组件自己 `import`。
 - 全局样式只放在 `styles/` 下：`tokens.css`（CSS 变量：颜色、圆角、间距、字号）、`base.css`（重置与基础元素）、`fonts.css`。
-- class 名使用领域前缀（如 `todo-`、`media-`、`clipboard-`、`mail-`），新增 class 不得与已有 class 冲突。搬迁时保持原 class 名不变。
+- class 名使用领域前缀（如 `todo-`、`media-`、`clipboard-`、`shelf-`），新增 class 不得与已有 class 冲突。搬迁时保持原 class 名不变。
 - 颜色、圆角、间距优先使用 CSS 变量，不新增散落的硬编码值。
 - 保持现有视觉语言：悬浮岛、紧凑面板、透明背景、清晰的控件状态。界面方向以 `DESIGN.md` 为准。
 - 图标使用 lucide-react，不手写图标库已有的 SVG。
@@ -111,7 +110,7 @@ main.tsx → windows/ → features/ → components/、lib/、utils/、i18n/、st
 
 - 所有用户可见文案，包括 `aria-label` 和 `title`，都通过 `useTranslation()` 取得，不硬编码。
 - 新增文案改对应分区文件 `i18n/sections/<分区>.ts`（设置页文案在 `i18n/sections/settings/<子分区>.ts`）：同一个文件里有类型、`zhCN` 和 `en`，同时更新 `i18n/locales/es.ts`、`ja.ts` 和 `ko.ts`，由类型检查保证没有遗漏。只有新增整个分区时才需要改 `i18n/types.ts` 和 `locales/*.ts` 这几个汇总文件。
-- 用户输入的内容（待办、笔记、预设名、消息原文）保持原样，不翻译。原生服务返回的错误信息原样显示。
+- 用户输入的内容（待办、笔记、预设名、会话标题）保持原样，不翻译。原生服务返回的错误信息原样显示。
 
 ## 测试
 
@@ -138,4 +137,4 @@ main.tsx → windows/ → features/ → components/、lib/、utils/、i18n/、st
 
 **硬性规则：岛屿外观设置要预览真实小岛。** 设置提交通过 `windows/settings/storage.ts` 的 `requestPanelPreview` 请求相应状态，首次改动前的展开、收起或贴边状态由 `usePanelPreview` 保存并在预览结束后恢复。验证独立设置窗口的跨窗口更新。内嵌设置使用同窗口请求时，要保留原来的设置页并避免打断拖动。
 
-插件 API v1：`features/plugins/` 保存协议类型与共享快照；额度/会话适配在 agent-status 中，插件消息在 messages 中；新增界面仍复用 SettingsRow 与岛屿原生组件。插件在岛上渲染的所有文字必须继承 `--island-font-family` 并使用 `tokens.css` 中的 `--island-text-*` 排版变量，不得写死字体或偏离字重规范（详见 `docs/plugins/specification.md` 与 `docs/plugins/design.md`）。
+插件 API v1：`features/plugins/` 保存协议类型与共享快照；额度/会话适配在 agent-status 中；新增界面仍复用 SettingsRow 与岛屿原生组件。插件在岛上渲染的所有文字必须继承 `--island-font-family` 并使用 `tokens.css` 中的 `--island-text-*` 排版变量，不得写死字体或偏离字重规范（详见 `docs/plugins/specification.md` 与 `docs/plugins/design.md`）。

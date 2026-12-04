@@ -19,6 +19,11 @@
   /* The glass draws its own rim. */
   --island-rim: transparent;
   isolation: isolate;
+  /* The island's own elements (icon buttons, agent cards) take the same material: a wash of white
+     over their colour and a lit top edge instead of the flat grey of the classic island. */
+  --glass-element-wash: calc(0.04 + var(--is-light) * 0.09);
+  --glass-element-sheen: calc(0.09 + var(--is-light) * 0.15);
+  --glass-element-rim: calc(0.1 + var(--is-light) * 0.24);
   --island-material-fill:
     linear-gradient(180deg, rgba(255, 255, 255, var(--glass-sheen-alpha)), transparent 46%),
     var(--glass-tint-color);
@@ -76,10 +81,7 @@
   border-radius: var(--island-shape-radius);
 }
 
-/* A message grown past the collapsed bar: the shadow is scaled to the bar, so it would sit inside
-   the larger shape and show only as a dark smudge at its bottom. */
-.island--tucked > .island__glass-shadow,
-.island--notice > .island__glass-shadow {
+.island--tucked > .island__glass-shadow {
   opacity: 0;
 }
 
@@ -400,4 +402,76 @@
   .island__material--glass::before {
     animation: none !important;
   }
+}
+
+/*
+ * The rim bends what is behind it (GlassBend.tsx, glassRefraction.ts), after Apple's liquid glass.
+ * The layer holds a canvas of the pane's part of the captured picture, and the SVG filter bends it.
+ * It is not a backdrop-filter: a layer asking for a backdrop inside the island gets none, and the
+ * filter then bends nothing (glassBendPaint.ts copies the picture over instead).
+ *
+ * The final band mask is a `mask-image` set from the component, not a stage of the filter: a masked
+ * layer paints nothing outside the bands, so the pane's veiled picture shows in the middle, and the
+ * filter drops the three stages that used to composite the raw copy back over it (2026-12-05).
+ *
+ * Only for liquid glass and only over a live picture: with no picture there is nothing to bend.
+ * Hidden while the shape moves; the copy and the map follow once the box settles.
+ */
+.island__glass-bend {
+  position: absolute;
+  inset: 0;
+  display: none;
+  /* Over the material and its picture, under the rim (.island__glass) and the page panel. */
+  z-index: 1;
+  /* Its own clip: a filtered layer escapes an ancestor's overflow clip in Chromium, and the bent
+     picture then shows beside the pane. */
+  border-radius: inherit;
+  corner-shape: var(--island-corner-shape, round);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.island__glass-bend canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Holds the filter definitions only: nothing of its own is painted. */
+.island__glass-bend-map {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+:root[data-glass-backdrop] .island--material-liquidGlass .island__glass-bend {
+  display: block;
+}
+
+.island[data-moving] .island__glass-bend {
+  visibility: hidden;
+}
+
+/*
+ * Elements inside the pane take the same material: a wash of white over their own colour and a lit
+ * top edge, instead of the flat grey they get on the classic island. A sheen and a rim only — a
+ * 34px button has no room for an edge band, and giving each element its own displacement filter
+ * would cost a pass apiece on every frame.
+ */
+.island.island--material-liquidGlass :is(.icon-button, .agent-card),
+.island.island--material-frostedGlass :is(.icon-button, .agent-card) {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, var(--glass-element-sheen)), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, var(--glass-element-wash)), rgba(255, 255, 255, var(--glass-element-wash)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--glass-element-rim));
+}
+
+/* A todo row turns to glass under the pointer instead: a card for every line would turn the list
+   into a stack of boxes. */
+.island.island--material-liquidGlass .todo-item:hover,
+.island.island--material-frostedGlass .todo-item:hover {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, var(--glass-element-sheen)), transparent 72%),
+    linear-gradient(rgba(255, 255, 255, var(--glass-element-wash)), rgba(255, 255, 255, var(--glass-element-wash)));
 }

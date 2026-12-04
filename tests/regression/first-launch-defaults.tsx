@@ -29,11 +29,10 @@ try {
   check(values.get(FIRST_LAUNCH_DEFAULTS_KEY) === "complete", "translation-first startup finishes once");
   check(isFirstLaunch(), "main retains welcome content after another window seeds preferences");
   check(JSON.stringify(loadSettings()) === JSON.stringify(FIRST_LAUNCH_SETTINGS), "fresh settings survive normalization and migrations");
-  check(values.get("fly-island-wechat-message-preview-enabled") === "false", "WeChat content stays disabled");
   check(JSON.parse(values.get("fly-island-translation-settings") ?? "null").shortcut === "Alt+V", "translation uses captured shortcut");
 
   values.set("fly-island-settings", '{"todoTimerEnabled":false}');
-  values.set("fly-island-wechat-message-preview-enabled", "true");
+  values.set("fly-island-agent-sounds", JSON.stringify({ enabled: false }));
   const changed = JSON.stringify([...values]);
   await initializeFirstLaunchDefaults(true);
   check(JSON.stringify([...values]) === changed, "later user choices survive restart");
@@ -43,7 +42,6 @@ try {
     [["fly-island-settings", "{broken"]],
     [["fly-island-todos", "[]"]],
     [["fly-island-locale", "en"]],
-    [["fly-island-wechat-message-preview-enabled", "true"]],
   ]) {
     values = new Map(entries.map(([key, value]) => [key, value]));
     const before = JSON.stringify([...values]);

@@ -47,27 +47,27 @@ test("the local clock uses padded 24-hour time and realigns to every whole minut
   assert.equal(formatTemperature(-2.6), "-3°");
 });
 test("old collapsed layouts retain their order, gain the light before the text and new status slots at the end", () => {
-  const old = ["text", "agents", "shelf", "mail"];
-  assert.deepEqual(normalizeBehaviorSettings({ collapsedLayout: old }).collapsedLayout, ["pulse", "todoIcon", "text", "centeredClock", "agents", "shelf", "mail", "clock", "weather", "battery", "offWorkCountdown"]);
+  const old = ["text", "agents", "shelf"];
+  assert.deepEqual(normalizeBehaviorSettings({ collapsedLayout: old }).collapsedLayout, ["pulse", "todoIcon", "text", "centeredClock", "agents", "shelf", "clock", "weather", "battery", "offWorkCountdown"]);
   assert.deepEqual(normalizeBehaviorSettings({ collapsedLayout: ["clock", "text", "clock", "unknown"] }).collapsedLayout,
-    ["clock", "pulse", "todoIcon", "text", "centeredClock", "mail", "shelf", "agents", "weather", "battery", "offWorkCountdown"]);
+    ["clock", "pulse", "todoIcon", "text", "centeredClock", "shelf", "agents", "weather", "battery", "offWorkCountdown"]);
   assert.deepEqual(normalizeBehaviorSettings({ collapsedLayout: ["text", "agents", "pulse"] }).collapsedLayout,
-    ["todoIcon", "text", "centeredClock", "agents", "pulse", "mail", "shelf", "clock", "weather", "battery", "offWorkCountdown"], "a moved light keeps its place");
+    ["todoIcon", "text", "centeredClock", "agents", "pulse", "shelf", "clock", "weather", "battery", "offWorkCountdown"], "a moved light keeps its place");
   assert.deepEqual(normalizeBehaviorSettings({}).collapsedLayout[0], "pulse");
 });
 
 test("hidden slots are known ones, once each, never the text", () => {
-  assert.deepEqual(normalizeCollapsedHidden(["mail", "text", "mail", "nope", "pulse"]), ["mail", "pulse"]);
-  assert.deepEqual(normalizeCollapsedHidden("mail"), []);
+  assert.deepEqual(normalizeCollapsedHidden(["shelf", "text", "shelf", "nope", "pulse"]), ["shelf", "pulse"]);
+  assert.deepEqual(normalizeCollapsedHidden("shelf"), []);
   assert.deepEqual(normalizeBehaviorSettings({}).collapsedHidden, []);
-  assert.deepEqual(visibleCollapsedSlots(["pulse", "text", "mail", "shelf"], ["mail"]), ["pulse", "text", "shelf"]);
+  assert.deepEqual(visibleCollapsedSlots(["pulse", "text", "shelf", "clock"], ["shelf"]), ["pulse", "text", "clock"]);
 });
 
 test("arranging the editor keeps uninstalled plugin slots in their saved places", () => {
-  const saved = ["clock", "pulse", "text", "weather", "agents", "mail", "shelf"];
-  assert.deepEqual(placeCollapsedLayout(saved, ["pulse", "text", "agents", "mail"], ["clock", "weather"]),
-    ["clock", "pulse", "text", "weather", "agents", "mail", "shelf"]);
-  assert.deepEqual(placeCollapsedLayout(saved, ["shelf", "text"], []), ["shelf", "text", "clock", "pulse", "weather", "agents", "mail"]);
+  const saved = ["clock", "pulse", "text", "weather", "agents", "offWorkCountdown", "shelf"];
+  assert.deepEqual(placeCollapsedLayout(saved, ["pulse", "text", "agents", "offWorkCountdown"], ["clock", "weather"]),
+    ["clock", "pulse", "text", "weather", "agents", "offWorkCountdown", "shelf"]);
+  assert.deepEqual(placeCollapsedLayout(saved, ["shelf", "text"], []), ["shelf", "text", "clock", "pulse", "weather", "agents", "offWorkCountdown"]);
 });
 
 function mockClockWeatherStorage(t, initial) {

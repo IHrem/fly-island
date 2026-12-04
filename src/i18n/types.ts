@@ -1,8 +1,4 @@
 import type { CommonText } from "./sections/common";
-import type { MessagesText } from "./sections/messages";
-import type { QqText } from "./sections/qq";
-import type { WechatText } from "./sections/wechat";
-import type { MailText } from "./sections/mail";
 import type { TranslatorText } from "./sections/translator";
 import type { IslandText } from "./sections/island";
 import type { BatteryText } from "./sections/battery";
@@ -29,10 +25,6 @@ export type Translations = {
   localeTag: string;
 
   common: CommonText;
-  messages: MessagesText;
-  qq: QqText;
-  wechat: WechatText;
-  mail: MailText;
   translator: TranslatorText;
 
   island: IslandText;

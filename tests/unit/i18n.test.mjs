@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { detectLocale, isLocaleCode, loadLocale, saveLocale, LOCALE_STORAGE_KEY, TRANSLATIONS } from "../../src/i18n/index.ts";
-import { messagePreviewText } from "../../src/features/messages/messagePreview.ts";
 import { getCollapsedTextUnits, getTodoTitleLineCount, getTodoTitleVisualLength } from "../../src/utils/text.ts";
 
 test("locale detection respects language preference order and regional tags", () => {
@@ -67,15 +66,6 @@ test("all dictionaries have complete, nonempty copy including new panels", () =>
   }
   assert.equal(TRANSLATIONS.en.island.pendingTodos(1), "1 todo left");
   assert.equal(TRANSLATIONS.en.island.pendingTodos(2), "2 todos left");
-  assert.equal(TRANSLATIONS.en.mail.readMessage("用户内容", true), "Read email: 用户内容, unread");
-});
-
-test("message fallbacks follow the interface language and preserve user content", () => {
-  const empty = { title: " ", body: " ", receivedAt: 0 };
-  assert.equal(messagePreviewText({ ...empty, source: "wechat" }, TRANSLATIONS.en.messages), "You received a message");
-  assert.equal(messagePreviewText({ ...empty, source: "qqMail" }, TRANSLATIONS.en.messages), "New email");
-  assert.equal(messagePreviewText({ ...empty, source: "qq" }, TRANSLATIONS.en.messages), "QQ: New message");
-  assert.equal(messagePreviewText({ ...empty, source: "qqMail", body: " 项目周报 " }, TRANSLATIONS.en.messages), "项目周报");
 });
 
 test("narrow scripts do not inflate island sizing and wide scripts still wrap", () => {

@@ -13,7 +13,6 @@ import { trackIslandTopEdge } from "../src/windows/island/topEdge";
 import { installSameWindowStorageEvents } from "../src/lib/sameWindowStorageEvents";
 import { AGENT_QUOTA_SOURCES } from "../src/features/appearance/settingsLimits";
 import { COLOR_REFRESH_KEY } from "../src/features/appearance/storage";
-import { MESSAGE_SOURCE_ORDER_KEY } from "../src/features/messages/sourceOrder";
 import { NATIVE_PLUGINS_KEY } from "../src/features/plugins/native/storage";
 import { demoData } from "./demoData";
 import { installDemoMocks } from "./mocks";
@@ -34,11 +33,9 @@ localStorage.setItem(LOCALE_STORAGE_KEY, language === "en" ? "en" : "zh-CN");
 document.documentElement.lang = language === "en" ? "en" : "zh-CN";
 localStorage.setItem("fly-island-current-date", `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`);
 localStorage.setItem("fly-island-detached-settings", "false");
-localStorage.setItem("fly-island-qq-notification-access-requested", "true");
 // The demo has no About page to open, so the community group's red dots would never go away.
 localStorage.setItem("fly-island-community-invite-seen", "true");
-localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify(["kimiCode", "zcode", "antigravity", "relay", "dingtalk", "feishu", "wecom"]));
-localStorage.setItem(MESSAGE_SOURCE_ORDER_KEY, JSON.stringify(["wechat", "dingtalk", "feishu", "wecom", "qq", "qqMail"]));
+localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify(["kimiCode", "zcode", "antigravity", "relay"]));
 localStorage.setItem(COLOR_REFRESH_KEY, "1");
 // A started task shows on the collapsed island ahead of the Agent task, so starting one is visible.
 localStorage.setItem("fly-island-settings", JSON.stringify({
@@ -53,7 +50,7 @@ localStorage.setItem("fly-island-todos", JSON.stringify(data.todos.map((title, i
   id: `t${index}`, title, completed: index === 2, createdAt: now - (3 - index) * 3_600_000,
 }))));
 
-const remindOffice = installDemoMocks(data, language);
+installDemoMocks(data, language);
 trackIslandTopEdge();
 installSameWindowStorageEvents();
 
@@ -68,4 +65,4 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   </React.StrictMode>,
 );
 
-startTour(data, window.matchMedia("(prefers-reduced-motion: reduce)").matches, remindOffice);
+startTour(data, window.matchMedia("(prefers-reduced-motion: reduce)").matches);

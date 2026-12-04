@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUpRight, FolderInput, Info, Languages, ListTodo, MessageCircle, MessagesSquare, Palette, Plug, Puzzle, SlidersHorizontal, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, FolderInput, Info, Languages, ListTodo, MessagesSquare, Palette, Plug, Puzzle, SlidersHorizontal, UserRound, type LucideIcon } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { PROJECT_AUTHOR_URL } from "../../features/updater/projectLinks";
@@ -16,7 +16,6 @@ import "./SettingsSidebar.css";
 const CATEGORY_ICONS: Record<Exclude<StaticSettingsCategory, "devices" | "clockWeather" | "battery" | "centeredClock" | "screenshot">, LucideIcon> & Partial<Record<SettingsCategory, LucideIcon>> = {
   general: SlidersHorizontal,
   appearance: Palette,
-  messages: MessageCircle,
   todos: ListTodo,
   shelf: FolderInput,
   translation: Languages,

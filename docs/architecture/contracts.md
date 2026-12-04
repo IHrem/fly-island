@@ -28,13 +28,11 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 
 音乐全局快捷键（2026-11-19）：新增 `fly-island-music-shortcuts`，JSON 对象 `{ playPause: string, previous: string, next: string }`，三项缺失、非法或空值按空字符串读取（不注册），不进外观预设。主窗口启动及跨窗口修改后调用 `set_media_shortcuts({ enabled, shortcuts, target? })`，可选 target 与音乐面板当前会话一致；音乐关闭时释放全部，保存的键保留。`get_media_shortcut_errors()` 返回各动作最近的错误字符串对象（成功项省略），`media-shortcut-status` 广播同一对象。复用现有组合键格式与 Windows 注册冲突判定，另预留审批键 `Ctrl+Alt+Y` / `N` / `T`；设置页互查音乐、翻译和剪贴板快捷键。热键只控制已有 SMTC 会话，没有会话时静默跳过。
 
-时间与天气（2026-11-19）：`fly-island-settings.collapsedLayout` 的 slot 新增 `clock` / `weather`，完整默认顺序为 `text,mail,shelf,music,agents,clock,weather`。读取旧数组时保留原有合法顺序，将缺少的位追加到末尾；未知和重复项丢弃。插件未安装时隐藏这两个位，重排其余位不丢失隐藏位置。
+时间与天气（2026-11-19）：`fly-island-settings.collapsedLayout` 的 slot 新增 `clock` / `weather`，完整默认顺序为 `pulse,todoIcon,text,centeredClock,shelf,agents,clock,weather,battery,offWorkCountdown`。读取旧数组时保留原有合法顺序，将缺少的位追加到末尾；未知和重复项丢弃。插件未安装时隐藏这两个位，重排其余位不丢失隐藏位置。
 
-岛上的排列（2026-11-19 第二版）：`collapsedLayout` 再增 slot `pulse`（状态灯，原先是文字的一部分），默认顺序 `pulse,text,mail,shelf,music,agents,clock,weather`；读取没有 `pulse` 的旧数组时把它插在 `text` 前面（与旧版显示位置相同），有就保留原位置。新增 `collapsedHidden`（slot 数组，默认 `[]`）：拖进编辑器下方盒子、不在岛上显示的位；只认已知 slot，去重，`text` 不能隐藏。新增 `collapsedPadding`（整数 px，4–32，默认 18）：收起岛左右两侧的留白，属于外观字段，随外观预设保存。`collapsedHeight` 的下限从 32 改为 26（前端和 Rust `MIN_COLLAPSED_ISLAND_HEIGHT` 同步）。旧版本读到 `pulse` 会当未知项丢掉，显示不受影响。
+岛上的排列（2026-11-19 第二版）：`collapsedLayout` 再增 slot `pulse`（状态灯，原先是文字的一部分），默认顺序 `pulse,todoIcon,text,centeredClock,shelf,agents,clock,weather,battery,offWorkCountdown`；读取没有 `pulse` 的旧数组时把它插在 `text` 前面（与旧版显示位置相同），有就保留原位置。新增 `collapsedHidden`（slot 数组，默认 `[]`）：拖进编辑器下方盒子、不在岛上显示的位；只认已知 slot，去重，`text` 不能隐藏。新增 `collapsedPadding`（整数 px，4–32，默认 18）：收起岛左右两侧的留白，属于外观字段，随外观预设保存。`collapsedHeight` 的下限从 32 改为 26（前端和 Rust `MIN_COLLAPSED_ISLAND_HEIGHT` 同步）。旧版本读到 `pulse` 会当未知项丢掉，显示不受影响。
 
 收起岛排列新增 `centeredClock` 和 `offWorkCountdown`。旧布局缺少时，把居中时钟加在文字位后，下班倒计时加在末尾。两项均可保存到 `collapsedHidden`，插件安装、启用及页面入口独立保存。
-
-`fly-island-settings.messagePreviewSeconds` 为岛上通知停留时长，3–30 的整数秒，默认 5；旧记录缺失或非法值回退到 5。
 
 `fly-island-settings` 的待办轮换字段兼容旧记录：`rotateTodos` 默认 false、`showIdleTodoCount` 默认 true、`todoRotationSeconds` 默认 5（1–60）、`todoRotationMode` 默认 `switch`（`switch` / `scroll`）、`todoScrollSpeed` 默认 20（10–40 逻辑像素/秒）。`todoRotationCount` 已移除，旧记录中的该字段忽略且不再写回。轮换候选为全部已开始且未完成的普通待办，按列表顺序显示；缺失或非法设置由 normalize 回退。
 
@@ -84,16 +82,8 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `fly-island-settings-focus`（主窗口 → 设置窗口的跳转请求） | `windows/settings/storage.ts` |
 | `fly-island-detached-settings`（`"true"` / `"false"`：设置在独立窗口打开；2026-11-10 起没有或无效时默认独立窗口，已保存的 `"false"` 仍为岛上内嵌，不进外观预设） | `windows/settings/storage.ts` |
 | `fly-island-position-reset`（设置窗口 → 主窗口：让岛回到主屏顶部居中，`{ requestedAt }`，超过 5 秒的请求忽略） | `windows/settings/storage.ts` |
-| `fly-island-panel-preview`（设置 → 主窗口：`{ mode, requestedAt, width? }`，旧格式仍有效。模式：`expanded` / `collapsed` / `tucked`、`lyrics` / `todoIcon` / `centeredClock` / `message`、`collapsedMin` / `collapsedMax`、`todoPanel` / `agentsPanel` / `batteryPanel` / `offWorkCountdownPanel` / `musicPanel`。仅宽度边界预览可带 `width`（160–720 的整数，缩放前逻辑像素），省略则读已保存的相应边界。达到 2 秒的请求忽略；最后一次有效请求后约 2.5 秒结束预览。） | `windows/settings/storage.ts` |
-| `fly-island-qq-mail-settings` | `features/messages/mail/storage.ts`（`{ accounts: [{ email, host, enabled }] }`，兼容读取旧的单账户 `{ email, enabled }`，解析在 `mailAccounts.ts`） |
-| `fly-island-qq-mail-remote-images`（2026-11-11 起不再读写：邮件里的远程图片总是加载，已存的值留在原处不删） | 无 |
-| `fly-island-qq-notifications-enabled` | `features/messages/qq-notifications/storage.ts` |
-| `fly-island-qq-notification-access-requested` | `features/messages/qq-notifications/storage.ts` |
-| `fly-island-telegram-notifications-enabled`（`boolean`：Telegram 插件的接收开关，缺省为关；只在插件已安装且启用时生效，主窗口据此启停原生监听，卸载不清除此偏好） | `features/messages/telegram/storage.ts` |
-| `fly-island-wechat-reminders-enabled` | `features/messages/wechat/storage.ts` |
-| `fly-island-office-im-enabled`（`{ dingtalk, feishu, wecom }`：已安装的钉钉 / 飞书 / 企业微信是否接收提醒，缺省为开） | `features/messages/office-im/storage.ts` |
-| `fly-island-message-source-order`（`MessageSource[]`：消息页标签的顺序，长按拖动调整；未知来源丢弃，缺少的来源补在末尾） | `features/messages/sourceOrder.ts` |
-| `fly-island-native-plugins`（`string[]`：插件市场里已安装的内置插件 id，按安装顺序；取值 `dingtalk` / `feishu` / `wecom` / `telegram` / `cursor` / `kimiCode` / `codebuddy` / `zcode` / `hermes` / `clockWeather` / `offWorkCountdown`，未知 id 读取时丢弃） | `features/plugins/native/storage.ts` |
+| `fly-island-panel-preview`（设置 → 主窗口：`{ mode, requestedAt, width? }`，旧格式仍有效。模式：`expanded` / `collapsed` / `tucked`、`lyrics` / `todoIcon` / `centeredClock`、`collapsedMin` / `collapsedMax`、`todoPanel` / `agentsPanel` / `batteryPanel` / `offWorkCountdownPanel` / `musicPanel`。仅宽度边界预览可带 `width`（160–720 的整数，缩放前逻辑像素），省略则读已保存的相应边界。达到 2 秒的请求忽略；最后一次有效请求后约 2.5 秒结束预览。） | `windows/settings/storage.ts` |
+| `fly-island-native-plugins`（`string[]`：插件市场里已安装的内置插件 id，按安装顺序；取值 `cursor` / `kimiCode` / `codebuddy` / `antigravity` / `zcode` / `hermes` / `clockWeather` / `calendarMarks` / `battery` / `centeredClock` / `relay` / `screenshot` / `offWorkCountdown`，未知 id 读取时丢弃） | `features/plugins/native/storage.ts` |
 | `fly-island-native-plugins-disabled`（`string[]`：手动关闭的已安装内置插件 id；缺失或损坏时按空数组处理，未知和未安装 id 不生效；卸载或重装时清除对应标记） | `features/plugins/native/storage.ts` |
 | `fly-island-screenshot-settings`（`{ shortcut, shortcutEnabled, showMagnifier, windowSnapping, showHints, shortcutIssue }`，默认 `Alt+A` 和四个 true；截图插件安装 id 为 `screenshot`，旧配置不自动安装；卸载保留偏好） | `features/screenshot/storage.ts` |
 | `fly-island-holiday-overrides`（`{ [年份: string]: { breaks: { name, from, to? }[], workdays: string[] } }`：联网更新后的国务院放假安排，按年份整体覆盖内置表；年份 2020–2100、日期 YYYY-MM-DD，非法字段丢弃；清空对象恢复内置数据） | `features/todos/calendar-marks/holidayOverrides.ts` |
@@ -101,8 +91,6 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `fly-island-clock-weather`（`{ showClock, showWeather, location: { name, latitude, longitude } | null }`；两个开关缺省为 true，非法位置为 null，坐标必须为有限数且在地理范围内；重装打开两个显示开关，设置更新从最新记录合并，选中有效城市或主动定位才更新城市） | `features/weather/storage.ts` |
 | `fly-island-weather-cache`（`{ latitude, longitude, temperature, code, observedAt, fetchedAt }`；temperature 为摄氏数值，code 为 WMO 整数，时间均为 Unix 毫秒；只显示坐标匹配且观测/获取均未超过三小时的数据） | `features/weather/storage.ts` |
 | `fly-island-centered-clock`（`{ showTime, showDate, showSeconds, showWeekday, hourCycle, dateFirst, dateFormat }`；格式值容错归一化，默认显示 24 小时制时间；停用或卸载时保留） | `features/centered-clock/storage.ts` |
-| `fly-island-wechat-message-preview-enabled`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
-| `fly-island-wechat-hide-minimized-taskbar`（字符串 `"true"` 开启，缺失或其他值关闭） | `features/messages/wechat/storage.ts` |
 | `fly-island-translation-settings` 的 `direction` 字段和 `translate_text` 命令参数接受 `原文语言/目标语言`（如 `fr/ja`、`auto/zh-TW`），并保留旧 `auto` 与固定方向值 | `features/translation/storage.ts` |
 | 截图新增 `translate_text_batch({ texts, direction, provider, baseUrl, model })`：接受最多 32 段，返回与 `texts` 同序的译文；无法可靠对齐时返回 `null`，由前端限流回退。原 `translate_text` 不变 | `features/translation/api.ts` |
 | `fly-island-agent-approval`（`{ onIsland, whenInFront }`：Agent 的权限请求在岛上审批，默认关；`whenInFront` 为会话窗口在前台时也弹卡片，2026-11-09 起不再是设置项，读取时总按默认（关）；开着时岛屿让审批端点挂起请求） | `features/agent-status/approvals/storage.ts` |
@@ -134,10 +122,6 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 
 `list_installed_fonts(locale)` 按需读取 Windows DirectWrite 中已安装的字体。返回 `{ family, label }[]`，`family` 用于设置与 CSS，`label` 为本地化显示名。`fly-island-settings.fontFamily` 增加 `"local"`，对应名称保存在 `localFontFamily`。两项均可随外观预设保存。
 
-## 微信只读探测输出
-
-`examples/wechat_reminder_probe.rs`（2026-11-13 起）在监听或路径解析报错前向标准输出增加一条 `phase: "executableResolution"` JSON：`registryExecutable`、`runningExecutable`、`selectedExecutable` 和 `explicitExecutable` 均为路径字符串或 `null`，分别表示注册表候选、主窗口优先的运行路径、最终采用路径及 `--exe` 参数。原有监听状态、事件计数字段和退出码不变；这条诊断不进入 Tauri 事件或持久化存储。详见 [微信提醒兼容性说明](../wechat-reminder-compatibility.md#只读诊断)。
-
 ## 剪贴板命令（2026-11-13）
 
 - `delete_clipboard_history_items({ ids: string[] })` 返回完整历史快照；一次操作最多写盘一次、广播一次 `clipboard-history-changed`，显式选中的收藏也删除；未知或重复 ID 忽略。原 `clear_clipboard_history` 保留原语义。
@@ -159,11 +143,6 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 | `clipboard-history-changed` | `clipboard_history/service.rs`（常量在 `mod.rs`） | 广播 |
 | `clipboard-history-shortcut` | `clipboard_history/service.rs`（常量在 `hotkey.rs`） | 广播 |
 | `clipboard-history-shortcut-status`（载荷为字符串或 `null`：剪贴板快捷键注册失败的原因，成功或关闭时为 `null`；最近一次结果也可用 `get_clipboard_shortcut_error` 读取） | `clipboard_history/hotkey.rs` | 广播 |
-| `qq-mail-changed` | `mail/service.rs`（常量在 `mod.rs`） | 广播 |
-| `qq-notifications-changed` | `qq_notifications/mod.rs` | `main`、`settings` |
-| `telegram-notifications-changed` | `telegram_notifications/mod.rs` | `main`、`settings` |
-| `wechat-reminder-changed` | `wechat_reminders/mod.rs` | `main`、`settings` |
-| `office-im-changed`（载荷 `OfficeImSnapshot`：`revision` 与 `dingtalk` / `feishu` / `wecom` 各自的 `enabled`、`status`、`pending`、`lastAttentionAt`、`error`） | `office_im/mod.rs` | `main`、`settings` |
 | `translation-window-opened` | `translation/mod.rs` | 广播 |
 | `translation-island-shortcut`（翻译设为「岛内页面」时按下翻译快捷键：先唤出主窗口，再让它切换翻译页） | `translation/mod.rs` | 广播 |
 | `tray-visibility-changed`（载荷布尔值：从托盘菜单「隐藏托盘图标」或设置开关改变后的可见性；启动超时兜底显示不发） / `tray-check-updates`（无载荷：托盘「检查更新」，主窗口打开设置的更新部分并检查） | `tray.rs`、前端 `windows/settings/api.ts` | 广播 / `main` |
@@ -194,19 +173,10 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 - WorkBuddy 官方登录凭据另存在 Windows 凭据管理器 `com.flyisland.app.workbuddy-web`，与 Cookie 条目并存。每片最多 2400 字节，`oauth-login-active` 的 JSON 为 `{ bank: "Primary" | "Alternate", chunks: 1..8 }`，指向 `oauth-login-<0..7>` 或 `oauth-login-alt-<0..7>`。完整写入另一组后才切换索引，失败保留原快照；兼容读取旧单条 `oauth-login`，成功保存后清理旧条目。主动断开清理两组、索引和旧条目。`unavailable` 可带 `reason: "curlUnavailable"`，原有状态、参数和存储不变。
 
 - 展开岛屿的按钮样式保存在 `fly-island-settings.pageButtonStyle`，支持 `capsule`（胶囊）、`icon`（图标）和 `iconLabel`（图标加文字）。缺失或未知值使用默认值 `icon`。旧版本读取 `iconLabel` 时也使用默认图标样式。
-- 微信摘要通过 `set_wechat_message_preview_enabled(enabled)` 开关。`set_wechat_minimized_taskbar_hidden(hidden)` 设置最小化时隐藏微信任务栏图标。`set_wechat_reminders_enabled` 可接收 `previewEnabled` 和 `hideMinimizedTaskbar`，省略时保留对应偏好。事件快照包含 `previewEnabled`、`previewStatus`、`hideMinimizedTaskbar`、`messages`，消息行是 `{ id, receivedAt, contact, body }`。
-- `open_wechat_conversation(messageId)` 用内存中的摘要 ID 定位微信会话。返回 `true` 表示已点击对应会话，`false` 表示已打开微信主窗口。微信的会话标识和进程身份保存在原生内存中。
-- 办公消息（2026-11-18，插件市场的钉钉 / 飞书 / 企业微信）：`get_office_im_state()`、`set_office_im_enabled(client, enabled)`、`clear_office_im(client)`、`open_office_im(client)`，`client` 为 `dingtalk` / `feishu` / `wecom`。监听任务栏闪动（shell hook），只在至少一个客户端开启时运行；`open_office_im` 只恢复已在运行的客户端主窗口（飞书关到托盘时再启动一次飞书自己的程序，由飞书显示窗口），不执行协议、不模拟输入，并清除该客户端的提醒。
-- `clear_wechat_reminders()`（2026-11-13）清除岛内微信镜像：`pending=false`、清空 `messages`、`revision+1`，返回 `ReminderSnapshot` 并沿用 `wechat-reminder-changed` 推送；发给 settings 的快照仍剥除消息。不会操作微信客户端的已读状态或偏好。为本应用命令，不使用额外插件/核心权限；现有 `capabilities/default.json` 的本地窗口范围足够。
-- `dismiss_wechat_conversation(messageId)`（2026-11-14）清掉 `messageId` 所在会话（按会话 key）的全部摘要，保留其他会话；最新一次提醒属于该会话时同时 `pending=false`，`lastAttentionAt` 不变。返回 `ReminderSnapshot`，沿用 `wechat-reminder-changed` 推送；找不到 ID 时原样返回。前端在打开会话成功后调用。
-- `dismiss_qq_contact(title)`（2026-11-14）清掉通知标题等于 `title`（联系人或群名）的全部 QQ 通知，保留其他人，返回 `QQNotificationSnapshot` 并沿用 `qq-notifications-changed` 推送。两条命令都只改内存中的镜像，不新增 localStorage key 或事件，不需要额外权限。
-- `get_telegram_notification_state()`、`set_telegram_notifications_enabled(enabled)` 和 `open_telegram_notification(id)` 返回 Telegram 快照。消息行包含 `id`、`title`、`body`、`createdAt`。打开命令使用应用内的消息 ID。TG 确认收到对话激活请求后，`open_telegram_notification` 按 Windows 通知 ID 移除原始通知，之后才从岛内移除对应消息。`open_telegram()` 打开 TG 桌面应用。`request_telegram_notification_access()` 和 `open_telegram_notification_settings()` 分别请求 Windows 通知读取权限和打开该权限的系统设置。Telegram 是插件市场内置插件（id `telegram`）：没装时消息页没有标签、原生监听保持关闭；主窗口按「已安装且启用且接收开关打开」调用 `set_telegram_notifications_enabled`，原生默认关闭。事件 `telegram-notifications-changed` 的载荷为 `{ snapshot, newestId }`。
-- `open_wechat` / `open_wechat_conversation` 失败时返回错误码 `wechat-open:not-installed`、`wechat-open:no-main-window`、`wechat-open:restore-failed`、`wechat-open:launch-failed`，由前端翻译成中英文提示；微信未运行时这两个命令会尝试启动它（会话命令随后返回 `false`）。
-- 应用数据目录的 `wechat-accessibility.json` 记录 `{ pid, started_at }`，用于重新校验进程并恢复岛屿临时开启的微信辅助功能标志。
 
 - 窗口 label：`main`、`translation`、`settings`、`clipboard`（3.1.0 新增）；前端分发参数为 `?window=translation`、`?window=settings`、`?window=clipboard`。
 - Tauri 命令：以 `lib.rs` 中 `generate_handler!` 列表为准，命令名即 Rust 函数名。
-- 应用标识 `com.flyisland.app`，凭据服务名 `com.flyisland.app.qq-mail`、`com.flyisland.app.translation`、`com.flyisland.app.workbuddy-web`（WorkBuddy 登录 Cookie 副本，用户名 `cookies-active` 的 JSON 为 `{ bank: "Primary" | "Alternate", chunks: 1..8 }`，两组分别使用 `cookies-<0..7>` 和 `cookies-alt-<0..7>`，缺少索引时读取旧版 `cookies-<0..7>`。各段连接后为 Cookie JSON 数组，可选 `same_site` 取值 `Strict`、`Lax` 或 `None`，缺省兼容旧副本）、`com.flyisland.app.zcode-coding-plan`（用户名 `usage`，保存 Z Code Coding Plan 平台与 API Key）。
+- 应用标识 `com.flyisland.app`，凭据服务名 `com.flyisland.app.translation`、`com.flyisland.app.workbuddy-web`（WorkBuddy 登录 Cookie 副本，用户名 `cookies-active` 的 JSON 为 `{ bank: "Primary" | "Alternate", chunks: 1..8 }`，两组分别使用 `cookies-<0..7>` 和 `cookies-alt-<0..7>`，缺少索引时读取旧版 `cookies-<0..7>`。各段连接后为 Cookie JSON 数组，可选 `same_site` 取值 `Strict`、`Lax` 或 `None`，缺省兼容旧副本）、`com.flyisland.app.zcode-coding-plan`（用户名 `usage`，保存 Z Code Coding Plan 平台与 API Key）。
 - 注册表值：`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下的 `Fly Island`。
 - Hook 受管区块标记：`# BEGIN/END Fly Island Agent Status Hooks`，命令签名前缀 `fly-island-agent-`。
 - 更新端点与 `latest.json` 格式：见 `tauri.conf.json` 和 `docs/updater.md`。
@@ -243,7 +213,7 @@ LX 查询兼容扩展：`get_lyrics` 的 `query.lxEnabled`、`query.lxFallback` 
 
 - 待办设置（2026-11-12）：现有 `fly-island-settings` 对象增加 `todoTimerEnabled`（boolean，默认 false，仅接受 boolean）、`todoReorderVersion`（固定 1）；`enableTodoReorder` 默认 true。缺少版本标记的旧数据一律开启拖拽，有 `todoReorderVersion: 1` 时才尊重布尔值。没有新增 key 或修改待办数据格式；关闭计时器删除本轮 `fly-island-todo-timer`，保留进行中 ID 和各项时长。
 - 待办各项时长（2026-11-12）：新增 `fly-island-todo-durations`（`{ [todoId]: 分钟 }`），取代所有待办共用的 `fly-island-todo-duration`。不迁移旧值：用户明确要求每项待办独立，新待办都从 15 分钟起；旧 key 留在原处不读取。直接点“开始”不再启动倒计时，只有怀表设置里的开始才计时。
-- v3.2.6 通知与待办提醒（2026-11-18，均默认关闭）：`fly-island-settings` 兼容新增 `messageAutoExpand`（boolean，默认 false）、`messageExpandMaxWidth`（320–720，步长 20，默认 520）、`messageExpandMaxHeight`（80–360，步长 10，默认 180）、`messageExpandSeconds`（3–60 秒，默认 12）、`gameShowNotices`（boolean，默认 false）、`gameNoticeSeconds`（2–30 秒，默认 4）、`todoTimerReminder`、`todoTimerReminderSound`（boolean，默认 false）。缺失或非法值按默认。`fly-island-todo-timers` 的每项兼容新增可选 `remindMinutes`（1–60）与 `reminded`（boolean）；旧数据缺失时视为不提醒，关闭提醒设置时读取会去掉这两个字段。`set_island_interaction` 新增可选参数 `noticeWidth`、`noticeHeight`（自适应通知把收起岛撑大后的逻辑尺寸，缺失时按原收起尺寸，超出舞台窗口时忽略）和 `clickThrough`（游戏模式通知期间整窗鼠标穿透，缺失按 false）；命令名与原有参数不变。新增 key 见上表 `fly-island-todo-remind-minutes`。
+- v3.2.6 待办提醒（2026-11-18，默认关闭）：`fly-island-settings` 兼容新增 `todoTimerReminder`、`todoTimerReminderSound`（boolean，默认 false）。缺失或非法值按默认。`fly-island-todo-timers` 的每项兼容新增可选 `remindMinutes`（1–60）与 `reminded`（boolean）；旧数据缺失时视为不提醒，关闭提醒设置时读取会去掉这两个字段。新增 key 见上表 `fly-island-todo-remind-minutes`。
 
 总览见 [overview.md](overview.md)。
 # 网易云精准进度插件

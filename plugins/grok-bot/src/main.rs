@@ -115,8 +115,7 @@ fn main() {
         } else {
             Ok(json!({
                 "quota": quota_list,
-                "sessions": [],
-                "notifications": []
+                "sessions": []
             }))
         }
     }, |_, _| Ok(json!(true))).is_err() {

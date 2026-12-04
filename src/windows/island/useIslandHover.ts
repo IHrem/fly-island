@@ -17,15 +17,13 @@ type IslandHoverOptions = {
   quiet: boolean;
   /** A browser on this monitor tucks the island and requires a deliberate hover to reveal it. */
   browserOnIslandMonitor: boolean;
-  hasMessagePreview: boolean;
-  hasAlert?: boolean;
   /** The island names a running agent, so opening it shows the Agent page. */
   namesAgent: boolean;
   openEnabledPage: (page: IslandPage, reason?: IslandModeReason) => void;
 };
 
 /** Opening the island by hovering it, tucked or not, and the panel preview. */
-export function useIslandHover({ settings, navigation, quiet, browserOnIslandMonitor, hasMessagePreview, hasAlert, namesAgent, openEnabledPage }: IslandHoverOptions) {
+export function useIslandHover({ settings, navigation, quiet, browserOnIslandMonitor, namesAgent, openEnabledPage }: IslandHoverOptions) {
   const pickerOpen = useIslandPickerOpen();
   const { mode, page, isTucked, isPeeking, collapseIsland, peekIsland, retractsAfterPeek, resumePeek } = navigation;
   // While the island names a running agent, opening it shows the Agent page.
@@ -37,7 +35,6 @@ export function useIslandHover({ settings, navigation, quiet, browserOnIslandMon
   useHoverExpand({
     enabled: settings.expandTrigger === "hover" && !quiet,
     delayMs: settings.hoverExpandDelayMs,
-    paused: hasMessagePreview,
     pickerOpen,
     collapseDelayMs: settings.hoverCollapseDelayMs,
     mode,
@@ -62,6 +59,6 @@ export function useIslandHover({ settings, navigation, quiet, browserOnIslandMon
     resumePeek,
   });
   useHoverFocus(mode, quiet, pickerOpen, settings.hoverCollapseDelayMs);
-  usePanelPreview({ navigation, quiet, hasMessagePreview: hasMessagePreview || Boolean(hasAlert) });
+  usePanelPreview({ navigation, quiet });
   return { hoverTucked: tuckedHandlers.handleHover, clickTucked: tuckedHandlers.handleClick };
 }

@@ -7,11 +7,11 @@ export function diagnosticIslandSettings(settings: IslandSettings) {
   const { autoTuck, neverAutoTuck, tuckStyle, tuckDelaySeconds, tuckEdgeHeight, autoTuckRetract, autoTuckRetractDelayMs,
     keepVisibleWhileAgentRunning, keepVisibleWhileTodoRunning, gameAutoTuck, gameDoNotDisturb,
     collapsedAutoWidth, collapsedWidth, islandFontPercent, islandMonitor, minimizeAction, expandTrigger,
-    islandShape, material, revealOnMessage } = settings;
+    islandShape, material } = settings;
   return { autoTuck, neverAutoTuck, tuckStyle, tuckDelaySeconds, tuckEdgeHeight, autoTuckRetract, autoTuckRetractDelayMs,
     keepVisibleWhileAgentRunning, keepVisibleWhileTodoRunning, gameAutoTuck, gameDoNotDisturb,
     collapsedAutoWidth, collapsedWidth, islandFontPercent, islandMonitor, minimizeAction, expandTrigger,
-    islandShape, material, revealOnMessage };
+    islandShape, material };
 }
 
 export function logStartupSettings(settings: IslandSettings) {

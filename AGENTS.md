@@ -54,7 +54,7 @@
 └── README*.md           # 中英文项目说明
 ```
 
-注意：被 `include_str!` 编译进 Rust 二进制的脚本放在使用它们的模块旁边（`src-tauri/src/agent_status/hooks/`、`src-tauri/src/qq_notifications/`），修改它们按 Rust 改动验证。
+注意：被 `include_str!` 编译进 Rust 二进制的脚本放在使用它们的模块旁边（`src-tauri/src/agent_status/hooks/`），修改它们按 Rust 改动验证。
 
 ## 常用命令
 
@@ -143,7 +143,7 @@
 | Rust、Tauri 命令、窗口、托盘、注册表、Windows API、桌面配置 | `cargo test --manifest-path src-tauri/Cargo.toml` + `pnpm tauri build --no-bundle` |
 | 发布相关 | 完整的 `pnpm tauri build` |
 
-- 改动岛屿、消息、设置窗口等界面组件或它们的 `api.ts` 类型时，再运行 `pnpm test:regression`；回归页的 mock 落后于代码时页面会失败，要同步更新。其余界面或窗口行为在风险需要时用 `pnpm tauri dev` 手动检查。
+- 改动岛屿、设置窗口等界面组件或它们的 `api.ts` 类型时，再运行 `pnpm test:regression`；回归页的 mock 落后于代码时页面会失败，要同步更新。其余界面或窗口行为在风险需要时用 `pnpm tauri dev` 手动检查。
 - 跑回归一律用并行：直接运行 `pnpm test:regression`（默认按 CPU 核数和内存决定并行路数），不要用 `--workers=1` 或 `REGRESSION_WORKERS=1` 改成串行。性能页 `shapePerf` 和 4 核 CI 由运行器自动串行，不用手动处理。结尾列出的“单独重跑后才通过”的页面要在结果中如实说明。
 - 不得因为构建耗时而跳过必要验证。必要构建失败或受环境阻塞时，必须明确报告原因，不得把未完成的验证描述为已验证。
 

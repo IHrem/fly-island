@@ -1154,15 +1154,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "office-im"
-version = "0.1.0"
-dependencies = [
- "fly-island-plugin-sdk",
- "serde_json",
- "windows",
-]
-
-[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

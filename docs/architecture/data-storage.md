@@ -6,7 +6,7 @@
 
 新增 `fly-island-first-launch-defaults-v1`：`pending` 表示前端偏好已种入、等待主窗口，`complete` 表示已由主窗口领取原生初始化。所有窗口在读取设置前通过共享 Web Lock 串行初始化，防止常驻翻译窗口先写迁移标记误判；主窗口保留首次启动欢迎内容，并通过现有命令设置剪贴板（75 项、Alt+C、捕获图片开启）及日志（开启）。领取先于异步命令，避免下次启动重复覆盖用户选择；原生命令失败记录错误，不反复重置。标记不参与配置导出与恢复。
 
-快照包含外观、交互、模块开关、快捷键、Agent 审批与声音、内置插件安装/禁用状态、时间天气偏好（隐藏时钟，不含城市位置）；界面语言按系统首选项检测。微信“显示消息内容”固定关闭。待办、邮箱账号、凭据、历史、缓存、窗口坐标、文件路径与开发用插件索引不进入默认值；没有修改本机现存配置。老版本的兼容回退与重置动作继续使用原默认值。
+快照包含外观、交互、模块开关、快捷键、Agent 审批与声音、内置插件安装/禁用状态、时间天气偏好（隐藏时钟，不含城市位置）；界面语言按系统首选项检测。待办、凭据、历史、缓存、窗口坐标、文件路径与开发用插件索引不进入默认值；没有修改本机现存配置。老版本的兼容回退与重置动作继续使用原默认值。
 
 ## 更名迁移
 
@@ -26,7 +26,6 @@ English: backups cover app storage and explicitly selected user-data files, impo
 |---|---|---|
 | 待办行为设置 | 现有 `fly-island-settings`：`todoTimerEnabled` 默认 false；`enableTodoReorder` 默认 true，`todoReorderVersion: 1` 表示已迁移；无标记的旧数据开启拖拽，有标记才读取保存的布尔值。关闭番茄钟清除本轮计时，保留进行中 ID | `features/appearance/settingsDefaults.ts`、`normalizeBehaviorSettings.ts`；沿用跨窗口 storage 同步 |
 | 待办图标 | `fly-island-settings` 的 `todoIconStyle`、`customTodoIconSvg` 和 `customTodoIconSvgs`。安装更新保留 WebView2 应用数据中的 SVG 源码，随设置备份导出。模板文件写入用户在另存为对话框选定的位置 | `features/todos/icons/` 校验及渲染，`system/todo_icon.rs` 写入模板 |
-| Windows 通知捕获 | `notification-capture.json` 保存开关和各应用的过滤规则，`notification-history.json` 保存最近 200 条已选择应用的通知，自定义提示音保存为 `capture-sound.*`。文件位于本机应用数据目录 | `notification_capture/` |
 | 设置、预设、各功能开关、语言 | WebView2 的 `localStorage` | 前端各 feature 的 `storage.ts` |
 | 音乐全局快捷键 | 同一 localStorage：`fly-island-music-shortcuts` 保存 `{ playPause, previous, next }`，默认均为空；主窗口启动和修改后同步到 Rust，注册结果仅在原生内存保存 | `features/media/storage.ts`、`useMusicShortcuts.ts`；原生 `media_control/hotkeys.rs` |
 | 折叠岛波形显示 | `fly-island-settings.musicWaveformPlayingOnly`，默认关闭，沿用跨窗口同步 | `features/appearance/storage.ts` |
@@ -57,7 +56,6 @@ English: backups cover app storage and explicitly selected user-data files, impo
 | Claude 桌面版的用量：Claude 桌面版每次向 Anthropic 取用量（打开时约每 15 分钟）都会往自己的数据目录追加一条样本（`t` 毫秒时间、`org`、`u.fh` 5 小时已用 %、`u.sd` 7 天已用 %，以及 `so` / `sn` 等按模型的周窗口；version 1 把 `fh` / `sd` 直接放在样本里）。取所有安装里最新的一条；样本没有重置时间，所以比窗口长度还旧的窗口不显示（5 小时的超过 5 小时、7 天的超过 7 天）。没有 magpie 时，和 claude-hud 快照比谁更新就用谁，`source` 为 `claudeDesktop`；不联网、不读登录 | 只读 `plan-usage-history.json`：`%APPDATA%\Claude\`、商店版的 `%LOCALAPPDATA%\Claude-Data\<包>\` 或 `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\`（也看其下 `appdata\`），至多读 4 MiB | `agent_status/claude_desktop_usage.rs` |
 | Codex 用量（B4）：Agent 页的 Codex 额度环。读 Codex 自己写的会话记录里最新一个带额度的 `token_count` 事件（`rate_limits` 的 `primary` / `secondary`，按 `window_minutes` 分：一天以内为 5 小时、八天以内为 7 天，更长的（免费账号的 30 天窗口 43200）按天数单列为 "30d"；窗口为 null 的跳过；`limit_id` 不是 `codex` 的事件（其他额度桶）跳过；取各文件里事件时间最新的一条，不按文件修改时间——换账号后旧会话文件可能更晚被改动，但里面是旧账号的额度），每 30 秒读一次；不联网、不读 Codex 登录；Tauri 命令 `get_codex_usage`，返回和 `get_agent_usage` 相同的结构，`source` 为 `codex` | 只读 `%CODEX_HOME%` 或 `~/.codex/sessions/<年>/<月>/<日>/rollout-*.jsonl`（含长对话的分页 `-<thread>_<页>.jsonl`；最近 7 天、最新 20 个文件，各读末尾 256 KiB），以及 `archived_sessions/rollout-*.jsonl`（压缩的 `.jsonl.zst` 不读） | `agent_status/codex_usage.rs` |
 | Codex / Claude Code hook 配置 | `~/.codex/config.toml`、`~/.claude/settings.json` 中带标记的受管区块 | `agent_status` |
-| QQ 邮箱授权码、翻译 API 密钥 | Windows 凭据管理器（`com.flyisland.app.qq-mail`、`com.flyisland.app.translation`；翻译密钥按服务分条目，用户名为服务 id，DeepSeek 沿用 `deepseek`） | `qq_mail`、`translation` |
 | 待办 Markdown 导出 | 用户选择的目录（经过校验） | `system` |
 | 每日 Markdown 反向同步偏好 | 同一 WebView2 `localStorage`：`fly-island-todo-file-sync`，仅字符串 `"true"` 开启，默认关闭 | `features/todos/storage.ts`、`useTodoFileSyncSetting.ts` |
 | 反向同步共同基线、文件版本、待稳定采样、串行保存队列 | 仅在主窗口内存，每日期和目录一个协调器；重启用既有 `fly-island-last-saved-signature` 重建共同内容，不增加待办副本 key。每 1.5 秒读取一次，稳定变化才修改列表和笔记；导入继续写既有待办/笔记/归档 key。跨天归档前先处理文件，临时不稳定/编辑中延后，损坏文件保留后将本地数据归档并进入新一天 | `features/todos/todoMarkdownSync.ts`、`useTodoFileSync.ts`、`useTodoSaving.ts`、`useTodoRollover.ts` |
@@ -66,10 +64,6 @@ English: backups cover app storage and explicitly selected user-data files, impo
 | 剪贴板历史（条目、收藏、备注与剪贴板设置）；图片原图和 128px 缩略图 | 应用数据目录（`clipboard-history.json`；图片在 `clipboard-images/`），可在设置里移到自选文件夹，位置记在应用数据目录的 `clipboard-location.json` | `clipboard_history/store.rs`、`clipboard_history/location.rs` |
 | 剪贴板独立窗口上次关闭时的位置 | 应用数据目录（`clipboard-window.json`） | `clipboard_window/bounds.rs` |
 | 剪贴板悬停预览 | WebView2 的 `localStorage`，在 `fly-island-settings.clipboardHoverPreview` 保存。默认关闭，岛内和独立窗口共用 | `features/appearance/storage.ts` |
-| 通知、微信消息摘要、邮件正文 | 仅保存在内存中 | 各服务模块 |
-| 微信摘要和最小化时隐藏任务栏图标的偏好 | WebView2 的 `localStorage`，见 [对外契约](contracts.md) | `features/messages/wechat/storage.ts` |
-| 微信辅助功能恢复记录 | 应用数据目录（`wechat-accessibility.json`），记录进程 ID 和启动时间 | `wechat_reminders/accessibility.rs` |
-| Telegram 通知预览 | 运行时内存。仅在用户点击时按需查询 Windows 通知数据库中的对应条目；激活 TG 成功后按通知 ID 删除原生通知 | `telegram_notifications/` |
 
 总览见 [overview.md](overview.md)。
 

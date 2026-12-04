@@ -3,8 +3,6 @@ import {
   NATIVE_PLUGINS, setNativePluginEnabled, setNativePluginInstalled, useNativePluginStates, type NativePluginId,
 } from "../../features/plugins";
 import { NATIVE_AGENTS } from "../../features/agent-status/nativeAgents";
-import { OFFICE_SOURCES } from "../../features/messages/messagePreview";
-import { useOfficeImEnabled } from "../../features/messages/office-im/useOfficeIm";
 import type { IslandSettings } from "../../features/appearance/types";
 import { setCenteredClockSettings, DEFAULT_CENTERED_CLOCK_SETTINGS } from "../../features/centered-clock";
 import { configureScreenshotPlugin } from "../../features/screenshot/api";
@@ -71,15 +69,12 @@ export function PluginMarket({ settings, onSettingsChange, onOpenSettings }: Plu
     setError(null);
     void runPluginJob(id, "downloading", () => installPlugin(id));
   };
-  const [, setOfficeEnabled] = useOfficeImEnabled();
-  // Installing is asking for it: its own switch (Messages / Agent settings) goes on with it. A switch
-  // left off from before, or turned off and forgotten, kept an installed plugin off the island
-  // with nothing there to say why (2026-11-19, owner: 钉钉装好后岛上没有).
+  // Installing is asking for it: its own switch on the Agent settings goes on with it. A switch left
+  // off from before, or turned off and forgotten, kept an installed plugin off the island with
+  // nothing there to say why.
   const install = (id: NativePluginId) => {
     if (id === "centeredClock") setCenteredClockSettings(DEFAULT_CENTERED_CLOCK_SETTINGS);
     if (id === "clockWeather") setClockWeatherSettings({ showClock: true, showWeather: true });
-    const office = OFFICE_SOURCES.find((source) => source === id);
-    if (office) setOfficeEnabled(office, true);
     const agent = NATIVE_AGENTS.find((item) => item.id === id);
     if (agent) {
       // Its quota ring too, like the built-in agents' rings that start ticked.

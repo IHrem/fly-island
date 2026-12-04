@@ -8,8 +8,8 @@
   "version": "0.1.0",
   "apiVersion": 1,
   "runtime": { "command": "minimax.exe" },
-  "permissions": ["quota", "sessions", "notifications", "network", "read-home-files", "write-home-files", "desktop-windows"],
-  "contributes": ["quota", "sessions", "notifications"],
+  "permissions": ["quota", "sessions", "network", "read-home-files", "write-home-files", "desktop-windows"],
+  "contributes": ["quota", "sessions"],
   "settings": [
     {
       "key": "region",
@@ -24,7 +24,7 @@
     },
     {
       "key": "language",
-      "label": { "zh-CN": "审批提醒语言", "en": "Approval notification language" },
+      "label": { "zh-CN": "审批标记语言", "en": "Approval marker language" },
       "type": "select",
       "default": "zh-CN",
       "options": [

@@ -2,7 +2,6 @@
 // would (open the island, click the page's button), so the tour can resume from any segment after
 // the visitor has been clicking around.
 import type { IslandPage } from "../src/windows/island/types";
-import { OFFICE_SOURCES, type OfficeSource } from "../src/features/messages/messagePreview";
 import type { Actor } from "./actor";
 import type { DemoContent } from "./demoData";
 
@@ -10,19 +9,15 @@ export const PAGE_BUTTONS: Record<IslandPage, string> = {
   todo: ".dot-button--todo",
   borrow: ".dot-button--borrow",
   shelf: ".dot-button--shelf",
-  // A page button since messages joined the page row; the header button before that.
-  qq: ".dot-button--messages, .island-message-button",
   // A page capsule since the translate button became one; the header button before that.
   translation: ".dot-button--translation, .island-translate-button",
   agents: ".island__agent-button",
   battery: ".dot-button--battery",
   offWorkCountdown: ".dot-button--offWorkCountdown",
-  history: ".dot-button--history",
   settings: ".island-settings-button",
 };
 
-export type RemindOffice = (source: OfficeSource) => Promise<void>;
-export type Segment = { page: IslandPage; run: (actor: Actor, data: DemoContent, remindOffice: RemindOffice) => Promise<void> };
+export type Segment = { page: IslandPage; run: (actor: Actor, data: DemoContent) => Promise<void> };
 
 const island = () => document.querySelector(".island");
 const isExpanded = () => Boolean(island()?.classList.contains("island--expanded"));
@@ -52,33 +47,6 @@ export const segments: Segment[] = [
       await actor.wait(1800);
       await actor.hover(".agent-quota__agent--claudeCode .quota-rings__target", 1800);
       await actor.wait(500);
-    },
-  },
-  {
-    page: "qq",
-    async run(actor, _data, remindOffice) {
-      await enter(actor, "qq");
-      await actor.click('.message-sources [data-message-source="wechat"]');
-      await actor.wait(1900);
-      for (const source of OFFICE_SOURCES) {
-        await actor.click(`.message-sources [data-message-source="${source}"]`);
-        await remindOffice(source);
-        await actor.wait(900);
-        await actor.click(".qq-panel__toolbar > button");
-        await actor.wait(450);
-        await remindOffice(source);
-        await actor.wait(850);
-      }
-      await actor.click('.message-sources [data-message-source="qq"]');
-      await actor.wait(1300);
-      await actor.click('.message-sources [data-message-source="qqMail"]');
-      await actor.wait(550);
-      if (await actor.click(".qq-mail-item button")) {
-        await actor.rest();
-        await actor.wait(2100);
-        await actor.click(".qq-mail-back");
-        await actor.wait(500);
-      }
     },
   },
   {

@@ -607,8 +607,8 @@ mod tests {
 
     #[test]
     fn credential_service_fallback_keeps_the_same_suffix() {
-        let current = format!("{NEW_IDENTIFIER}.qq-mail");
-        let old = format!("{OLD_IDENTIFIER}.qq-mail");
+        let current = format!("{NEW_IDENTIFIER}.translation");
+        let old = format!("{OLD_IDENTIFIER}.translation");
         assert_eq!(old_service_name(&current).as_deref(), Some(old.as_str()));
         assert_eq!(old_service_name("other.service"), None);
     }

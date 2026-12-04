@@ -14,7 +14,6 @@ type HoverExpandOptions = {
    * True while the collapsed island shows a message preview. A click on the preview
    * opens QQ or WeChat, so hovering must not open the panel over it.
    */
-  paused: boolean;
   pickerOpen?: boolean;
   /** How long the panel stays open after the cursor leaves it. */
   collapseDelayMs: number;
@@ -45,7 +44,7 @@ export function isEditingText() {
  * Hovering the collapsed island never takes focus from the app the user is typing
  * in (the expanded panel takes it while under the cursor, see useHoverFocus).
  */
-export function useHoverExpand({ enabled, delayMs, paused, pickerOpen = false, collapseDelayMs, mode, isTucked, onExpand, onCollapse }: HoverExpandOptions) {
+export function useHoverExpand({ enabled, delayMs, pickerOpen = false, collapseDelayMs, mode, isTucked, onExpand, onCollapse }: HoverExpandOptions) {
   const [isHovering, setIsHovering] = useState(false);
   const isHoveringRef = useRef(false);
   const modeRef = useRef(mode);
@@ -135,13 +134,6 @@ export function useHoverExpand({ enabled, delayMs, paused, pickerOpen = false, c
     if (!enabled || !isHovering || mode !== "collapsed" || isTucked || !armedRef.current) {
       return;
     }
-    if (paused) {
-      // A cursor that rested here during the preview has to leave and come back
-      // before the panel opens, so it does not pop open when the preview ends.
-      armedRef.current = false;
-      return;
-    }
-
     const open = () => {
       if (document.querySelector(OWN_ACTION_SELECTOR)) {
         expandTimerRef.current = window.setTimeout(open, Math.max(delayMs, 100));
@@ -153,7 +145,7 @@ export function useHoverExpand({ enabled, delayMs, paused, pickerOpen = false, c
 
     expandTimerRef.current = window.setTimeout(open, delayMs);
     return () => window.clearTimeout(expandTimerRef.current);
-  }, [delayMs, enabled, isHovering, isTucked, mode, onExpand, paused]);
+  }, [delayMs, enabled, isHovering, isTucked, mode, onExpand]);
 
   useEffect(() => {
     if (!enabled || pickerOpen || isHovering || mode !== "expanded" || !enteredRef.current) {

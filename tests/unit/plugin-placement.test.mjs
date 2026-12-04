@@ -10,13 +10,12 @@ const page = (list, id) => list.find((item) => item.id === id);
 test("every catalog plugin declares where its settings go, or that it has none", () => {
   for (const entry of [...NATIVE_PLUGINS, ...PACKAGED_MARKET_PLUGINS]) {
     assert.ok("settings" in entry, entry.id);
-    if (entry.settings) assert.match(entry.settings.placement, /^(standalone|agentSessions|agentConnect|messages)$/, entry.id);
+    if (entry.settings) assert.match(entry.settings.placement, /^(standalone|agentSessions|agentConnect)$/, entry.id);
   }
 });
 
 test("built-in plugins go by their kind of feature", () => {
   const placed = placedPlugins(Object.fromEntries(NATIVE_PLUGIN_IDS.map((id) => [id, true])), {});
-  for (const id of ["dingtalk", "feishu", "wecom"]) assert.equal(page(placed, id).category, "messages", id);
   for (const id of ["cursor", "kimiCode", "codebuddy", "antigravity", "zcode", "hermes"]) assert.equal(page(placed, id).category, "agents", id);
   assert.equal(page(placed, "clockWeather").category, "clockWeather");
   assert.equal(page(placed, "battery").category, "battery");
@@ -41,9 +40,8 @@ test("a plugin that is off or absent has no page", () => {
 });
 
 test("a plugin outside the catalog goes by what it contributes", () => {
-  assert.equal(fallbackPlacement({ contributes: ["quota", "notifications"] }).placement, "agentSessions");
+  assert.equal(fallbackPlacement({ contributes: ["quota"] }).placement, "agentSessions");
   assert.equal(fallbackPlacement({ contributes: ["sessions"] }).placement, "agentSessions");
-  assert.equal(fallbackPlacement({ contributes: ["notifications"] }).placement, "messages");
   assert.equal(fallbackPlacement({ contributes: ["panel"] }).placement, "standalone");
   assert.equal(externalPlacement("eye-care", { contributes: ["quota"] }).placement, "standalone");
   const placed = placedPlugins(none, { "zeta-tool": plugin("zeta-tool"), "alpha-tool": plugin("alpha-tool") });
@@ -52,5 +50,5 @@ test("a plugin outside the catalog goes by what it contributes", () => {
 
 test("pages that exist only for a plugin are told apart from the fixed ones", () => {
   for (const name of ["clockWeather", "devices", "plugin:eye-care"]) assert.ok(isPluginPage(name), name);
-  for (const name of ["agents", "agentConnect", "messages", "plugins", "general"]) assert.equal(isPluginPage(name), false, name);
+  for (const name of ["agents", "agentConnect", "plugins", "general"]) assert.equal(isPluginPage(name), false, name);
 });

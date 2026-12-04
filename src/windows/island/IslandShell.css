@@ -74,13 +74,6 @@
     border-radius var(--island-motion-duration) var(--island-motion);
 }
 
-/* An adaptive message preview grows the collapsed island on the opening spring, and shrinks back
-   on the closing one when it ends (useMessageNotice, noticeLayout.ts). */
-.island--notice {
-  --island-motion: var(--island-spring-open);
-  --island-motion-duration: 480ms;
-}
-
 /* The shape and bar retarget the running CSS transition together between mode springs. */
 .island.island--collapsed.island--width-motion {
   --island-width-ease: cubic-bezier(0.32, 0.72, 0, 1);

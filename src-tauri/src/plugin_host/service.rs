@@ -386,7 +386,7 @@ impl Host {
         let p = self.installed_for_runtime(id)?;
         let live = self.snapshot();
         let declared = p.manifest.actions.iter().any(|a| a.id == action)
-            || live.live.get(id).is_some_and(|l| l.data.sessions.iter().any(|s| s.action.as_deref() == Some(action)) || l.data.notifications.iter().any(|n| n.action.as_deref() == Some(action)));
+            || live.live.get(id).is_some_and(|l| l.data.sessions.iter().any(|s| s.action.as_deref() == Some(action)));
         if !declared { return Err("Unknown plugin action".into()); }
         let reply = self.workers.lock().map_err(|e| e.to_string())?.get(id).ok_or("Plugin is stopped")?.request("action", json!({"id":action}))?;
         reply.recv_timeout(std::time::Duration::from_secs(16)).map_err(|_| "Plugin action timeout".to_owned())?

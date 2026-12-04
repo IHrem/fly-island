@@ -1,6 +1,6 @@
 # 插件宿主（外部数据接入）
 
-注意：「插件」在产品上指对小岛源码的改造，PR 合并后由维护者适配成按需安装（见 [插件开发规范](../plugins/README.md)）。本文的插件宿主是其中一种已有机制：用独立进程把外部数据（额度、会话、消息）接进小岛。
+注意：「插件」在产品上指对小岛源码的改造，PR 合并后由维护者适配成按需安装（见 [插件开发规范](../plugins/README.md)）。本文的插件宿主是其中一种已有机制：用独立进程把外部数据（额度、会话）接进小岛。
 
 API v1 已实现为独立进程平台，协议见 [API](../plugins/api.md)。没有动态库、脚本解释器或 Webview 插件。
 
@@ -8,7 +8,7 @@ API v1 已实现为独立进程平台，协议见 [API](../plugins/api.md)。没
 
 `win32/process_job.rs` 以 kill-on-close Job Object 管理插件及其子进程；正常停止先发可选 `shutdown`，最多等待 3 秒，再结束进程树。旧 v1 插件不实现 shutdown 仍可被停止。SDK 的输入和输出均限制为 256 KiB；会话按更新时间保留最多 200 条，缺失时间使用文件修改时间，不把历史文件刷新为刚完成。
 
-前端 `features/plugins/` 提供类型化 IPC、共享快照与 manifest 设置行。额度和会话适配在 `features/agent-status/PluginQuotaRings.tsx`、`pluginSessions.ts`；消息在 `features/messages/PluginMessagesPanel.tsx` 和 `pluginNotifications.ts`。原有渲染组件继续负责视觉、列表和预览仲裁。
+前端 `features/plugins/` 提供类型化 IPC、共享快照与 manifest 设置行。额度和会话适配在 `features/agent-status/PluginQuotaRings.tsx`、`pluginSessions.ts`。原有渲染组件继续负责视觉、列表和预览仲裁。
 
 独立包在安装时下载，在启用时启动，关闭后由宿主结束进程树。未安装时，宿主仍提供市场清单、安装状态和共享接入逻辑。内置插件的安装是开启随应用发布的能力。设备面板、护眼面板、下班倒计时面板和通用插件面板各自拆成按打开需求加载的前端资源。
 

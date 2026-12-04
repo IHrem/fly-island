@@ -55,9 +55,9 @@
 [蓝灯]  <Codex 图标> 恢复 Windows 发布机环境
 ```
 
-- 图标：Claude Code、Codex 品牌小图标，与 QQ / 微信图标同尺寸，放在 `src/assets/brands/`。标题单行，超长省略号截断，不撑宽小岛（宽度沿用待办标题的计算）。
+- 图标：Claude Code、Codex 品牌小图标，与其他 Agent 品牌图标同尺寸，放在 `src/assets/brands/`。标题单行，超长省略号截断，不撑宽小岛（宽度沿用待办标题的计算）。
 - 显示时机：`running` 时显示；`completed` 后保留 3 秒再退回待办；`failed` / `stale` 时显示标题并配黄灯，直到状态被清除或下一次运行。
-- 优先级：消息预览 > Agent 标题 > 当前待办 / 剩余待办数。
+- 优先级：Agent 标题 > 当前待办 / 剩余待办数。
 - 多个 Agent 同时运行时只显示最近有动静（`updatedAt` 最大）的一个。同一 Agent 的多个会话以最近一次提问的会话为准。
 - "AI Agent"设置页新增开关"运行时在小岛显示会话标题"，默认开启；AI Agent 功能总开关关闭时一并不显示。
 
@@ -116,7 +116,7 @@ Agent hook（UserPromptSubmit）
 | `src-tauri/src/agent_status/title_cache.rs`（如需要） | 缓存与 Codex 首句提问的内存记录；全局状态封装在模块内部 |
 | `src-tauri/src/agent_status/snapshot.rs`、`mod.rs` | `AgentTaskStatus.title`，在 `read_agent_status` 中填充；清除状态时删除 hook-input |
 | `src/features/agent-status/api.ts`、`status.ts` | `title` 类型；选出当前要显示的 Agent 与标题，含完成后 3 秒保留 |
-| `src/windows/island/IslandCollapsedBar.tsx/.css` | 图标 + 标题行，优先级在消息预览之后、待办之前 |
+| `src/windows/island/IslandCollapsedBar.tsx/.css` | 图标 + 标题行，优先级在待办之前 |
 | `src/features/agent-status/AgentHooksSettingsSection.tsx` 或 `AgentSettingsPage.tsx` | 显示标题开关 |
 | `src/features/appearance/settings.ts`、`types.ts` | `agentTitleEnabled` 默认值与 normalize |
 | `src/i18n/types.ts`、`zh-CN.ts`、`en.ts` | 开关文案 |
@@ -144,4 +144,4 @@ Agent hook（UserPromptSubmit）
 | 会话记录很大，200ms 轮询反复读文件 | 只读首尾各 256 KiB，并按大小与修改时间缓存 |
 | `cmd` 转存 stdin 的编码或耗时问题 | 已实测（2026-11-04）：`findstr "^"` 原样保留 UTF-8（含中文、emoji、制表符），整个脚本约 35ms；单行超过约 64 KiB 时截断（`more` 会改制表符、超长时输出为空，不采用）。因此 Rust 端须宽松解析：JSON 解析失败时逐个提取完整的字符串字段（Claude Code 的 `prompt` 排在最后，截断不影响 `session_id`、`transcript_path`、`cwd`） |
 | 标题含敏感内容 | 只在内存和岛上显示截断后的标题，不写入 `agent-status.json`；hook-input 仅存于本机应用数据目录，下次提问覆盖，清除状态时删除 |
-| 品牌图标的使用 | 只作为来源标识使用小尺寸官方图标，与 QQ / 微信图标做法一致 |
+| 品牌图标的使用 | 只作为来源标识使用小尺寸官方图标，与其他插件卡片的品牌图标做法一致 |

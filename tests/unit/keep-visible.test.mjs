@@ -35,9 +35,9 @@ test("unstarted todos do not hold; Start and a running countdown do", () => {
 });
 
 test("keep-visible only pauses collapsed idle plan B, never expanded plan A", () => {
-  assert.equal(idlePlan("collapsed", DEFAULT_SETTINGS, false, false, true), null);
-  assert.deepEqual(idlePlan("expanded", DEFAULT_SETTINGS, false, false, true), { seconds: 30, action: "collapse" });
-  assert.deepEqual(idlePlan("collapsed", DEFAULT_SETTINGS, false, false, false), { seconds: 30, action: "tuck" });
+  assert.equal(idlePlan("collapsed", DEFAULT_SETTINGS, false, true), null);
+  assert.deepEqual(idlePlan("expanded", DEFAULT_SETTINGS, false, true), { seconds: 30, action: "collapse" });
+  assert.deepEqual(idlePlan("collapsed", DEFAULT_SETTINGS, false, false), { seconds: 30, action: "tuck" });
 });
 
 test("diagnostic reasons use stable priority without exposing content", () => {

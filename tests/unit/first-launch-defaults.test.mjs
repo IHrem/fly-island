@@ -31,11 +31,11 @@ test("a fresh profile receives the captured preferences and survives the setting
   assert.equal(storage.seedFirstLaunchDefaults(), true);
   assert.deepEqual(loadSettings(), FIRST_LAUNCH_SETTINGS);
   assert.deepEqual(normalizeSettings(FIRST_LAUNCH_SETTINGS), FIRST_LAUNCH_SETTINGS);
-  assert.equal(data.get("fly-island-wechat-message-preview-enabled"), "false");
+  assert.equal(data.get("fly-island-detached-settings"), "true");
   assert.equal(JSON.parse(data.get("fly-island-translation-settings")).shortcut, "Alt+V");
   assert.equal(data.get("fly-island-todo-remind-minutes"), "1");
   assert.equal(data.get("foreign"), "keep");
-  for (const key of ["todos", "qq-mail-settings", "save-directory", "position", "weather-cache"]) {
+  for (const key of ["todos", "agent-seen-turns", "save-directory", "position", "weather-cache"]) {
     assert.equal(data.has(`fly-island-${key}`), false, key);
   }
 });
@@ -46,7 +46,7 @@ test("all existing profiles stay byte-for-byte unchanged, even with no settings 
     { "fly-island-settings": "{broken" },
     { "fly-island-todos": "[]" },
     { "fly-island-locale": "en" },
-    { "fly-island-wechat-message-preview-enabled": "true" },
+    { "fly-island-agent-sounds": JSON.stringify({ enabled: false }) },
     { "fly-island-first-launch-defaults-v1": "unknown-version" },
   ]) {
     const data = memoryStorage(initial);
@@ -131,7 +131,7 @@ test("translation may start first; main applies native defaults once and preserv
   assert.deepEqual(app.calls, [["log", true]]);
   assert.equal(data.get(storage.FIRST_LAUNCH_DEFAULTS_KEY), "complete");
   data.set("fly-island-settings", '{"todoTimerEnabled":false}');
-  data.set("fly-island-wechat-message-preview-enabled", "true");
+  data.set("fly-island-agent-sounds", '{"enabled":false}');
   const before = [...data];
   await app.initialize(true);
   assert.equal(app.calls.length, 1);

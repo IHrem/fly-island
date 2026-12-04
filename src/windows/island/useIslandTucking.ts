@@ -5,7 +5,7 @@ import { idlePlan } from "./idleCollapse";
 import { keepVisibleReason, keepVisibleChangesAt } from "./keepVisible";
 import { logDiagnostic } from "../../features/diagnostics/api";
 import { canAutoTuck, releasesIdleTuck, retractsPeek, revealsForKeepVisible } from "./tuckRules";
-import { useBrowserAutoTuck, useIdleTuck, useRevealOnMessage } from "./useIslandAutomation";
+import { useBrowserAutoTuck, useIdleTuck } from "./useIslandAutomation";
 import { browserCollapsedLeaveTuck } from "./browserTuck";
 import { isEditingText } from "./useHoverExpand";
 import type { useIslandNavigation } from "./useIslandNavigation";
@@ -15,7 +15,6 @@ import { isIslandPickerOpen, useIslandPickerOpen } from "../../lib/islandPicker"
 type IslandTuckingOptions = {
   settings: IslandSettings;
   navigation: ReturnType<typeof useIslandNavigation>;
-  hasMessagePreview: boolean;
   /** What "Stay visible while…" looks at (keepVisible.ts). */
   activity: Parameters<typeof keepVisibleReason>[1];
   /** Game mode holds the island back or tucked it; keep-visible does not undo that. */
@@ -27,8 +26,8 @@ type IslandTuckingOptions = {
  * Collapsing the open island once the cursor has been away long enough (A), tucking the
  * collapsed island away when idle (B), sliding it out for what needs to be seen, and ending a peek.
  */
-export function useIslandTucking({ settings, navigation, hasMessagePreview, activity, gameHolds, browserOnIslandMonitor }: IslandTuckingOptions) {
-  const { mode, page, isTucked, isPeeking, peekRetractDelayMs, tuckSource, idleTuck, collapseIsland, tuckForBrowser, revealIsland, revealForMessage, endPeek } = navigation;
+export function useIslandTucking({ settings, navigation, activity, gameHolds, browserOnIslandMonitor }: IslandTuckingOptions) {
+  const { mode, page, isTucked, isPeeking, peekRetractDelayMs, tuckSource, idleTuck, collapseIsland, tuckForBrowser, revealIsland, endPeek } = navigation;
   const browserEnabled = canAutoTuck(settings, "browser");
   const browserActive = browserEnabled && browserOnIslandMonitor === true;
   const browserCollapsedLeaveTuckRef = useRef<() => void>(() => {});
@@ -53,7 +52,7 @@ export function useIslandTucking({ settings, navigation, hasMessagePreview, acti
     if (browserCollapsedLeaveTuck({
       enabled: browserEnabled, browserOnIslandMonitor: browserActive,
       mode, collapseOnLeave: settings.browserAutoTuckCollapseOnLeave, isTucked, tuckSource,
-      isHovering, gameHolds, hasMessagePreview, isPreviewing: navigation.isPreviewing,
+      isHovering, gameHolds, isPreviewing: navigation.isPreviewing,
     })) tuckForBrowser();
   };
   useEffect(() => () => window.clearTimeout(browserLeaveTimerRef.current), []);
@@ -61,14 +60,13 @@ export function useIslandTucking({ settings, navigation, hasMessagePreview, acti
   const holdReason = useKeepVisible(settings, activity);
   const keepVisible = holdReason !== null;
   const revealForBrowser = useCallback(() => revealIsland("browser"), [revealIsland]);
-  useRevealOnMessage(hasMessagePreview, isTucked, revealForMessage);
   useBrowserAutoTuck({
     enabled: browserEnabled, browserOnIslandMonitor: browserActive, mode,
     collapseOnLeave: settings.browserAutoTuckCollapseOnLeave, isTucked, tuckSource,
-    isHovering, gameHolds, hasMessagePreview, isPreviewing: navigation.isPreviewing,
+    isHovering, gameHolds, isPreviewing: navigation.isPreviewing,
   }, navigation.tuckForBrowser, revealForBrowser);
   const tuckState = {
-    isTucked, isPeeking, tuckedAutomatically: tuckSource === "idle", keepVisible, hasMessagePreview, isPreviewing: navigation.isPreviewing, gameHolds,
+    isTucked, isPeeking, tuckedAutomatically: tuckSource === "idle", keepVisible, isPreviewing: navigation.isPreviewing, gameHolds,
   };
   const revealForActivity = !browserActive && revealsForKeepVisible(tuckState);
   const releaseIdle = !browserActive && !gameHolds && !navigation.isPreviewing && releasesIdleTuck(settings, tuckSource);
@@ -86,9 +84,9 @@ export function useIslandTucking({ settings, navigation, hasMessagePreview, acti
     if (!isEditingText() && !isIslandPickerOpen()) collapseIsland("idle_timer");
     else logDiagnostic("island", "collapse_blocked", { reason: "editing_or_picker" });
   }, [collapseIsland]);
-  const plan = navigation.isPreviewing || pickerOpen || browserActive ? null : idlePlan(mode, settings, hasMessagePreview, isHovering, keepVisible);
+  const plan = navigation.isPreviewing || pickerOpen || browserActive ? null : idlePlan(mode, settings, isHovering, keepVisible);
   const tuckBlocked = !browserActive && mode === "collapsed" && !isTucked && canAutoTuck(settings, "idle_timer")
-    ? navigation.isPreviewing ? "panel_preview" : pickerOpen ? "picker_open" : hasMessagePreview ? "message" : holdReason
+    ? navigation.isPreviewing ? "panel_preview" : pickerOpen ? "picker_open" : holdReason
     : null;
   useEffect(() => {
     if (tuckBlocked) logDiagnostic("island", "tuck_blocked", { reason: tuckBlocked });

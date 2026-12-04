@@ -1,4 +1,4 @@
-// Real navigation, preview, idle, message reveal and game hooks; IPC events stand in for Windows.
+// Real navigation, preview, idle and game hooks; IPC events stand in for Windows.
 import { act, StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { mockIPC } from "@tauri-apps/api/mocks";
@@ -19,23 +19,20 @@ Object.assign(globalThis, { isTauri: true, IS_REACT_ACT_ENVIRONMENT: true });
 mockIPC((command) => command === "get_foreground_fullscreen" ? { active: false, onIslandMonitor: false } : null, { shouldMockEvents: true });
 let navigation!: ReturnType<typeof useIslandNavigation>;
 let setIdle: (value: boolean) => void;
-let setMessage: (value: boolean) => void;
 let inlinePreview: ReturnType<typeof useSettingsPanelPreview>;
 function Harness() {
   const nav = useIslandNavigation();
   const [idle, changeIdle] = useState(false);
-  const [message, changeMessage] = useState(false);
   navigation = nav;
   setIdle = changeIdle;
-  setMessage = changeMessage;
   inlinePreview = useSettingsPanelPreview(false);
   const settings = { ...DEFAULT_SETTINGS, autoTuck: idle, autoCollapseSeconds: 0, tuckDelaySeconds: 3, gameAutoTuck: true,
     collapsedAutoWidth: true, collapsedAutoWidthMin: 170, collapsedAutoWidthMax: 700 };
   const game = useGameMode(settings, nav);
-  useIslandTucking({ settings, navigation: nav, hasMessagePreview: message,
+  useIslandTucking({ settings, navigation: nav,
     activity: { agentVisualState: "idle", activeAgentSessionCount: 0, collapsedItem: null, activeTodoId: null, timer: null },
     gameHolds: game.quiet || game.tuck });
-  usePanelPreview({ navigation: nav, quiet: game.quiet, hasMessagePreview: message });
+  usePanelPreview({ navigation: nav, quiet: game.quiet });
   const widthPreview = previewCollapsedWidth(nav.previewRequest, settings);
   const { collapsedIslandWidth } = useCollapsedTodo([], null, settings, false, null, { widthPreview });
   return <div className={`island island--${nav.mode}`} style={{ width: collapsedIslandWidth }}>
@@ -135,15 +132,6 @@ try {
   await wait(2700);
   check(state() === "collapsed/tucked" && !navigation.isPreviewing, "Game quiet starting mid-preview cancels its restoration");
   await fullscreen(false);
-
-  await act(async () => navigation.openIslandPage("todo"));
-  await request("tucked");
-  await act(async () => setMessage(true));
-  await wait(2700);
-  check(state() === "collapsed/out" && !navigation.isPreviewing, "A real message takes over without preview restoration");
-  await act(async () => setMessage(false));
-  await wait(650);
-  check(state() === "collapsed/tucked", "After the message ends normal retraction still works");
 
   await act(async () => { navigation.revealIsland(); setIdle(true); });
   await wait(1500);

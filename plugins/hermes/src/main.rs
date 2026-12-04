@@ -80,8 +80,7 @@ fn main() {
         } else {
             Ok(json!({
                 "quota": [],
-                "sessions": session_list,
-                "notifications": []
+                "sessions": session_list
             }))
         }
     }, |_, _| Ok(json!(true))).is_err() {

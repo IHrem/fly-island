@@ -18,7 +18,6 @@ const realNow = Date.now;
 const realAudio = window.Audio;
 let now = realNow();
 let sounds = 0;
-let revision = 0;
 let version = 0;
 Date.now = () => now;
 Object.defineProperty(window, "Audio", { configurable: true, value: class {
@@ -41,13 +40,11 @@ mockIPC((command, payload) => {
   switch (command) {
     case "plugin:window|is_visible": return true;
     case "get_file_shelf": return { items: [] };
-    case "list_agent_sessions": case "agent_sessions_in_front": case "agent_approval_pending": case "get_qq_mail_state": return [];
+    case "list_agent_sessions": case "agent_sessions_in_front": case "agent_approval_pending": return [];
     case "get_agent_status": return { codex: { phase: "idle", updatedAt: 0 }, claudeCode: { phase: "idle", updatedAt: 0 }, updatedAt: 0, statusPath: "" };
     case "get_foreground_fullscreen": return { active: false, onIslandMonitor: false };
     case "set_island_interaction": return "disabled";
     case "get_island_top_attachment": return true;
-    case "set_qq_notifications_enabled": case "get_qq_notification_state": return { revision: ++revision, enabled: false, status: "disabled", items: [], error: null };
-    case "set_wechat_reminders_enabled": return { revision: ++revision, enabled: false, status: "disabled", pending: false, lastAttentionAt: null, error: null, previewEnabled: false, previewStatus: "off", hideMinimizedTaskbar: false, messages: [] };
     case "set_translation_shortcut": return (payload as { shortcut: string }).shortcut;
     case "updater_configured": case "has_translation_secret": return false;
     default: return null;

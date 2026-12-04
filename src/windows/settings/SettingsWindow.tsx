@@ -2,8 +2,6 @@ import { useCallback, useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useIslandSettings } from "../../features/appearance/useIslandSettings";
 import { useDocumentTheme, useSystemIsDark } from "../../features/appearance/useDocumentTheme";
-import { useQQNotifications } from "../../features/messages/qq-notifications/QQNotifications";
-import { useWeChatReminders } from "../../features/messages/wechat/WeChatReminders";
 import { useTranslation } from "../../i18n";
 import { dockSettingsWindow, setSettingsWindowTheme, showSettingsWindow } from "./api";
 import { saveDetachedSettings } from "./storage";
@@ -15,8 +13,6 @@ import "./SettingsWindow.css";
 export function SettingsWindow() {
   const t = useTranslation();
   const [settings, setSettings] = useIslandSettings();
-  const qqNotifications = useQQNotifications(false);
-  const wechatReminders = useWeChatReminders(false, { restore: false });
   const detached = useSettingsPresentation();
   const scheme = useDocumentTheme(settings);
   const systemDark = useSystemIsDark();
@@ -76,8 +72,6 @@ export function SettingsWindow() {
       <SettingsPanel
         settings={settings}
         onSettingsChange={setSettings}
-        qqNotifications={qqNotifications}
-        wechatReminders={wechatReminders}
         detached={detached}
         standalone
         onDetachedChange={(value) => void changePresentation(value)}

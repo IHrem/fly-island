@@ -4,17 +4,37 @@
 
 The Claude, OpenAI and DeepSeek marks in `src/assets/brands/marks/claude.svg`, `codex.svg` and `deepseek.svg` are adapted from [LobeHub Icons](https://github.com/lobehub/lobe-icons), `packages/static-svg/icons/`. Small-size stroke weights are adjusted and DeepSeek's interior is filled white. The MIT notice is included in [LICENSE-lobe-icons.txt](../src/assets/brands/marks/LICENSE-lobe-icons.txt). Brand names and trademarks remain the property of their respective owners. These marks identify the corresponding apps in the quota indicator.
 
-## xiaotang-daozai office messenger windows
+## liquid-glass-react (MIT)
 
-The DingTalk / Feishu / WeCom main-window rules and wake routes in `src-tauri/src/office_im/client.rs` (including the Feishu tray relaunch) are adapted from [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai), `src/messenger/desktop.rs` and `src/messenger/windows.rs`, under the MIT License below. The DingTalk, Feishu and WeCom tile icons are taken from the same project's `assets/calendar/`.
+The liquid glass edge refraction in `src/windows/island/{GlassBend.tsx,glassBendMap.ts,glassRefraction.ts,glassBendPaint.ts}` follows the technique of [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react): an SVG `feDisplacementMap` over a generated displacement map, with the red / green / blue channels displaced slightly differently to fringe the edge. The code is written for this app rather than copied — the map is drawn per pane size, the picture comes from the island's own capture instead of a `backdrop-filter`, and the material variables, corner shapes and motion are the island's. MIT notice:
+
+```text
+MIT License
+
+Copyright (c) 2025 rdev
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## xiaotang-daozai quota adapters
 
 The Kimi Code usage parsing in `src-tauri/src/agent_status/kimi_usage.rs` and the Z Code credential decryption and plan / trial usage reading in `src-tauri/src/agent_status/zcode_credentials.rs` and `zcode_usage.rs` are adapted from [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai), `src/quota.rs` and `src/zcode_quota.rs`, under the MIT License below.
-
-## xiaotang-daozai OTP detection
-
-The weighted verification-code detector in `src-tauri/src/mail/otp.rs` and its regression tests are adapted from [Renly1994/xiaotang-daozai](https://github.com/Renly1994/xiaotang-daozai), `src/otp.rs`. The reference credits pulse-mail (MIT) for keyword and shape scoring rules. Only the algorithm is reused.
 
 The same MIT notice also covers these adapted algorithms (no source UI is reused):
 
@@ -22,7 +42,6 @@ The same MIT notice also covers these adapted algorithms (no source UI is reused
 - `plugins/doubao/src/main.rs`: quota parsing and private-browser login, from `doubao_quota.rs` and `doubao_login.rs`.
 - `plugins/grok-bot/src/main.rs`, `plugins/zcode/src/main.rs`: local credential formats, request checksum and quota parsing, from `grok_quota.rs` and `zcode_quota.rs`.
 - `plugins/gemini/src/main.rs`, `plugins/sdk/src/lib.rs`: quota response and local credential / DPAPI format references, from `gemini_quota.rs` and `native_auth.rs`.
-- `plugins/office-im/src/main.rs`: window identification and shell notification algorithms, from `messenger/desktop.rs`.
 
 插件包附带本声明；所有界面仍由宿主组件实现。Plugin archives include this notice; all UI remains implemented by host components.
 

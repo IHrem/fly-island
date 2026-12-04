@@ -1,8 +1,8 @@
 # API v1：协议与扩展点 / Protocol and extension points
 
-> **先看[插件开发规范](README.md)。** 本文是小岛内部已有的「外部数据接入」机制（把其他 AI 工具的额度、会话、消息接进 Agent 页，外部进程 + JSON-RPC）的技术说明，**不是插件的定义**。插件是对小岛源码的改造，只有当你的插件需要接入外部数据源时才需要参考本文。
+> **先看[插件开发规范](README.md)。** 本文是小岛内部已有的「外部数据接入」机制（把其他 AI 工具的额度、会话接进 Agent 页，外部进程 + JSON-RPC）的技术说明，**不是插件的定义**。插件是对小岛源码的改造，只有当你的插件需要接入外部数据源时才需要参考本文。
 >
-> **Read the [plugin guide](README.md) first.** This page documents the island's existing external data adapter mechanism (an external process over JSON-RPC that feeds quota, sessions and messages into the Agent page). It is **not the definition of a plugin**: plugins change the island's source. Refer to it only if your plugin needs an external data source.
+> **Read the [plugin guide](README.md) first.** This page documents the island's existing external data adapter mechanism (an external process over JSON-RPC that feeds quota and sessions into the Agent page). It is **not the definition of a plugin**: plugins change the island's source. Refer to it only if your plugin needs an external data source.
 
 [总览 / Overview](README.md) · [Manifest 与安全 / Manifest and security](specification.md) · [快速开始 / Quickstart](quickstart.md)
 
@@ -57,9 +57,9 @@ For failure send error instead of result:
 {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Action failed"}}
 ```
 
-清单 actions 生成设置页按钮；会话/消息 action 是插件选择的不透明字符串，必须在最近一次快照中仍存在。宿主仅允许这两类已知动作，传给插件的参数**只有 id**，不传路径、会话对象或其他 payload。插件在自身内存中映射 id 到安全目标，不把 id 当 shell 命令/任意 URL。无 action 的条目可展示但不能跳转。result 只完成调用，不更新设置或快照；需另行 publish。宿主不直接展示插件 error.message；SDK 将 action 错误归一为上述通用响应。
+清单 actions 生成设置页按钮；会话 action 是插件选择的不透明字符串，必须在最近一次快照中仍存在。宿主仅允许这两类已知动作，传给插件的参数**只有 id**，不传路径、会话对象或其他 payload。插件在自身内存中映射 id 到安全目标，不把 id 当 shell 命令/任意 URL。无 action 的条目可展示但不能跳转。result 只完成调用，不更新设置或快照；需另行 publish。宿主不直接展示插件 error.message；SDK 将 action 错误归一为上述通用响应。
 
-Manifest actions create settings buttons. Session/message actions are opaque strings chosen by the plugin and must remain in its latest snapshot. Only manifest or current session/message actions are allowed. The host sends **only the action ID**, no path, object or extra payload. Keep a validated ID-to-target mapping inside the process; never interpret IDs as shell commands or arbitrary URLs. Entries without actions display but cannot navigate. A result completes the call without updating settings/snapshots; publish separately. The host does not surface plugin error.message directly; the SDK normalizes action failures to the generic response above.
+Manifest actions create settings buttons. Session actions are opaque strings chosen by the plugin and must remain in its latest snapshot. Only manifest or current session actions are allowed. The host sends **only the action ID**, no path, object or extra payload. Keep a validated ID-to-target mapping inside the process; never interpret IDs as shell commands or arbitrary URLs. Entries without actions display but cannot navigate. A result completes the call without updating settings/snapshots; publish separately. The host does not surface plugin error.message directly; the SDK normalizes action failures to the generic response above.
 
 长时间登录异步启动并立即返回，网络请求有超时。SDK poll/action 在同一个循环中执行，阻塞 poll 同样阻塞下一条 action/shutdown；耗时工作放到可取消 worker，poll 只读缓存。
 
@@ -68,12 +68,12 @@ Start long sign-in work asynchronously and respond immediately; bound network ti
 ## 完整快照 / Complete snapshot
 
 ```json
-{"jsonrpc":"2.0","method":"publish","params":{"quota":[{"id":"account","label":"Example","remainingPercent":75,"secondaryPercent":50,"balance":null,"resetsAt":1800003600000,"updatedAt":1800000000000}],"sessions":[{"id":"session-42","title":"Review changes","cwd":"D:/work/demo","status":"running","updatedAt":1800000000000,"action":"open-session-42"}],"notifications":[{"id":"message-7","sourceId":"team","appName":"Example","icon":"plugin","title":"Review ready","body":"The requested review is complete.","receivedAt":1800000000000,"action":null}]}}
+{"jsonrpc":"2.0","method":"publish","params":{"quota":[{"id":"account","label":"Example","remainingPercent":75,"secondaryPercent":50,"balance":null,"resetsAt":1800003600000,"updatedAt":1800000000000}],"sessions":[{"id":"session-42","title":"Review changes","cwd":"D:/work/demo","status":"running","updatedAt":1800000000000,"action":"open-session-42"}]}}
 ```
 
-示例请换成真实时间与数据。每次 publish **替换本插件全部三个数组**；缺省数组等于空数组，不是「保持旧值」。需保留的会话与消息也要发出。清空用 `{"quota":[],"sessions":[],"notifications":[]}`。非空数组必须在 manifest.contributes 与 permissions 中声明。各插件快照相互独立。
+示例请换成真实时间与数据。每次 publish **替换本插件全部两个数组**；缺省数组等于空数组，不是「保持旧值」。需保留的会话也要发出。清空用 `{"quota":[],"sessions":[]}`。非空数组必须在 manifest.contributes 与 permissions 中声明。各插件快照相互独立。
 
-Replace example times/data with real values. Every publish **replaces all three arrays for this plugin**; omitted arrays mean empty, not unchanged. Include sessions/messages that should remain visible. Empty all three to clear. Nonempty arrays require matching contributions and permissions. Each plugin has its own snapshot.
+Replace example times/data with real values. Every publish **replaces both arrays for this plugin**; omitted arrays mean empty, not unchanged. Include sessions that should remain visible. Empty both to clear. Nonempty arrays require matching contributions and permissions. Each plugin has its own snapshot.
 
 所有扩展对象拒绝未知字段。下表 `?` 为允许 null 或省略的 Option 字段，建议显式发 null，其余字段必填。文本纯文本、每字段最多 4096 UTF-8 字节且无 NUL；每数组内 id 非空且唯一（不套用 manifest id 正则）。时间为带符号 64 位 Unix **毫秒**；宿主不自动修正秒或保证时间合理，必须保留真实事件时间。不发布凭据、请求头、完整 transcript 或伪造成功。
 
@@ -110,23 +110,6 @@ Concentric rings show balance first when nonnull, otherwise outer remaining perc
 
 The adapter namespaces IDs as `<plugin-id>/<session-id>` and reuses time filtering, sorting, archive/read state, list/card/compact views, titles and collapsed counts. Only enabled plugins with running live status contribute. Never turn historical files into “just completed” sessions on each poll. waiting is not a tool-approval API. v1 has no failed/model/effort/lastMessage/custom-icon/progress fields; the current source name uses manifest.name.en. Plugins cannot supply every built-in field.
 
-### Notifications：最多 100 条 / Up to 100 entries
-
-| 字段 / Field | 类型 / Type | 语义 / Meaning |
-| --- | --- | --- |
-| `id` | string | 稳定事件 id，用于去重 / Stable event identity for deduplication |
-| `sourceId` | string | 插件内来源/会话标识 / Source or conversation within the plugin |
-| `appName` | string | 应用名称 / Application name |
-| `icon` | string | `plugin`、`wework`、`dingtalk`、`feishu`；其他值回退 Puzzle / Other values fall back to Puzzle |
-| `title` | string | 标题/会话名，空时回退 appName / Title/conversation, falls back to appName if empty |
-| `body` | string | 简短消息摘要 / Short message summary |
-| `receivedAt` | i64 | 实际收到时间，旧消息不能每轮重写 / Actual arrival time, never rewritten on polling |
-| `action` | string? | 用户点击执行的动作 id / Action ID for a user click |
-
-消息页用现有 MessageCard，按 receivedAt 倒序。折叠预览共用 latestMessagePreview 仲裁，插件事件后 **8 秒**过期（当前固定值，与其他来源可调停留时长不同）。企业 IM 用宿主字母色块，不接受图片/URL 图标。重复发布保留原 id 和时间，不能轮询制造提醒，见[设计指南](design.md)。
-
-Messages use MessageCard sorted by receivedAt. Collapsed previews share latestMessagePreview arbitration and expire **8 seconds** after a plugin event (currently fixed, separate from other sources' configurable duration). Enterprise IM uses host letter badges, not image/URL icons. Republished messages keep their ID/time; never manufacture alerts on polling. See [design integration](design.md).
-
 ## Rust SDK / Rust SDK
 
 任何语言的独立 exe 都可实现协议，但仓库构建发布脚本目前针对 Rust crate。推荐依赖 `fly-island-plugin-sdk = { path = "../sdk" }`。以下无需账号，没有数据时诚实返回空快照：
@@ -151,10 +134,9 @@ fn main() {
 | SDK 函数 / Function | 行为 / Behavior |
 | --- | --- |
 | `run(interval,poll,action)` | 初始化、poll、action、shutdown/EOF；settings.interval 若为可解析整数字符串则覆盖 interval，夹到 1–3600 秒 / Initialize, poll, action, shutdown/EOF; a parseable integer-string settings.interval overrides interval, clamped to 1–3600 seconds |
-| `empty()` / `now()` | 空三数组 / Unix 毫秒 / Empty three arrays / Unix milliseconds |
+| `empty()` / `now()` | 空快照（`quota`、`sessions` 两个空数组）/ Unix 毫秒 / Empty snapshot (two empty arrays, `quota` and `sessions`) / Unix milliseconds |
 | `quota(id,label,percent,balance,reset)` | secondary 为 null、updatedAt 为 now，percent 夹到 0–100 / Null secondary, current updatedAt, clamped percentage |
 | `session(id,title,cwd,status,updated,action)` | 使用传入真实时间 / Uses supplied real timestamp |
-| `notification(id,source_id,app_name,icon,title,body,action)` | 每次取 now；重发须缓存对象或设置原时间 / Takes now each call; cache the object or restore original time on republish |
 | `publish(data)` | 握手前不输出；去重、限制条数/文本/总大小，会话按时间排序；不代替宿主校验 / Silent before handshake; deduplicates/bounds output and sorts sessions by time; not a substitute for validation |
 | `send(value)` | 序列化单行、flush，不自动校验边界 / Serializes and flushes a line without automatic bounds checks |
 | `read_json(path,limit)` | 受限 JSON 文件读取 / Bounded JSON file reading |
@@ -167,7 +149,7 @@ The SDK also has SHA-256, AES-GCM, DPAPI and Chromium v10 helpers; see source fo
 
 ## 本分支原生页面 / Native pages in this branch
 
-manifest 声明 `panel` 权限、贡献与 `panel.icon` 后，publish 可带一个可空 `panel` 对象。旧 quota / sessions / notifications 契约保持兼容；未声明的 panel 被拒绝。宿主新增的是融入原有导航和设置的 React 页面，panel 数据不提供 HTML/CSS；护眼 0.2.0 的休息 WebView 由宿主按新版规范按需创建，见 [Eye Care](eye-care.md)。
+manifest 声明 `panel` 权限、贡献与 `panel.icon` 后，publish 可带一个可空 `panel` 对象。旧 quota / sessions 契约保持兼容；未声明的 panel 被拒绝。宿主新增的是融入原有导航和设置的 React 页面，panel 数据不提供 HTML/CSS；护眼 0.2.0 的休息 WebView 由宿主按新版规范按需创建，见 [Eye Care](eye-care.md)。
 
 | 字段 / Field | 约束 / Constraint |
 | --- | --- |

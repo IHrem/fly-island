@@ -6,4 +6,4 @@
 
 在插件设置选择「把审批提醒接入 MiniMax Code」才会注册提醒。标记按会话清理，等待 30 分钟后过期。可在设置中解除接入，卸载也会清理插件登记的钩子。审批动作仍由 MiniMax Code 执行。
 
-Listed as In development in the plugin market; installation is unavailable. When enabled, the plugin shows recent sessions and Token Plan allowance. The optional key overrides local MiniMax CLI sign-in; credentials go only to MiniMax's official HTTPS endpoints. Approval notifications require explicitly connecting the hooks in plugin settings. Each session has its own pending mark, which expires after 30 minutes. Approvals are completed in MiniMax Code.
+Listed as In development in the plugin market; installation is unavailable. When enabled, the plugin shows recent sessions and Token Plan allowance. The optional key overrides local MiniMax CLI sign-in; credentials go only to MiniMax's official HTTPS endpoints. Approval marks require explicitly connecting the hooks in plugin settings, and show in the session title. Each session has its own pending mark, which expires after 30 minutes. Approvals are completed in MiniMax Code.

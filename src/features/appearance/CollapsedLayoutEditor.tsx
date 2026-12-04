@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { Inbox, Mail } from "lucide-react";
+import { Inbox } from "lucide-react";
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { SettingsLinkButton } from "../../components/settings/SettingsLinkButton";
 import { useTranslation } from "../../i18n";
@@ -30,7 +30,6 @@ function slotsOn(settings: IslandSettings): Record<CollapsedSlot, boolean> {
     pulse: true,
     todoIcon: settings.todoEnabled,
     text: true,
-    mail: settings.mailEnabled,
     shelf: settings.shelfEnabled && settings.shelfShowCount,
     agents: true, clock: false, weather: false,
     battery: true, centeredClock: false, offWorkCountdown: false,
@@ -116,7 +115,6 @@ export function CollapsedLayoutEditor({
     pulse: <span className="collapsed-layout__pulse" />,
     todoIcon: <TodoNotebookIcon settings={{ style: settings.todoIconStyle, svg: settings.customTodoIconSvg }} count={3} />,
     text: text.textSample,
-    mail: <Mail size={15} strokeWidth={1.6} absoluteStrokeWidth />,
     shelf: <><Inbox size={13} strokeWidth={1.6} absoluteStrokeWidth />2</>,
     agents: settings.agentStatusEnabled ? "1" : null,
     clock: "12:34",

@@ -8,9 +8,6 @@ import "../../src/features/off-work-countdown/OffWorkCountdownPanel.css";
 import "../../src/features/weather/CollapsedClock.css";
 import "../../src/features/weather/CollapsedWeather.css";
 import "../../src/features/battery/BatteryReadout.css";
-import "../../src/features/messages/CollapsedMessageContent.css";
-import "../../src/features/messages/MessageNoticeReader.css";
-import "../../src/features/messages/mail/MailOtpCode.css";
 import "../../src/features/agent-status/QuotaAlertPopup.css";
 import "../../src/features/device-battery/BatteryAlertPopup.css";
 import "../../src/features/plugins/PluginPanel.css";
@@ -22,7 +19,6 @@ import { BatteryReadout } from "../../src/features/battery/BatteryReadout";
 import { CollapsedCenteredClock } from "../../src/features/centered-clock/CollapsedCenteredClock";
 import { CollapsedClock } from "../../src/features/weather/CollapsedClock";
 import { CollapsedWeather } from "../../src/features/weather/CollapsedWeather";
-import { CollapsedMessageContent } from "../../src/features/messages/CollapsedMessageContent";
 import { QuotaAlertPopup } from "../../src/features/agent-status/QuotaAlertPopup";
 import { BatteryAlertPopup } from "../../src/features/device-battery/BatteryAlertPopup";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
@@ -43,15 +39,6 @@ const CENTERED_CLOCK = {
 
 const WEATHER_LOCATION = { name: "Beijing", latitude: 39.9, longitude: 116.4 };
 const WEATHER_READING = { temperature: 23, code: 2, observedAt: Date.now(), fetchedAt: Date.now() };
-const MESSAGE_PREVIEW = {
-  id: "m1",
-  source: "qq" as const,
-  title: "小明",
-  body: "会议推迟十分钟",
-  receivedAt: Date.now(),
-  dedupeKey: "qq:1",
-};
-
 type Mode = { label: string; fontFamily: IslandFont; localFontFamily: string; fontScale: number };
 const MODES: readonly Mode[] = [
   { label: "system", fontFamily: "system", localFontFamily: "", fontScale: 1 },
@@ -86,10 +73,6 @@ function Fixture({ mode }: { mode: Mode }) {
           <BatteryReadout readoutStyle="badge" value="71%" level={{ percent: 71, state: "onBattery", low: false }} />
           <button className="island-shelf-count" type="button"><span>2</span></button>
           <button className="island-agent-count" type="button">3</button>
-          <button className="message-action mail-otp-code" type="button">482910</button>
-          <CollapsedMessageContent preview={MESSAGE_PREVIEW} enabled contentKey="msg">
-            <span />
-          </CollapsedMessageContent>
           <QuotaAlertPopup alert={{ agent: "codex", window: "fiveHour", kind: "low", used: 90, resetsAt: null }} />
           <BatteryAlertPopup alert={{ id: "airpods", name: "AirPods", percent: 15 }} />
         </div>
@@ -126,7 +109,6 @@ const PRIMARY_SELECTORS = [
   ".collapsed-clock",
   ".collapsed-weather",
   ".off-work-countdown__collapsed",
-  ".island-message-preview",
   ".agent-quota-alert__text",
   ".device-battery-alert__text",
 ];
@@ -135,7 +117,6 @@ const SECONDARY_SELECTORS = [
   ".island__timer-pill",
   ".island-shelf-count",
   ".island-agent-count",
-  ".message-action.mail-otp-code",
   ".battery-readout[data-style='inverted']",
   ".battery-readout[data-style='badge']",
   ".collapsed-centered-clock__precision",

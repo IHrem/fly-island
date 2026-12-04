@@ -6,7 +6,6 @@ const ALL_SETTINGS_CATEGORIES = [
   "devices",
   "translation",
   "shelf",
-  "messages",
   "clockWeather",
   "centeredClock",
   "screenshot",
@@ -25,14 +24,14 @@ export const SETTINGS_CATEGORIES = ALL_SETTINGS_CATEGORIES;
 export type SettingsGroup = "basics" | "features" | "agents";
 
 /**
- * Sidebar sections: app-wide settings, one page per module (QQ, WeChat and Mail share Messages),
- * the two AI Agent pages (sessions and alerts, connection). A null label sets Plugins and About
- * apart as the last group of the list, below Connection.
+ * Sidebar sections: app-wide settings, one page per module, the two AI Agent pages (sessions
+ * and alerts, connection). A null label sets Plugins and About apart as the last group of the
+ * list, below Connection.
  */
 export const SETTINGS_GROUPS: readonly { label: SettingsGroup | null; categories: readonly SettingsCategory[] }[] = [
   { label: "basics", categories: ["general", "appearance"] },
   // Installed plugins with a page of their own follow at the end of Features (features/plugins/placement.ts).
-  { label: "features", categories: ["todos", "translation", "shelf", "messages"] },
+  { label: "features", categories: ["todos", "translation", "shelf"] },
   { label: "agents", categories: ["agents", "agentConnect"] },
   { label: null, categories: ["plugins", "about"] },
 ];
@@ -48,9 +47,6 @@ export const DEFAULT_SETTINGS_CATEGORY: SettingsCategory = "general";
 
 /** Pages that were merged into another, by their old name: what the island or a link still asks for. */
 const MERGED_CATEGORIES: Readonly<Record<string, SettingsCategory>> = {
-  qq: "messages",
-  wechat: "messages",
-  mail: "messages",
   updates: "about",
   // Clipboard history was removed; its page held the file shelf's settings, which now have their own.
   clipboard: "shelf",

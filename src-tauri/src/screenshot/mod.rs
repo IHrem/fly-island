@@ -184,7 +184,7 @@ fn trace(line: &str) {
 
 /// 新建一张贴图窗口，窗口尺寸跟随图片（上限为屏幕的 80%）。
 ///
-/// 窗口创建必须走 run_on_main_thread（eye_care / file_shelf / qq_notifications 同款模式）：
+/// 窗口创建必须走 run_on_main_thread（eye_care / file_shelf 同款模式）：
 /// 直接在命令线程上 build() 要等 WebView2 的「创建完成」回调，等不到时命令挂死，
 /// 前端 busy 卡住 → 整个截图层的功能全部失效、退不出来（贴图「卡死」的根因）。
 #[derive(serde::Deserialize)]

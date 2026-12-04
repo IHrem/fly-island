@@ -1,10 +1,6 @@
 import { zhCN as deviceBattery } from "../sections/deviceBattery.ts";
 import type { Translations } from "../types";
 import * as common from "../sections/common.ts";
-import * as messages from "../sections/messages.ts";
-import * as qq from "../sections/qq.ts";
-import * as wechat from "../sections/wechat.ts";
-import * as mail from "../sections/mail.ts";
 import * as translator from "../sections/translator.ts";
 import * as island from "../sections/island.ts";
 import * as battery from "../sections/battery.ts";
@@ -26,10 +22,6 @@ const zhCN: Translations = {
   localeTag: "zh-CN",
 
   common: common.zhCN,
-  messages: messages.zhCN,
-  qq: qq.zhCN,
-  wechat: wechat.zhCN,
-  mail: mail.zhCN,
   translator: translator.zhCN,
 
   island: island.zhCN,

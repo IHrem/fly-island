@@ -14,7 +14,7 @@ export type TodoRotationDisplay = {
   paused: boolean;
 };
 
-/** The same single text slot as messages; scrolling duplicates its track for a seamless loop. */
+/** One single text slot; scrolling duplicates its track for a seamless loop. */
 export function CollapsedTodoContent({ title, prefix, rotation }: {
   title: string;
   prefix: string;

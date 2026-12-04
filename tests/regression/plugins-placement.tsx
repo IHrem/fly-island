@@ -92,7 +92,7 @@ const fits = (element: Element) => element.scrollWidth <= element.clientWidth + 
 
 const root = createRoot(document.getElementById("root")!);
 if (!query.has("test")) {
-  localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify(["dingtalk", "cursor", "codebuddy", "antigravity", "calendarMarks", "clockWeather"]));
+  localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify(["cursor", "codebuddy", "antigravity", "calendarMarks", "clockWeather"]));
   for (const manifest of manifests) pluginMock.handle("install_plugin", { id: manifest.id, enable: true });
   root.render(<StrictMode><I18nProvider><SettingsWindow /></I18nProvider></StrictMode>);
   const page = query.get("page") ?? "plugins";
@@ -160,21 +160,6 @@ if (!query.has("test")) {
   check(actions.join() === `minimax:${hook.id}`, "A plugin action runs from its group");
 
   await open("plugins");
-  await install("dingtalk");
-  await openSettings("dingtalk");
-  check(title() === t.categories.messages && group("dingtalk")?.querySelector("h2")?.textContent === market.items.dingtalk.name
-    && groups()[groups().length - 1] === group("dingtalk"), "A message plugin has its own group at the end of Messages");
-  check(!group("telegram"), "Telegram has no Messages group before it is installed");
-
-  await open("plugins");
-  await install("telegram");
-  await openSettings("telegram");
-  check(title() === t.categories.messages && group("telegram")?.querySelector("h2")?.textContent === market.items.telegram.name
-    && group("telegram")?.querySelector<HTMLInputElement>("input[role=switch]")?.checked === false
-    && localStorage.getItem("fly-island-telegram-notifications-enabled") === null,
-    "The Telegram plugin brings its own Messages group, with receiving off until switched on");
-
-  await open("plugins");
   await install("calendarMarks");
   check(!one(byName(market.openSettingsNamed, "calendarMarks")), "A plugin without settings offers no settings link");
 
@@ -199,15 +184,12 @@ if (!query.has("test")) {
   await open("plugins");
   check(!one(".editor-panel [data-plugin-group], .editor-panel input[type='password'], .editor-panel input[inputmode='numeric']"),
     "With everything installed the Plugins page still holds only cards");
-  for (const id of ["eye-care", "minimax", "device-battery", "dingtalk", "telegram", "cursor", "calendarMarks"] as const) await uninstall(id);
+  for (const id of ["eye-care", "minimax", "device-battery", "cursor", "calendarMarks"] as const) await uninstall(id);
   check(features().join() === fixed, "Uninstalling removes the sidebar entries");
   await open("agents");
   check(!group("minimax") && !group("cursor"), "Uninstalling removes the Agent groups");
   await open("agentConnect");
   check(!group("minimax"), "Uninstalling removes the connection group");
-  await open("messages");
-  check(!group("dingtalk") && !group("telegram"), "Uninstalling removes the message groups");
-
   await act(async () => root.unmount());
   document.getElementById("results")!.textContent = [...messages, "ALL PASS"].join("\n");
   document.documentElement.dataset.testResult = "passed";

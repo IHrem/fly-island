@@ -124,9 +124,9 @@ impl Manifest {
             || self.name.zh.is_empty() || self.name.en.is_empty() {
             return Err("Invalid plugin identity, API version or executable path".into());
         }
-        let allowed = ["network", "read-home-files", "write-home-files", "notifications", "quota", "sessions", "panel", "desktop-windows", "private-browser", "system-devices"];
+        let allowed = ["network", "read-home-files", "write-home-files", "quota", "sessions", "panel", "desktop-windows", "private-browser", "system-devices"];
         if self.permissions.iter().any(|p| !allowed.contains(&p.as_str()))
-            || self.contributes.iter().any(|p| !["quota", "sessions", "notifications", "panel"].contains(&p.as_str()) || !self.permissions.contains(p)) {
+            || self.contributes.iter().any(|p| !["quota", "sessions", "panel"].contains(&p.as_str()) || !self.permissions.contains(p)) {
             return Err("Unsupported plugin permission or contribution".into());
         }
         let has_panel = self.contributes.iter().any(|p| p == "panel");

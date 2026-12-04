@@ -19,7 +19,7 @@ To list a downloadable plugin, maintainers update `plugins/market-packages.json`
 插件可以是两种：
 
 1. **改造原有功能。** 例如小岛的每日笔记现在只能写纯文字，有人做了「Markdown 笔记」插件，装上后**原来的那个笔记**就能加粗、斜体、设多级标题。小岛里不会多出第二个笔记，用户还在原来的地方写，只是笔记本身变强了。
-2. **做一个全新的功能。** 例如给小岛加一个「番茄钟统计」页面、一个新的消息来源，或者一组新的快捷操作。它是小岛原来没有的，但做出来要像小岛原生的功能一样：放在合适的位置（岛上的一页、收起时的一个状态、设置里的一组选项），用小岛的样式和操作习惯。
+2. **做一个全新的功能。** 例如给小岛加一个「番茄钟统计」页面、一个新发现的设备状态，或者一组新的快捷操作。它是小岛原来没有的，但做出来要像小岛原生的功能一样：放在合适的位置（岛上的一页、收起时的一个状态、设置里的一组选项），用小岛的样式和操作习惯。
 
 两种都可以。功能放在哪里也由你决定：可以放在岛上（一个新页面、收起时的一个状态），也可以**单独开一个窗口**，就像小岛的剪贴板和翻译窗口那样。关键在于看起来、用起来都是小岛的一部分。插件**不是**：
 
@@ -86,10 +86,9 @@ Fork 仓库 → 本地改造小岛源码 → 在真实小岛里自测、录制�
 | 岛屿或独立功能（提醒、设备、天气一类） | 侧栏「功能」组末尾的独立栏目，栏目名就是插件名 |
 | 接入 AI 工具的额度、会话 | 「AI Agent → AI 会话」页里以插件命名的分组 |
 | AI 工具的连接、接入配置 | 「AI Agent → 接入 AI 工具」页里以插件命名的分组 |
-| 新的消息来源 | 「消息」页里以插件命名的分组 |
 | 没有设置项 | 不出现设置入口 |
 
-请在 PR 里写明：插件属于哪一类；每个设置项和动作按钮的性质（偏好，还是连接 / 接入配置）；图标（有品牌的给出官方图标来源和使用授权，没有的建议一个 [lucide](https://lucide.dev/icons/) 图标和一个低饱和强调色，不接受字母头像、占位图或位图图标）。外部进程插件的设置项照旧写在清单的 `settings` 里，上线时由维护者在插件目录里声明归类；开发者模式加载的插件按清单 `contributes` 归类（`quota` / `sessions` → AI 会话，否则 `notifications` → 消息，否则独立栏目）。完整规范见 [插件设置归类规范](../design/settings.md#插件设置归类规范长期)。
+请在 PR 里写明：插件属于哪一类；每个设置项和动作按钮的性质（偏好，还是连接 / 接入配置）；图标（有品牌的给出官方图标来源和使用授权，没有的建议一个 [lucide](https://lucide.dev/icons/) 图标和一个低饱和强调色，不接受字母头像、占位图或位图图标）。外部进程插件的设置项照旧写在清单的 `settings` 里，上线时由维护者在插件目录里声明归类；开发者模式加载的插件按清单 `contributes` 归类（`quota` / `sessions` → AI 会话，否则独立栏目）。完整规范见 [插件设置归类规范](../design/settings.md#插件设置归类规范长期)。
 
 ### 4. 提交前自测
 
@@ -144,13 +143,13 @@ cargo test --manifest-path src-tauri/Cargo.toml
 不需要。你只管把功能做好，可选安装的适配由 flyl1u 完成。
 
 **Q：仓库里 `plugins/` 目录和 `api.md`、`specification.md` 是什么？**
-那是小岛内部已有的一套「外部数据接入」机制（把其他 AI 工具的额度、会话、消息接进 Agent 页）的技术说明和示例。它不是「插件」的定义。如果你的插件正好需要接入外部数据源，可以参考；否则不用看。
+那是小岛内部已有的一套「外部数据接入」机制（把其他 AI 工具的额度、会话接进 Agent 页）的技术说明和示例。它不是「插件」的定义。如果你的插件正好需要接入外部数据源，可以参考；否则不用看。
 
 ---
 
 ## English summary
 
-**A plugin is a feature built from the island's source that becomes part of the island once installed.** It can either **upgrade an existing feature**, for example a "Markdown notes" plugin that adds bold, italics and headings to the island's own daily note (no second notes window), or **add a brand-new feature**, such as a new page, a new message source or new quick actions. It can live on the island or **open its own window**, like the island's clipboard and translation windows. Either way it must feel native: island styles, island interactions.
+**A plugin is a feature built from the island's source that becomes part of the island once installed.** It can either **upgrade an existing feature**, for example a "Markdown notes" plugin that adds bold, italics and headings to the island's own daily note (no second notes window), or **add a brand-new feature**, such as a new page, a new device readout or new quick actions. It can live on the island or **open its own window**, like the island's clipboard and translation windows. Either way it must feel native: island styles, island interactions.
 
 - Not an unrelated app that merely launches from the island with its own look, and not code bolted on beside the original feature.
 - **Not installed by default.** Users download it on demand in Settings → Plugins; everyone else gets the island unchanged.
@@ -159,8 +158,8 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 **Rules:** follow [AGENTS.md](../../AGENTS.md), [src/AGENTS.md](../../src/AGENTS.md) and [DESIGN.md](../../DESIGN.md). When upgrading a feature, change it in place rather than building a parallel copy; when adding one, put it in `src/features/<name>/` and wire it into the existing pages and settings. A plugin window follows the clipboard window's pattern: a new window label and `?window=` value, created on demand. Either way, keep new logic in its own files with a few clearly listed hook points. Never change saved data keys, Tauri command names or window labels ([contracts.md](../architecture/contracts.md)). Use the island's own components and styles, and provide every visible string in Chinese and English. Declare any network domains or file access, and add no heavy polling. Run `pnpm check`, `pnpm build`, `pnpm test:regression` (and `cargo test` for Rust changes) before submitting.
 
-**Where settings appear:** never on the Plugins page, which only has install cards and an "open settings" button. Island or standalone features get their own sidebar page at the end of Features; AI quota and session plugins get a group named after them on AI Agent → AI sessions (connection setup goes to Connect AI tools); message sources get a group on Messages. Say which category your plugin is and what each setting and action is for, and give an icon: an official brand mark with its source and licence, or a lucide icon plus a muted accent colour (no letter avatars or placeholders). Rules: [plugin settings placement](../design/settings.md#插件设置归类规范长期).
+**Where settings appear:** never on the Plugins page, which only has install cards and an "open settings" button. Island or standalone features get their own sidebar page at the end of Features; AI quota and session plugins get a group named after them on AI Agent → AI sessions (connection setup goes to Connect AI tools). Say which category your plugin is and what each setting and action is for, and give an icon: an official brand mark with its source and licence, or a lucide icon plus a muted accent colour (no letter avatars or placeholders). Rules: [plugin settings placement](../design/settings.md#插件设置归类规范长期).
 
 **Required in the PR:** a public link to a demo recording of the plugin in use inside the real island, the author(s), a public contact, your GitHub profile and the source repository/branch, a plain-language description for the plugin list, a list of changed files and hook points, and your self-test results. flyl1u handles the optional-install packaging; submission does not guarantee a merge or immediate release.
 
-The `plugins/` directory and the `api.md` / `specification.md` documents describe the island's existing external data adapter mechanism (quota, sessions and messages from other AI tools). They are a reference for plugins that need external data sources, not the definition of a plugin.
+The `plugins/` directory and the `api.md` / `specification.md` documents describe the island's existing external data adapter mechanism (quota and sessions from other AI tools). They are a reference for plugins that need external data sources, not the definition of a plugin.

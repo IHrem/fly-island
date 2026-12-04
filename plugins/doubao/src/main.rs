@@ -330,8 +330,7 @@ fn main() {
             } else {
                 Ok(json!({
                     "quota": quota_list,
-                    "sessions": [],
-                    "notifications": []
+                    "sessions": []
                 }))
             }
         },
@@ -350,7 +349,7 @@ fn main() {
                     if !signal.load(Ordering::Relaxed) {
                         let cookie = saved.lock().ok().and_then(|v| v.clone());
                         if let Some(q) = cookie.as_deref().and_then(fetch_quota_with_cookie) {
-                            let _ = publish(json!({"quota":[q],"sessions":[],"notifications":[]}));
+                            let _ = publish(json!({"quota":[q],"sessions":[]}));
                         }
                     }
                 }));

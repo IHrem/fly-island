@@ -3,9 +3,7 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import type { WorkbuddyState } from "../../src/features/agent-status/api";
-import type { MailSnapshot } from "../../src/features/messages/mail/api";
 
-let revision = 0;
 export const commands: string[] = [];
 export const todoIconTemplate = { location: null as string | null };
 let workbuddy: WorkbuddyState = { status: "signedOut" };
@@ -13,12 +11,6 @@ export async function setMockWorkbuddy(state: WorkbuddyState) {
   workbuddy = state;
   await emit("workbuddy-usage-changed", state);
 }
-export const mailCalls: { command: string; args: Record<string, unknown> }[] = [];
-const mailbox = (email: string, extra: Partial<MailSnapshot> = {}): MailSnapshot => ({
-  revision: ++revision, email, configured: true, enabled: true, syncing: false, status: "connected",
-  unreadCount: 2, items: [], lastSyncedAt: 0, error: null, ...extra,
-});
-let mailboxes: MailSnapshot[] = [mailbox("demo@qq.com"), mailbox("louis@163.com", { status: "authRequired", enabled: false, unreadCount: null })];
 let replyMarkerOn = false;
 let zcodeApiKeySettings = { platform: "bigmodel", hasKey: false, maskedKey: null as string | null };
 export const REPLY_MARKER = { path: "C:\\Users\\demo\\.claude\\rules\\fly-island-reply-marker.md", content: "<!-- fly-island: reply marker v2 -->\n## Reply status marker" };
@@ -40,7 +32,6 @@ mockIPC((command, payload) => {
     case "search_weather_cities": return [{ name: "北京 · 中国", latitude: 39.9, longitude: 116.4 }];
     case "locate_weather": return { location: { name: "深圳市 · 广东省", latitude: 22.54, longitude: 114.06 }, source: "windows" };
     case "get_current_weather": return { temperature: 23, code: 2, observedAt: Date.now(), fetchedAt: Date.now() };
-    case "get_notification_capture_config": return { enabled: false, captureSound: "off", apps: [] };
     case "get_captured_notifications":
     case "get_notification_history":
     case "list_notification_app_entries": return [];
@@ -75,24 +66,7 @@ mockIPC((command, payload) => {
     case "get_zcode_usage": return zcodeApiKeySettings.hasKey ? {
       updatedAt: Date.now(), fiveHour: { name: "", used: 10, resetsAt: null }, sevenDay: { name: "", used: 20, resetsAt: null }, models: [], plan: "Coding Plan", source: "zcode",
     } : null;
-    case "get_qq_mail_state": return mailboxes;
-    case "connect_qq_mail":
-    case "disconnect_qq_mail":
-    case "set_qq_mail_enabled": {
-      mailCalls.push({ command, args });
-      const email = String(args.email).trim().toLowerCase();
-      const next = command === "disconnect_qq_mail"
-        ? mailbox(email, { configured: false, enabled: false, status: "disconnected", unreadCount: null })
-        : mailbox(email, { enabled: args.enabled !== false, status: args.enabled === false ? "paused" : "connected" });
-      mailboxes = [...mailboxes.filter((box) => box.email !== email), ...(next.configured ? [next] : [])];
-      return next;
-    }
-    case "get_qq_notification_state": return { revision: ++revision, enabled: false, status: "disabled", items: [], error: null };
     case "cancel_plugin_install": return false;
-    case "get_telegram_notification_state": return { revision: ++revision, enabled: false, status: "disabled", items: [], error: null };
-    case "set_qq_notifications_enabled": return { revision: ++revision, enabled: args.enabled, status: args.enabled ? "listening" : "disabled", items: [], error: null };
-    case "get_wechat_reminder_state":
-    case "set_wechat_reminders_enabled": return { revision: ++revision, enabled: args.enabled ?? true, status: args.enabled === false ? "disabled" : "listening", pending: false, lastAttentionAt: null, error: null, previewEnabled: false, previewStatus: "off", hideMinimizedTaskbar: false, messages: [] };
     case "has_translation_secret": return args.provider === "deepseek";
     case "set_translation_shortcut":
       translationShortcutCalls.push(String(args.shortcut));

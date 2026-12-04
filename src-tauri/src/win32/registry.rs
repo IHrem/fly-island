@@ -1,7 +1,4 @@
 //! Registry reads through the Win32 API.
-//!
-//! Also compiled into `examples/wechat_reminder_probe.rs` through `#[path]`, so it
-//! must not depend on anything else in the crate.
 
 use windows::{
     core::HSTRING,

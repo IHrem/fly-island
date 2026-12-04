@@ -1,6 +1,6 @@
 # 快速开始 / Quickstart
 
-> **先看[插件开发规范](README.md)。** 本文是小岛内部已有的「外部数据接入」机制（把其他 AI 工具的额度、会话、消息接进 Agent 页，外部进程 + JSON-RPC）的技术说明，**不是插件的定义**。插件是对小岛源码的改造，只有当你的插件需要接入外部数据源时才需要参考本文。
+> **先看[插件开发规范](README.md)。** 本文是小岛内部已有的「外部数据接入」机制（把其他 AI 工具的额度、会话接进 Agent 页，外部进程 + JSON-RPC）的技术说明，**不是插件的定义**。插件是对小岛源码的改造，只有当你的插件需要接入外部数据源时才需要参考本文。
 >
 > **Read the [plugin guide](README.md) first.** This page documents the island's existing external data adapter mechanism (an external process over JSON-RPC that feeds quota, sessions and messages into the Agent page). It is **not the definition of a plugin**: plugins change the island's source. Refer to it only if your plugin needs an external data source.
 
@@ -23,9 +23,9 @@ cargo test --manifest-path plugins/example-hello/Cargo.toml
 cargo clippy --manifest-path plugins/example-hello/Cargo.toml --all-targets -- -D warnings
 ```
 
-无需启动小岛即可探测 stdio；全部为单行 ASCII JSON，不包含凭据。预期依次看到 initialize result、publish（75% 额度、Hello 会话/消息）以及 action result；shutdown 后退出。它验证协议，不代替嵌入小岛的录屏。
+无需启动小岛即可探测 stdio；全部为单行 ASCII JSON，不包含凭据。预期依次看到 initialize result、publish（75% 额度、Hello 会话）以及 action result；shutdown 后退出。它验证协议，不代替嵌入小岛的录屏。
 
-Probe stdio without starting the island. These are single-line ASCII JSON messages without secrets. Expect an initialize result, publish (75% quota and Hello session/message), and an action result, followed by exit on shutdown. This checks protocol only and does not replace the required in-island recording.
+Probe stdio without starting the island. These are single-line ASCII JSON messages without secrets. Expect an initialize result, publish (75% quota and Hello session), and an action result, followed by exit on shutdown. This checks protocol only and does not replace the required in-island recording.
 
 ```powershell
 $rpc = @(
@@ -87,8 +87,8 @@ In the plugin-enabled development app:
 
 1. 齿轮或托盘 → 设置 → 插件，展开「开发者」，打开「开发者模式」。/ Open Settings from the gear/tray → Plugins → expand Developer → enable Developer mode.
 2. 把上面输出的绝对路径填入「本地插件目录」，点「加载」。不会复制目录，注册后默认停用。/ Enter the absolute staged path in Local plugin folder and click Load. It registers in place, disabled by default.
-3. 在「已安装」中启用示例。Agent 顶部应有 75% 额度、列表出现 Hello Island，消息区插件页有 Hello 消息；启用 AI Agent 模块才能查看 Agent 页。点击会话验证 action（示例只返回成功，不真的打开外部窗口）。/ Enable the example under Installed. With the AI Agent module on, expect 75% quota and Hello Island in the agent list, plus Hello in the plugin message tab. Clicking the example session tests action; it returns success without opening an external window.
-4. 停用后额度/会话/消息消失、进程退出。目录插件卸载只解除注册，保留 staged 文件；关闭开发者模式会停用目录插件。/ Disable: contributions disappear and the process exits. Unregistering preserves staged files; turning developer mode off disables directory plugins.
+3. 在「已安装」中启用示例。Agent 顶部应有 75% 额度、列表出现 Hello Island；启用 AI Agent 模块才能查看 Agent 页。点击会话验证 action（示例只返回成功，不真的打开外部窗口）。/ Enable the example under Installed. With the AI Agent module on, expect 75% quota and Hello Island in the agent list. Clicking the example session tests action; it returns success without opening an external window.
+4. 停用后额度/会话消失、进程退出。目录插件卸载只解除注册，保留 staged 文件；关闭开发者模式会停用目录插件。/ Disable: contributions disappear and the process exits. Unregistering preserves staged files; turning developer mode off disables directory plugins.
 5. 修改代码后先停用，再构建、复制新 exe 并重新启用。修改 manifest 后先卸载注册，再复制清单/重新加载。不支持热重载；运行中覆盖 exe 可能被 Windows 拒绝。/ For code changes disable, rebuild, copy the executable and re-enable. For manifest changes unregister first, replace the manifest and reload. There is no hot reload; Windows may reject overwriting a running executable.
 
 ## 4. 本地索引与包 / Local index and packages
@@ -117,9 +117,9 @@ Output includes ZIP and index JSON with absolute file URLs, computed size/sha256
 
 Copy the example into `plugins/<id>/`, rename its Cargo package and manifest identity/localization/command/version, and add it to plugin workspace members. Share `plugins/Cargo.lock`; do not copy target or retain a stale individual lockfile. Keep the SDK path `../sdk`. Declare minimal permissions/settings/actions and replace demo polling with real data using the specification and API.
 
-相应替换上述命令的 crate 路径、stage 路径和 exe 名。网络/文件解析写脱敏、离线可复现的测试，覆盖缺字段、坏数据、过期登录与大历史；用真实账号验证其余集成但不提交账号数据。生产通知不得照搬示例的周期新消息。
+相应替换上述命令的 crate 路径、stage 路径和 exe 名。网络/文件解析写脱敏、离线可复现的测试，覆盖缺字段、坏数据、过期登录与大历史；用真实账号验证其余集成但不提交账号数据。生产插件不得靠周期轮询制造虚假的新事件。
 
-Substitute your crate/stage paths and executable in the commands above. Test network/file parsers offline with sanitized fixtures covering missing fields, malformed data, expired sign-in and large histories. Validate account-dependent integration manually without committing account data. Do not copy the example's periodic new-message behavior into production.
+Substitute your crate/stage paths and executable in the commands above. Test network/file parsers offline with sanitized fixtures covering missing fields, malformed data, expired sign-in and large histories. Validate account-dependent integration manually without committing account data. Never make a production plugin invent new events by polling on a timer.
 
 ## 6. 排错与验收 / Troubleshooting and validation
 

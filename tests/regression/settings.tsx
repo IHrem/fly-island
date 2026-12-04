@@ -9,7 +9,7 @@ import "../../src/styles/base.css";
 import { SettingsWindow } from "../../src/windows/settings/SettingsWindow";
 import { settingsCategoryFor } from "../../src/windows/settings/categories";
 import { I18nProvider, LOCALE_STORAGE_KEY } from "../../src/i18n";
-import { commands, mailCalls, REPLY_MARKER, replyMarkerCalls, translationShortcutCalls } from "./settingsMocks";
+import { commands, REPLY_MARKER, replyMarkerCalls, translationShortcutCalls } from "./settingsMocks";
 import { checkAppearance, prepareColorRegression } from "./settingsAppearance";
 import { checkQuotaSettings } from "./settingsQuota";
 import { checkGeneralControls } from "./settingsGeneral";
@@ -17,7 +17,6 @@ import { checkGroups } from "./settingsGroups";
 import { checkTodoRotation } from "./settingsTodoRotation";
 import { checkTodoIcons } from "./settingsTodoIcons";
 import { checkTodoFileSync } from "./settingsTodoFileSync";
-import { checkMessagePreview } from "./settingsMessagePreview";
 import { checkClockWeatherSettingsPage, prepareClockWeatherSettings } from "./clockWeatherSettings";
 import { PLUGINS_ENABLED } from "../../src/features/releaseFlags.ts";
 const query = new URLSearchParams(location.search);
@@ -41,7 +40,6 @@ if (automated) prepareColorRegression();
 prepareClockWeatherSettings(query.has("clockWeather"), automated);
 localStorage.setItem("fly-island-save-directory", "");
 localStorage.removeItem("fly-island-todo-file-sync");
-localStorage.setItem("fly-island-qq-notification-access-requested", "true");
 // Other pages in the same run leave their own agent settings behind; start from the defaults.
 localStorage.removeItem("fly-island-agent-approval");
 localStorage.removeItem("fly-island-agent-sounds");
@@ -99,7 +97,7 @@ if (!automated) {
       check(panel.querySelector(".settings-group, .settings-section, .plugin-market"), `${category}: the page has content`);
       check(panel.scrollWidth <= panel.clientWidth, `${category}: nothing overflows horizontally`);
       check(!panel.querySelector("input[type=number]"), `${category}: no native number inputs`);
-      // Settings stay short: a handful of rows per page (Messages lists mailboxes, so it is left out).
+      // Settings stay short: a handful of rows per page.
       const rowCount = panel.querySelectorAll(".settings-row").length;
       // Agents 11 -> 13: the WorkBuddy session source and its sign-in row (2026-11-13 老板要求 WorkBuddy 会话来源).
       // General 11 -> 14: the three independent keep-visible switches requested 2026-11-13.
@@ -134,14 +132,7 @@ if (!automated) {
         check(!size(), "Disabling curves hides the slider again");
       }
       if (category === "general") await checkGeneralControls(panel, check, type);
-      if (category === "messages") {
-        await checkMessagePreview(panel, check);
-        const notice = panel.querySelector(".messages-settings__wechat-risk");
-        const toggle = notice?.closest(".settings-row")?.querySelector<HTMLInputElement>("input[role=switch]");
-        check(notice?.textContent?.includes("账号限制") && toggle?.checked === false,
-          "WeChat's account risk is visible before previews are enabled");
-      }
-      check(category === "messages" || rowCount <= maxRows, `${category}: the page keeps to a handful of rows (${rowCount})`);
+      check(rowCount <= maxRows, `${category}: the page keeps to a handful of rows (${rowCount})`);
     }
     check(settingsCategoryFor("sounds") === "agents" && settingsCategoryFor("agentAlerts") === "agents" && settingsCategoryFor("agentApprovals") === "agents"
       && settingsCategoryFor("clipboard") === "shelf" && settingsCategoryFor("weather") === "clockWeather", "Old names of merged pages open the page they became");
@@ -203,30 +194,6 @@ if (!automated) {
     await click(".save-path-panel .settings-link-button");
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 1_500)); });
     check(document.querySelector(".save-path-panel .save-path-saved"), "The saved confirmation stays long enough to notice");
-
-    await openPage("messages");
-    const rows = () => [...document.querySelectorAll<HTMLElement>(".mail-settings__account")];
-    check(rows().length === 2 && rows()[0].textContent?.includes("demo@qq.com"), "The mail page lists every mailbox");
-    const rowButton = (row: number, text: string) => [...rows()[row].querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent?.includes(text));
-    await act(async () => { rowButton(1, "重新授权")!.click(); });
-    const formEmail = () => element<HTMLInputElement>(".mail-settings__form input[type='email']");
-    check(formEmail().value === "louis@163.com" && formEmail().disabled && !document.querySelector(".mail-settings__form input[type='text']"),
-      "Re-authorizing fixes the address and hides the server field");
-    await act(async () => { [...document.querySelectorAll<HTMLButtonElement>(".mail-settings__form button")].find((button) => button.textContent === "取消")!.click(); });
-    await act(async () => { rowButton(0, "断开")!.click(); });
-    check(!mailCalls.some((call) => call.command === "disconnect_qq_mail") && document.querySelector(".mail-settings__confirm"), "The first disconnect click only asks for confirmation");
-    await act(async () => { rowButton(0, "确认断开")!.click(); });
-    check(mailCalls.some((call) => call.command === "disconnect_qq_mail" && call.args.email === "demo@qq.com") && rows().length === 1,
-      "Confirming disconnects and removes the mailbox");
-    await type(formEmail(), "new@example.edu.cn");
-    await type(element<HTMLInputElement>(".mail-settings__form input[type='password']"), "code");
-    await type(element<HTMLInputElement>(".mail-settings__form input[type='text']"), "imap.example.edu.cn");
-    await act(async () => { element<HTMLButtonElement>(".mail-settings__form button[type='submit']").click(); });
-    check(mailCalls.some((call) => call.command === "connect_qq_mail" && call.args.host === "imap.example.edu.cn") && rows().length === 2,
-      "Adding a mailbox sends the typed server and lists it");
-    const saved = JSON.parse(localStorage.getItem("fly-island-qq-mail-settings") ?? "{}") as { accounts?: { email: string; host: string }[] };
-    check(saved.accounts?.some((account) => account.email === "new@example.edu.cn" && account.host === "imap.example.edu.cn"),
-      "The typed server is saved with the mailbox");
 
     // AI Agent has its own group: sessions and alerts on one page, the hooks on the other.
     const agentGroup = [...document.querySelectorAll<HTMLElement>(".settings-sidebar__group")].find((group) => group.getAttribute("aria-label") === "AI Agent");

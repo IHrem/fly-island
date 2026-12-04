@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { collapsedChromeWidth, collapsedTextWidth, collapsedWidthTarget } from "../../src/windows/island/collapsedWidth.ts";
 import { AUTO_WIDTH_DEFAULT } from "../../src/windows/island/layout.ts";
-import { getNoticeSize } from "../../src/windows/island/noticeLayout.ts";
 import { normalizeSettings } from "../../src/features/appearance/settings.ts";
 
 // The reported island: side space 15, the status light (23 wide, -7 each side), the shelf count
@@ -112,7 +111,7 @@ test("content with a preferred width stays within the adaptive range", () => {
   assert.equal(width({ range: null, content }), 340);
 });
 
-test("a collapsed message replaces the underlying summary as the automatic width target", () => {
+test("an alert replaces the underlying summary as the automatic width target", () => {
   const range = { min: 200, max: 480 };
   const preview = { text: "群聊 · 这条消息比待办事项长得多", extraWidth: 30 };
   assert.equal(width({ range }), 200);
@@ -139,11 +138,4 @@ test("the default limits and a wider range bound the automatic width", () => {
   assert.equal(width({ range, content: { text: "", extraWidth: 0 } }), AUTO_WIDTH_DEFAULT.min);
   assert.equal(width({ range, content: { text: "x".repeat(200), extraWidth: 0 } }), AUTO_WIDTH_DEFAULT.max);
   assert.equal(width({ range: { min: 160, max: 720 }, content: { text: "abcdefg", extraWidth: 1000 } }), 720);
-});
-
-test("adaptive reader may wrap and scroll within the automatic width range", () => {
-  const options = { minWidth: 180, maxWidth: 240, maxHeight: 100, baseWidth: 180, baseHeight: 38, fontScale: 1, collapsedScale: 1, forceReader: true };
-  assert.equal(getNoticeSize({ sender: "Name", body: "Hi" }, options).width, 180);
-  const long = getNoticeSize({ sender: "Name", body: "字".repeat(200) }, options);
-  assert.ok(long.reader && long.scrolls && long.width <= 240 && long.width >= 180);
 });

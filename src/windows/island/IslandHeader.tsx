@@ -4,15 +4,14 @@ import { PageButtonContent } from "../../features/appearance/PageButtonContent";
 import { PAGE_ICONS } from "../../features/appearance/pageIcons";
 import { usePageButtonLabels } from "../../features/appearance/usePageButtonLabels";
 import type { PageButtonStyle, PageDot } from "../../features/appearance/types";
-import { Bell, Bot, CircleDot, Minus, RotateCcw, Settings } from "lucide-react";
+import { Bot, CircleDot, Minus, RotateCcw, Settings } from "lucide-react";
 import type { AgentVisualState } from "../../features/agent-status/status";
 import { useCommunityInvite } from "../../features/updater/useCommunityInvite";
 import { useUpdatePending } from "../../features/updater/useUpdatePending";
-import type { MessageSource, OfficeSource } from "../../features/messages/messagePreview";
 import { PLUGIN_PANEL_ICONS } from "../../features/plugins/panel";
 import { useLocale, useTranslation } from "../../i18n";
 import { useWindowDragGesture } from "./useWindowDragGesture";
-import { isPageEnabled, type IslandFeatures } from "./features";
+import type { IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
 import "./IslandHeader.css";
 import "./IslandUpdateDot.css";
@@ -29,15 +28,9 @@ type IslandHeaderProps = {
   isDetached: boolean;
   agentVisualState: AgentVisualState;
   agentStatusLabel: string;
-  qqNotificationCount: number;
-  wechatPending: boolean;
-  telegramPending?: boolean;
-  /** The first switched-on office client (DingTalk, Feishu, WeCom) with a new reminder. */
-  officePending: OfficeSource | null;
   onPageChange: (page: IslandPage) => void;
   onCollapse: () => void;
   onOpenSettings: () => void;
-  onOpenMessages: (source: MessageSource) => void;
   /** Opens translation (its island page or its own window); null when translation is off. */
   onOpenTranslator: (() => void) | null;
   onResetPosition: () => void;
@@ -109,14 +102,9 @@ export function IslandHeader({
   isDetached,
   agentVisualState,
   agentStatusLabel,
-  qqNotificationCount,
-  wechatPending,
-  telegramPending,
-  officePending,
   onPageChange,
   onCollapse,
   onOpenSettings,
-  onOpenMessages,
   onOpenTranslator,
   onResetPosition,
   minimizesToTray,
@@ -132,8 +120,6 @@ export function IslandHeader({
   const showIcons = pageButtonStyle !== "capsule";
   const labeled = pageButtonStyle === "iconLabel";
   const dotStyle = labeled ? "dot-button--icon dot-button--icon-label" : showIcons ? "dot-button--icon" : "dot-button--capsule";
-  const reminderNames = [telegramPending ? t.messages.sourceLabels.telegram : null, officePending && t.messages.sourceLabels[officePending]].filter(Boolean);
-  const messageBadgeLabel = t.messages.badge(qqNotificationCount, wechatPending, reminderNames.join(", "));
   // The page dots, in the order the user dragged them into; a dot can be dragged sideways.
   // Translation has one while it is on, also when it opens in its own window.
   const dots = pageOrder.filter((dot) => (dot === "translation" ? onOpenTranslator !== null : features[dot]));
@@ -144,7 +130,6 @@ export function IslandHeader({
     translation: t.translator.title,
     battery: t.island.pageNames.battery,
     offWorkCountdown: t.island.pageNames.offWorkCountdown,
-    history: t.island.pageNames.history,
   };
   const reorderDots = useCallback(
     (next: PageDot[]) => onPageOrderChange([...next, ...pageOrder.filter((dot) => !next.includes(dot))]),
@@ -259,33 +244,6 @@ export function IslandHeader({
             </button>
           );
         })}
-        {/* Messages sit with the page buttons, after the draggable ones; they are not reordered. */}
-        {isPageEnabled("qq", features) && (
-          <button
-            className={[
-              "dot-button",
-              "dot-button--messages",
-              dotStyle,
-              page === "qq" ? "dot-button--active" : "",
-            ].filter(Boolean).join(" ")}
-            type="button"
-            aria-label={t.messages.label(messageBadgeLabel)}
-            aria-pressed={page === "qq"}
-            data-tip={t.messages.title}
-            data-page-button={labeled ? "qq" : undefined}
-            data-page-button-current={labeled && page === "qq" ? "" : undefined}
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenMessages(wechatPending ? "wechat" : telegramPending ? "telegram" : officePending ?? "qq");
-            }}
-          >
-            {showIcons && <PageButtonContent
-              icon={<Bell size={16} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />}
-              label={labeled ? t.messages.title : undefined}
-            />}
-            {(qqNotificationCount > 0 || wechatPending || telegramPending || officePending) && <span className="island-message-button__dot" aria-hidden="true" />}
-          </button>
-        )}
         {labeled && collapseTarget}
       </div>
       {!labeled && collapseTarget}

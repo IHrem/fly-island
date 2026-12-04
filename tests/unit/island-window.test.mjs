@@ -65,21 +65,17 @@ test("a stored island position is rounded and invalid data is ignored", () => {
   withStorage([], () => assert.equal(loadIslandPosition(), null));
 });
 
-test("pages and message sources that are switched off fall back to ones still on", async () => {
-  const { isPageEnabled, resolveIslandPage, resolveMessageSource } = await import("../../src/windows/island/features.ts");
-  const all = { todo: true, borrow: true, shelf: true, qq: true, wechat: true, qqMail: true };
+test("pages that are switched off fall back to ones still on", async () => {
+  const { isPageEnabled, resolveIslandPage } = await import("../../src/windows/island/features.ts");
+  const all = { todo: true, borrow: true, shelf: true, agents: true, translation: true };
   assert.equal(resolveIslandPage("shelf", all), "shelf");
   assert.equal(resolveIslandPage("todo", { ...all, todo: false }), "borrow");
   assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false }), "shelf");
-  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false, shelf: false }), "qq");
-  // The messages page stays while any one of its sources is on.
-  assert.equal(isPageEnabled("qq", { ...all, qq: false, wechat: false }), true);
-  const none = { todo: false, borrow: false, shelf: false, qq: false, wechat: false, qqMail: false };
-  assert.equal(isPageEnabled("qq", none), false);
+  assert.equal(resolveIslandPage("shelf", { ...all, todo: false, borrow: false, shelf: false }), "agents");
+  assert.equal(isPageEnabled("borrow", { ...all, borrow: false }), false);
+  const none = { todo: false, borrow: false, shelf: false, agents: false, translation: false };
+  assert.equal(isPageEnabled("shelf", none), false);
   assert.equal(resolveIslandPage("todo", none), null);
-  assert.equal(resolveMessageSource("qq", { ...all, qq: false }), "wechat");
-  assert.equal(resolveMessageSource("wechat", { ...all, qq: false, wechat: false }), "qqMail");
-  assert.equal(resolveMessageSource("qqMail", none), "qqMail");
 });
 
 test("the borrow page fits whole rows, one row pitch apart", () => {

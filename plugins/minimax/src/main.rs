@@ -1,4 +1,4 @@
-//! MiniMax Code quota, local sessions and opt-in approval notifications.
+//! MiniMax Code quota and local sessions.
 
 mod hooks;
 #[path = "win32/window.rs"]
@@ -294,7 +294,6 @@ fn poll(settings: &Value, plan: &mut Plan) -> Result<Value, String> {
     let marks = hooks::approval_marks();
     let english = settings["language"] == "en";
     let mut sessions = Vec::new();
-    let mut notifications = Vec::new();
     for row in recent_sessions(now_ms).into_iter() {
         let Some(live) = live_status(&row.status) else {
             continue;
@@ -341,16 +340,6 @@ fn poll(settings: &Value, plan: &mut Plan) -> Result<Value, String> {
                 "等待审批"
             };
             let label = format!("{prompt}: {}", mark.tool);
-            notifications.push(json!({
-                "id": format!("approval-{}-{}", row.id, mark.at),
-                "sourceId": row.id,
-                "appName": "MiniMax Code",
-                "icon": "plugin",
-                "title": clip(&label),
-                "body": clip(&title),
-                "receivedAt": mark.at,
-                "action": "open"
-            }));
             title = format!("{label} · {title}");
         }
         sessions.push(json!({
@@ -362,7 +351,7 @@ fn poll(settings: &Value, plan: &mut Plan) -> Result<Value, String> {
             "action": "open"
         }));
     }
-    Ok(json!({ "quota": quotas, "sessions": sessions, "notifications": notifications }))
+    Ok(json!({ "quota": quotas, "sessions": sessions }))
 }
 
 fn main() {
