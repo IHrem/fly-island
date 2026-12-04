@@ -4,18 +4,22 @@ name: Build Windows EXE
 # plus the bare fly-island.exe. Every run attaches them to the run page for download;
 # a `v*` tag also puts them on a draft GitHub Release.
 #
+# Push run:   every commit on main, so a commit always has installers to try.
 # Manual run: Actions -> "Build Windows EXE" -> Run workflow.
 # Tag run:    git tag v3.6.0 && git push origin v3.6.0
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags:
       - "v*"
 
-# One build per ref; a re-tag replaces the older run instead of racing it.
+# A tag or a manual run is deliberate and keeps its own slot. Branch pushes share one slot
+# and cancel each other: a cold build runs ~15 minutes, so without this a burst of commits
+# would queue that many full builds, most already obsolete by the time they start.
 concurrency:
   group: build-windows-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') }}
 
 # Needed to create the draft release; nothing else writes to the repo.
 permissions:
