@@ -4,7 +4,7 @@ import { Copy, Crop, Download, Languages, Pencil, ScanText, X } from "lucide-rea
 import { useTranslation } from "../../i18n";
 import { TOOL_SHORTCUTS } from "../../features/screenshot/toolShortcuts";
 import { useScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
-import { buildShortcutFromEvent } from "../../features/clipboard/shortcut";
+import { buildShortcutFromEvent } from "../../utils/shortcut";
 import { applyTextEdit, useScreenshotEditor } from "../screenshot/useScreenshotEditor";
 import { ScreenshotToolbar } from "../screenshot/ScreenshotToolbar";
 import { useDocumentCrop } from "./useDocumentCrop";

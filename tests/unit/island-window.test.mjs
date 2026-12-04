@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   AUTO_WIDTH_DEFAULT,
+  BORROW_ISLAND_HEIGHT,
+  BORROW_ROW_HEIGHT,
   alignCollapsedIslandWidth,
-  getClipboardExpandedHeight,
   getTodoScrollStartRows,
   getTodoVisualRows,
 } from "../../src/windows/island/layout.ts";
@@ -66,14 +67,14 @@ test("a stored island position is rounded and invalid data is ignored", () => {
 
 test("pages and message sources that are switched off fall back to ones still on", async () => {
   const { isPageEnabled, resolveIslandPage, resolveMessageSource } = await import("../../src/windows/island/features.ts");
-  const all = { todo: true, music: true, clipboard: true, shelf: true, qq: true, wechat: true, qqMail: true };
+  const all = { todo: true, borrow: true, music: true, shelf: true, qq: true, wechat: true, qqMail: true };
   assert.equal(resolveIslandPage("music", all), "music");
-  assert.equal(resolveIslandPage("todo", { ...all, todo: false }), "music");
-  assert.equal(resolveIslandPage("todo", { ...all, todo: false, music: false, clipboard: false }), "shelf");
-  assert.equal(resolveIslandPage("todo", { ...all, todo: false, music: false, clipboard: false, shelf: false }), "qq");
+  assert.equal(resolveIslandPage("todo", { ...all, todo: false }), "borrow");
+  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false, music: false }), "shelf");
+  assert.equal(resolveIslandPage("todo", { ...all, todo: false, borrow: false, music: false, shelf: false }), "qq");
   // The messages page stays while any one of its sources is on.
   assert.equal(isPageEnabled("qq", { ...all, qq: false, wechat: false }), true);
-  const none = { todo: false, music: false, clipboard: false, shelf: false, qq: false, wechat: false, qqMail: false };
+  const none = { todo: false, borrow: false, music: false, shelf: false, qq: false, wechat: false, qqMail: false };
   assert.equal(isPageEnabled("qq", none), false);
   assert.equal(resolveIslandPage("todo", none), null);
   assert.equal(resolveMessageSource("qq", { ...all, qq: false }), "wechat");
@@ -81,15 +82,16 @@ test("pages and message sources that are switched off fall back to ones still on
   assert.equal(resolveMessageSource("qqMail", none), "qqMail");
 });
 
-test("the clipboard page fits whole rows and stays short by default", () => {
-  assert.equal(getClipboardExpandedHeight(3) - getClipboardExpandedHeight(2), 50);
-  assert.equal(getClipboardExpandedHeight(4), 396);
+test("the borrow page fits whole rows, one row pitch apart", () => {
+  const height = (rows) => Math.min(BORROW_ISLAND_HEIGHT + rows * BORROW_ROW_HEIGHT, 490);
+  assert.equal(height(3) - height(2), BORROW_ROW_HEIGHT);
+  assert.equal(height(4), BORROW_ISLAND_HEIGHT + 4 * BORROW_ROW_HEIGHT);
 });
 
 test("a plugin's page is a page of its own, and disappears with the plugin", async () => {
   const { isPageEnabled, isPluginPage, pluginPageId, pluginPagesFrom, resolveIslandPage } = await import("../../src/windows/island/features.ts");
   const page = { page: "plugin:activity-progress", id: "activity-progress", name: { "zh-CN": "任务进度", en: "Task progress" }, icon: "gauge", rows: 2, actions: 1, attention: true };
-  const features = { todo: true, music: true, clipboard: true, shelf: true, qq: true, wechat: true, qqMail: true, pluginPages: [page] };
+  const features = { todo: true, borrow: true, music: true, shelf: true, qq: true, wechat: true, qqMail: true, pluginPages: [page] };
   assert.equal(pluginPageId("activity-progress"), "plugin:activity-progress");
   assert.equal(isPluginPage("plugin:activity-progress"), true);
   assert.equal(isPluginPage("music"), false);
@@ -132,12 +134,11 @@ test("only enabled plugins that declare a page get one", async () => {
   assert.equal(pages[2].icon, "puzzle", "an unknown icon falls back to the host's");
 });
 
-test("a clipboard opened in its own window is not kept as the island's page", async () => {
-  const { islandPageFor } = await import("../../src/windows/island/features.ts");
-  const all = { todo: true, music: true, clipboard: true, shelf: true, qq: true, wechat: true, qqMail: true };
-  assert.equal(islandPageFor("clipboard", all, false), "clipboard");
-  // Remembered clipboard page + separate window: the next click on the island opens a real page.
-  assert.equal(islandPageFor("clipboard", all, true), "todo");
-  assert.equal(islandPageFor("clipboard", { ...all, todo: false, music: false }, true), "shelf");
-  assert.equal(islandPageFor("music", all, true), "music");
+test("a page that gets switched off falls back to one still on", async () => {
+  const { resolveIslandPage } = await import("../../src/windows/island/features.ts");
+  const all = { todo: true, borrow: true, music: true, shelf: true, qq: true, wechat: true, qqMail: true };
+  assert.equal(resolveIslandPage("borrow", all), "borrow");
+  assert.equal(resolveIslandPage("borrow", { ...all, borrow: false }), "todo");
+  assert.equal(resolveIslandPage("borrow", { ...all, borrow: false, todo: false }), "music");
+  assert.equal(resolveIslandPage("music", all), "music");
 });

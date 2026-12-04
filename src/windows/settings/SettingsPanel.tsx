@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS_CATEGORY, settingsGroups, type SettingsCategory } from
 import { GeneralSettingsPage } from "./GeneralSettingsPage";
 import { AgentSettingsPage } from "./AgentSettingsPage";
 import { AgentConnectSettingsPage } from "./AgentConnectSettingsPage";
-import { ClipboardSettingsPage } from "./ClipboardSettingsPage";
+import { ShelfSettingsPage } from "./ShelfSettingsPage";
 import { LayoutEditor } from "./LayoutEditor";
 import { MusicSettingsPage } from "./MusicSettingsPage";
 import { MessagesSettingsPage } from "./MessagesSettingsPage";
@@ -133,7 +133,7 @@ export function SettingsPanel({
           <MessagesSettingsPage settings={settings} qqNotifications={qqNotifications} wechatReminders={wechatReminders} onSettingsChange={updateFeatureSettings} />
         )}
         {entry === "translation" && <TranslationSettingsPage settings={settings} onSettingsChange={setSettings} />}
-        {entry === "clipboard" && <ClipboardSettingsPage settings={settings} onSettingsChange={setSettings} />}
+        {entry === "shelf" && <ShelfSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "music" && <MusicSettingsPage settings={settings} onSettingsChange={updateFeatureSettings} standalone={standalone} />}
         {entry === "agents" && <AgentSettingsPage settings={settings} onSettingsChange={updateFeatureSettings} onOpenConnect={() => setCategory("agentConnect")} />}
         {entry === "agentConnect" && <AgentConnectSettingsPage />}

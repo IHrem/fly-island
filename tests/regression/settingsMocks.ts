@@ -27,8 +27,6 @@ const replyMarker = () => ({ installed: replyMarkerOn, outdated: false, ...REPLY
 export const replyMarkerCalls: boolean[] = [];
 export const translationShortcutCalls: string[] = [];
 export const mediaShortcutCalls: { enabled: boolean; shortcuts: MusicShortcuts }[] = [];
-// Kept like the native store, so a page opened again reads back what was saved.
-let clipboardSettings = { enabled: true, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+V", shortcutEnabled: true };
 /** A page that needs a plugin host sets `handle`; undefined falls through to the answers below. */
 export const pluginMock: { handle?: (command: string, args: Record<string, unknown>) => unknown } = {};
 mockIPC((command, payload) => {
@@ -79,10 +77,6 @@ mockIPC((command, payload) => {
     case "set_launch_at_startup": return null;
     case "get_default_todo_save_directory": return "";
     case "save_todo_icon_template": return todoIconTemplate.location;
-    case "get_clipboard_history": return { settings: clipboardSettings, items: [] };
-    case "set_clipboard_history_settings":
-      clipboardSettings = { ...clipboardSettings, ...(args.settings as object | undefined) };
-      return { settings: clipboardSettings, items: [] };
     case "get_agent_status": return { codex: { phase: "idle", updatedAt: 0 }, claudeCode: { phase: "idle", updatedAt: 0 }, updatedAt: 0, statusPath: "C:\\Users\\demo\\AppData\\Roaming\\com.flyisland.app\\agent-status.json" };
     case "get_zcode_api_key_settings": return zcodeApiKeySettings;
     case "save_zcode_api_key_settings":

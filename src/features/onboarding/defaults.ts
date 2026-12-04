@@ -9,7 +9,6 @@ export const FIRST_LAUNCH_STORAGE: Readonly<Record<string, string>> = {
   "fly-island-detached-settings": "true",
   "fly-island-tray-visible": "true",
   "fly-island-auto-update": "true",
-  "fly-island-clipboard-window-pinned": "true",
   "fly-island-qq-notifications-enabled": "true",
   "fly-island-wechat-reminders-enabled": "true",
   "fly-island-wechat-message-preview-enabled": "false",
@@ -30,7 +29,4 @@ export const FIRST_LAUNCH_STORAGE: Readonly<Record<string, string>> = {
   }),
 };
 
-export const FIRST_LAUNCH_CLIPBOARD = {
-  enabled: true, captureImages: true, maxItems: 75, shortcut: "Alt+C", shortcutEnabled: true,
-};
 export const FIRST_LAUNCH_APP_LOG_ENABLED = true;

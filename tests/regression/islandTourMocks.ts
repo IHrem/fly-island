@@ -1,7 +1,7 @@
 // Mock data for island-tour.tsx: every page of the island with believable content, so the
 // tour shows what a user sees day to day rather than empty panels.
 import type { AgentSessionSummary } from "../../src/features/agent-status/api";
-import type { ClipboardHistorySnapshot } from "../../src/features/clipboard/api";
+import type { BorrowRecord } from "../../src/features/borrow/types";
 import type { FileShelfItem } from "../../src/features/file-shelf/api";
 import type { MediaState } from "../../src/features/media/api";
 import { DEFAULT_MEDIA_STATE } from "../../src/features/media/mediaState";
@@ -55,15 +55,12 @@ export const TOUR_LRC = [
 ].join("\n");
 export const TOUR_TRANSLATION = TOUR_LRC.replace(/(\])[^\n]+/g, "$1示例翻译");
 
-export const TOUR_CLIPBOARD: ClipboardHistorySnapshot = {
-  settings: { enabled: true, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+V", shortcutEnabled: true },
-  items: [
-    { id: "c1", kind: "text", hash: "1", createdAt: now - 60_000, copiedAt: now - 60_000, preview: "pnpm tauri build --no-bundle", text: "pnpm tauri build --no-bundle" },
-    { id: "c2", kind: "text", hash: "2", createdAt: now - 600_000, copiedAt: now - 600_000, favorite: true, note: "发票抬头", preview: "杭州某某科技有限公司 91330100MA2XXXXXXX", text: "杭州某某科技有限公司 91330100MA2XXXXXXX" },
-    { id: "c3", kind: "text", hash: "3", createdAt: now - 3_600_000, copiedAt: now - 3_600_000, preview: "https://github.com/tauri-apps/tauri/issues/12345#issuecomment-2222222222-a-very-long-url-that-does-not-fit", text: "https://github.com/tauri-apps/tauri/issues/12345" },
-    { id: "c4", kind: "text", hash: "4", createdAt: now - 7_200_000, copiedAt: now - 7_200_000, preview: "The quick brown fox jumps over the lazy dog", text: "The quick brown fox jumps over the lazy dog" },
-  ],
-};
+/** One item out and one item back, so the borrow page shows both states of a row. */
+export const TOUR_BORROW: BorrowRecord[] = [
+  { id: "b1", item: "《设计心理学》", quantity: 1, borrower: "小林", returned: false, createdAt: now - 90_000 },
+  { id: "b2", item: "HDMI 线", quantity: 2, borrower: "老陈", returned: true, createdAt: now - 3_600_000, returnedAt: now - 1_800_000 },
+  { id: "b3", item: "会议室门卡", quantity: 1, borrower: "前台", returned: false, createdAt: now - 7_200_000 },
+];
 
 const file = (id: string, name: string, extra: Partial<FileShelfItem> = {}): FileShelfItem => ({
   id, name, path: `D:\\Shelf\\${name}`, isDir: false, size: 1_468_006, addedAt: now - 120_000, pinned: false, missing: false, unreachable: false, ...extra,

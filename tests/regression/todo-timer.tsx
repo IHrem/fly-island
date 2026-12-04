@@ -53,9 +53,6 @@ mockIPC((command, payload) => {
   switch (command) {
     case "show_ready_island": showCalls++; return null;
     case "plugin:window|is_visible": return visible;
-    case "get_clipboard_history": return {
-      settings: { enabled: false, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+V", shortcutEnabled: false }, items: [],
-    };
     case "get_file_shelf": return { items: [] };
     case "list_agent_sessions":
     case "agent_sessions_in_front":

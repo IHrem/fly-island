@@ -44,7 +44,6 @@ mockIPC((command, payload) => {
     case "get_qq_mail_state": return [mail];
     case "read_qq_mail": return read(String(args.messageId));
     case "get_media_state": return DEFAULT_MEDIA_STATE;
-    case "get_clipboard_history": return { settings: { enabled: false, captureImages: true, maxItems: 30, shortcut: "Ctrl+Shift+V", shortcutEnabled: false }, items: [] };
     case "get_file_shelf": return { items: [] };
     case "get_agent_status": return { codex: { phase: "idle", updatedAt: 0 }, claudeCode: { phase: "idle", updatedAt: 0 }, updatedAt: 0, statusPath: "" };
     case "list_agent_sessions": case "agent_sessions_in_front": case "agent_approval_pending": return [];

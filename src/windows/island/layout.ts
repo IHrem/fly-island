@@ -22,15 +22,15 @@ export const TODO_DATE_PICKER_EXPANDED_ISLAND_HEIGHT = 440;
 export const MUSIC_EXPANDED_ISLAND_HEIGHT = 320;
 // The vinyl style needs more height for a record of a useful size above the full-width transport.
 export const MUSIC_VINYL_EXPANDED_ISLAND_HEIGHT = 400;
-// Expanded island around an empty clipboard list: island padding, header and gap (86),
-// then the panel's padding (34), title (30), tabs with search (32), and two gaps (20).
-const CLIPBOARD_CHROME_HEIGHT = 202;
-// One history row (44, ClipboardHistoryItemRow.css) plus the gap below it.
-const CLIPBOARD_ROW_PITCH = 50;
-const CLIPBOARD_ROW_GAP = 6;
 // One single-line row (32) and the gap below it (6).
 export const TODO_ROW_HEIGHT = 38;
 export const TODO_GROW_START_ROWS = 2;
+// The borrow page around an empty list: the island's padding, header and gap (86), the panel's
+// padding (22), its head (16), the add field (32), the column names (13) and three 8px gaps (24).
+// Keep in step with BorrowPanel.css.
+export const BORROW_ISLAND_HEIGHT = 193;
+// One borrow record row (32) and the gap below it (6).
+export const BORROW_ROW_HEIGHT = 38;
 // Widest nudge allowed when aligning; covers the 1.25x and 1.75x display scales.
 const MAX_ALIGNMENT_NUDGE = 4;
 
@@ -131,9 +131,4 @@ export function getAgentPageExpandedHeight(
 /** Expanded height around an alert's one-session card, whose row measured `rowHeight`. */
 export function getAgentAlertExpandedHeight(rowHeight: number) {
   return AGENT_PAGE_CHROME_HEIGHT + rowHeight;
-}
-
-/** Expanded height that fits exactly `rows` clipboard history rows. */
-export function getClipboardExpandedHeight(rows: number) {
-  return CLIPBOARD_CHROME_HEIGHT + rows * CLIPBOARD_ROW_PITCH - CLIPBOARD_ROW_GAP;
 }

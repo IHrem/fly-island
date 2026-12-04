@@ -14,9 +14,8 @@ export type SettingsCategoriesText = {
   mail: string;
   todos: string;
   music: string;
-  clipboard: string;
   translation: string;
-  /** The file shelf's group on the Clipboard page. */
+  /** The file shelf's own page. */
   shelf: string;
   /** The AI Agent group's pages. */
   agents: string;
@@ -39,7 +38,6 @@ export const zhCN: SettingsCategoriesText = {
   mail: "邮箱",
   todos: "待办",
   music: "音乐",
-  clipboard: "剪贴板与文件",
   translation: "翻译",
   shelf: "文件中转",
   agents: "AI 会话",
@@ -62,7 +60,6 @@ export const en: SettingsCategoriesText = {
   mail: "Mail",
   todos: "Todos",
   music: "Music",
-  clipboard: "Clipboard & files",
   translation: "Translation",
   shelf: "File shelf",
   agents: "AI sessions",

@@ -2,7 +2,7 @@
 // Esc 另有原生热键转发（WebView 没拿到键盘焦点时也能退出），两条路走同一个处理。
 import { useEffect, useRef } from "react";
 import { copyScreenshotText, onScreenshotEscape } from "../../features/screenshot/api";
-import { buildShortcutFromEvent } from "../../features/clipboard/shortcut";
+import { buildShortcutFromEvent } from "../../utils/shortcut";
 import { CAPTURE_ACTIONS, type ScreenshotSettings } from "../../features/screenshot/storage";
 import { TOOL_SHORTCUTS } from "../../features/screenshot/toolShortcuts";
 import type { CaptureState } from "./useScreenshotCapture";

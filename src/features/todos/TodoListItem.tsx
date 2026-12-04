@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { Check, GripVertical, Trash2 } from "lucide-react";
+import { Check, GripVertical, ListTree, Trash2 } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import { getTodoTitleLineCount } from "../../utils/text";
 import type { TodoItem } from "./types";
@@ -8,6 +8,8 @@ import { UpdateTodoAction } from "./UpdateTodoAction";
 import { TodoTitleEditor } from "./TodoTitleEditor";
 import { TodoStartControl } from "./TodoStartControl";
 import { TodoTimerActions } from "./TodoTimerActions";
+import { TodoDetail } from "./TodoDetail";
+import { subtaskProgress } from "./subtasks";
 import { isTodoTimerEndingSoon, todoMinutes, type TodoDuration, type TodoDurations, type TodoTimer } from "./timer";
 import "./TodoListItem.css";
 
@@ -23,6 +25,7 @@ export function TodoListItem({
   canReorder,
   isDragging,
   isEditing,
+  detailOpen = false,
   titleDraft,
   onTitleDraftChange,
   onCommitEdit,
@@ -31,6 +34,8 @@ export function TodoListItem({
   onToggle,
   onStart,
   onDelete,
+  onToggleDetail,
+  onDetailChange,
   onDragStart,
 }: {
   todo: TodoItem;
@@ -45,6 +50,8 @@ export function TodoListItem({
   canReorder: boolean;
   isDragging: boolean;
   isEditing: boolean;
+  /** The task's steps and note are open under its row. */
+  detailOpen?: boolean;
   titleDraft: string;
   onTitleDraftChange: (value: string) => void;
   onCommitEdit: () => void;
@@ -53,12 +60,15 @@ export function TodoListItem({
   onToggle: (id: string) => void;
   onStart: (id: string, duration?: TodoDuration, remindMinutes?: number) => void;
   onDelete: (id: string) => void;
+  onToggleDetail: (id: string) => void;
+  onDetailChange: (id: string, patch: Pick<TodoItem, "subtasks" | "note">) => void;
   onDragStart: (event: ReactPointerEvent<HTMLButtonElement>, todoId: string) => void;
 }) {
   const t = useTranslation();
   const titleLineCount = getTodoTitleLineCount(todo.title);
   const startButton = useRef<HTMLButtonElement>(null);
   const activeTimer = todoTimerEnabled && isActive ? timer : null;
+  const progress = subtaskProgress(todo);
 
   return (
     <div
@@ -69,6 +79,7 @@ export function TodoListItem({
         activeTimer && isTodoTimerEndingSoon(activeTimer) ? "todo-item--ending" : "",
         canReorder ? "todo-item--reorderable" : "",
         isDragging ? "todo-item--dragging" : "",
+        detailOpen ? "todo-item--detailed" : "",
         !isTodayMode ? "todo-item--readonly" : "",
       ]
         .filter(Boolean)
@@ -103,13 +114,27 @@ export function TodoListItem({
           onCancel={onCancelEdit}
         />
       ) : isTodayMode ? (
-        <button
-          className="todo-title todo-title--editable"
-          type="button"
-          onClick={() => onStartEdit(todo)}
-        >
-          {todo.title}
-        </button>
+        <div className="todo-title-cell">
+          <button
+            className="todo-title todo-title--editable"
+            type="button"
+            onClick={() => onStartEdit(todo)}
+          >
+            {todo.title}
+          </button>
+          <button
+            className={`todo-detail-toggle${detailOpen ? " todo-detail-toggle--open" : ""}`}
+            type="button"
+            aria-expanded={detailOpen}
+            aria-label={t.todo.detailOf(todo.title)}
+            title={t.todo.detailOf(todo.title)}
+            onClick={() => onToggleDetail(todo.id)}
+          >
+            <ListTree size={13} strokeWidth={2.2} aria-hidden />
+            {progress.total > 0 && <span className="todo-detail-toggle__count">{progress.done}/{progress.total}</span>}
+            {todo.note && <span className="todo-detail-toggle__note" aria-hidden />}
+          </button>
+        </div>
       ) : (
         <span className="todo-title">{todo.title}</span>
       )}
@@ -150,6 +175,9 @@ export function TodoListItem({
               onRepeat={() => onStart(todo.id, activeTimer.durationMinutes, activeTimer.remindMinutes ?? 0)} />
           )}
         </>
+      )}
+      {isTodayMode && detailOpen && (
+        <TodoDetail todo={todo} onChange={(patch) => onDetailChange(todo.id, patch)} onClose={() => onToggleDetail(todo.id)} />
       )}
     </div>
   );

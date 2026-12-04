@@ -10,15 +10,14 @@ import { useNativePluginStates, setNativePluginEnabled } from "../../features/pl
 import { configureScreenshotPlugin, screenshotCapabilities, startCaptureTask } from "../../features/screenshot/api";
 import { DEFAULT_SCREENSHOT_SETTINGS, type ScreenshotSettings } from "../../features/screenshot/storage";
 import { useScreenshotSettings, updateScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
-import { buildShortcutFromEvent } from "../../features/clipboard/shortcut";
-import { useClipboardSettings } from "../../features/clipboard/useClipboardSettings";
+import { buildShortcutFromEvent } from "../../utils/shortcut";
 import { useTranslationSettings } from "../../features/translation/useTranslationSettings";
 import { useMusicShortcuts } from "../../features/media/useMusicShortcuts";
 import type { IslandSettings } from "../../features/appearance/types";
 import { useTranslation } from "../../i18n";
 import { useSettingsShortcutOwners } from "./useSettingsShortcutOwners";
 import { findShortcutOwner } from "./shortcutConflicts";
-import "../../features/clipboard/ClipboardSettingsSection.css";
+import "../../components/settings/ShortcutRows.css";
 import "./ScreenshotPluginSettings.css";
 import { ScreenshotOcrResourcesRow } from "../../features/screenshot/ScreenshotOcrResourcesRow";
 import { ScreenshotActionShortcuts } from "./ScreenshotActionShortcuts";
@@ -32,8 +31,8 @@ export function ScreenshotPluginSettings({ settings, onBack, issue: suppliedIssu
   const config = useScreenshotSettings();
   const issue = suppliedIssue ?? config.shortcutIssue;
   const resolveIssue = () => { updateScreenshotSettings({ shortcutIssue: null }); onIssueResolved(); };
-  const [clipboard] = useClipboardSettings(), [translation] = useTranslationSettings(), [music] = useMusicShortcuts();
-  const owners = useSettingsShortcutOwners(settings, clipboard, translation, music);
+  const [translation] = useTranslationSettings(), [music] = useMusicShortcuts();
+  const owners = useSettingsShortcutOwners(settings, translation, music);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [available, setAvailable] = useState(false);

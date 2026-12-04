@@ -123,13 +123,13 @@ function Fixture() {
       mode={mode} page="todo" expandedHeight={306} isTucked={tucked} tuckStyle="edge" topEdgeShoulders={false} positionLocked={false} isDetached={true} showTitle={title} brandText={title ? "fly-island" : null} pendingText={null}
       showCollapsedText={true} collapsedTaskTitle={task ?? `剩余${count}个待办`} collapsedTodoCount={null} agentSession={agent} activeAgentSessionCount={agentCount}
       collapsedItem={music ? "lyrics" : agent ? "agent" : "todo"} collapsedLayout={["pulse", "text", "mail", "shelf", "music", "agents", ...(countdownHidden ? [] : ["offWorkCountdown" as const])]} collapsedCover={music ? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" : null} lyricsSettings={{ lyricsFolder: "", lyricsOnline: false, lyricsOffsetMs: 0 }}
-      pageOrder={["todo", "music", "clipboard", "shelf"]} onPageOrderChange={() => {}}
+      pageOrder={["todo", "music", "borrow", "shelf"]} onPageOrderChange={() => {}}
       pageButtonStyle="capsule"
       material="classic" nativeGlassState="disabled" agentVisualState="idle" agentStatusLabel="AI Agent 空闲或已完成"
       mediaState={music ? { ...UNAVAILABLE_MEDIA, title: "示例歌词" } : UNAVAILABLE_MEDIA}
       quotaAlert={alert === "quota" ? { agent: "codex", window: "fiveHour", kind: "low", used: 95, resetsAt: null } : null}
       batteryAlert={alert === "battery" ? { id: "headset", name: "耳机", percent: 15 } : null}
-      features={{ todo: true, music: true, clipboard: true, shelf: true, qq: true, wechat: true, qqMail: true, agents: agentsEnabled, translation: false, pluginPages: [] }}
+      features={{ todo: true, music: true, borrow: true, shelf: true, qq: true, wechat: true, qqMail: true, agents: agentsEnabled, translation: false, pluginPages: [] }}
       shelfCount={null}
       onOpenPage={(page) => { openedPage = page; }} onOpenMessages={(source) => { openedPage = source; }}
       onPageChange={() => {}} onWindowDragStart={() => {}} onCollapse={() => setMode("collapsed")}

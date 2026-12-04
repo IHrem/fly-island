@@ -117,12 +117,9 @@ if (!automated) {
         await checkTodoFileSync(panel, check);
       }
       // Appearance 16 -> 19: the page text colour row and the whole-look presets (empty state + name row); 24 -> 28: idle text, pending display, auto min/max.
-      // General: v3.2.6 adds game mode's "still show notifications"; appearance +3 open and collapsed corners; clipboard +1 storage folder.
+      // General: v3.2.6 adds game mode's "still show notifications"; appearance +3 open and collapsed corners.
       // Todos has two icon rows: the built-in choices and the custom SVG.
-      const maxRows = category === "agents" ? 16 : category === "general" ? 20 : category === "appearance" ? 29 : category === "clipboard" ? 12 : category === "todos" ? 11 : category === "music" ? 12 : 8;
-      if (category === "clipboard") check([...panel.querySelectorAll("label")].some((label) =>
-        label.textContent === "悬停时预览完整内容" && label.control?.matches('[role="switch"]:not(:checked)')),
-      "Clipboard hover preview defaults off in settings");
+      const maxRows = category === "agents" ? 16 : category === "general" ? 20 : category === "appearance" ? 29 : category === "shelf" ? 3 : category === "todos" ? 11 : category === "music" ? 12 : 8;
       if (category === "appearance") {
         const row = [...panel.querySelectorAll<HTMLElement>(".settings-row")].find((item) => item.textContent?.includes("贴边圆角"))!;
         const toggle = row.querySelector<HTMLInputElement>("[role='switch']")!;
@@ -151,7 +148,7 @@ if (!automated) {
       check(category === "messages" || rowCount <= maxRows, `${category}: the page keeps to a handful of rows (${rowCount})`);
     }
     check(settingsCategoryFor("sounds") === "agents" && settingsCategoryFor("agentAlerts") === "agents" && settingsCategoryFor("agentApprovals") === "agents"
-      && settingsCategoryFor("shelf") === "clipboard" && settingsCategoryFor("weather") === "clockWeather", "Old names of merged pages open the page they became");
+      && settingsCategoryFor("clipboard") === "shelf" && settingsCategoryFor("weather") === "clockWeather", "Old names of merged pages open the page they became");
     if (query.has("clockWeather")) await checkClockWeatherSettingsPage(locale, openPage, click, check);
     if (PLUGINS_ENABLED) {
       await openPage("plugins");
@@ -337,18 +334,12 @@ if (!automated) {
       "Editing the model afterwards keeps the new translation shortcut");
     await openPage("general");
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
-    await record({ key: "?", code: "Slash", ctrlKey: true, shiftKey: true });
-    const clipboardSaved = commands.lastIndexOf("set_clipboard_history_settings") >= 0;
-    check(clipboardSaved && recordButtonText() === "Ctrl+Shift+/",
-      "Recording Ctrl+Shift+/ for clipboard history on the General page saves it");
-    await record({ key: "J", code: "KeyJ", ctrlKey: true, altKey: true });
-    check(element(".shortcut-control__error").textContent?.includes("Ctrl+Alt+J"), "Keys translation already uses are refused for clipboard history");
+    // The clipboard shortcut lived here; the page keeps no global shortcut of its own now.
+    check(!document.querySelector(".editor-panel .shortcut-record-button"),
+      "The General page records no shortcut of its own");
     // Reopening the pages reads the keys back from where they are kept.
     await openPage("translation");
     check(recordButtonText() === "Ctrl+Alt+J", "The translation page shows the recorded shortcut when opened again");
-    await openPage("general");
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
-    check(recordButtonText() === "Ctrl+Shift+/", `The General page shows the recorded clipboard shortcut when opened again (${recordButtonText()})`);
 
     // About: one group holds the community group (red dots lead to it until it is opened), the star
     // and the tip; no update row, history or issue links (the changelog and the group took them over).

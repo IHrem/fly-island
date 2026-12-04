@@ -25,6 +25,13 @@ export type TodoText = {
   delete: string;
   deleteTask: (taskTitle: string) => string;
   reorderTask: (taskTitle: string) => string;
+  /** The button under a task's title that opens its steps and note. */
+  detailOf: (taskTitle: string) => string;
+  subtasks: string;
+  addSubtask: string;
+  removeSubtask: (subtaskTitle: string) => string;
+  notePlaceholder: string;
+  closeDetail: string;
 };
 
 export const zhCN: TodoText = {
@@ -52,6 +59,12 @@ export const zhCN: TodoText = {
   delete: "删除",
   deleteTask: (taskTitle) => `删除：${taskTitle}`,
   reorderTask: (taskTitle) => `拖动排序：${taskTitle}`,
+  detailOf: (taskTitle) => `子事务与备注：${taskTitle}`,
+  subtasks: "子事务",
+  addSubtask: "添加子事务",
+  removeSubtask: (subtaskTitle) => `删除子事务：${subtaskTitle}`,
+  notePlaceholder: "备注，比如进度、联系人",
+  closeDetail: "收起子事务与备注",
 };
 
 export const en: TodoText = {
@@ -79,4 +92,10 @@ export const en: TodoText = {
   delete: "Delete",
   deleteTask: (taskTitle) => `Delete: ${taskTitle}`,
   reorderTask: (taskTitle) => `Reorder: ${taskTitle}`,
+  detailOf: (taskTitle) => `Steps and note: ${taskTitle}`,
+  subtasks: "Steps",
+  addSubtask: "Add a step",
+  removeSubtask: (subtaskTitle) => `Delete step: ${subtaskTitle}`,
+  notePlaceholder: "Note — progress, who to ask",
+  closeDetail: "Close steps and note",
 };

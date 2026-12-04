@@ -21,7 +21,6 @@ const windowKind = new URLSearchParams(window.location.search).get("window");
 const TranslationWindow = React.lazy(() => import("./windows/translation/TranslationWindow").then((module) => ({ default: module.TranslationWindow })));
 const SettingsWindow = React.lazy(() => import("./windows/settings/SettingsWindow").then((module) => ({ default: module.SettingsWindow })));
 const EyeCareWindow = React.lazy(() => import("./windows/eye-care/EyeCareWindow").then((module) => ({ default: module.EyeCareWindow })));
-const ClipboardWindow = React.lazy(() => import("./windows/clipboard/ClipboardWindow").then((module) => ({ default: module.ClipboardWindow })));
 const ScreenshotWindow = React.lazy(() => import("./windows/screenshot/ScreenshotWindow").then((module) => ({ default: module.ScreenshotWindow })));
 const ScreenshotOcrWindow = React.lazy(() => import("./windows/screenshot-ocr/ScreenshotOcrWindow").then((module) => ({ default: module.ScreenshotOcrWindow })));
 const ScreenshotDocumentWindow = React.lazy(() => import("./windows/screenshot-document/ScreenshotDocumentWindow").then((module) => ({ default: module.ScreenshotDocumentWindow })));
@@ -98,8 +97,6 @@ async function mountApp() {
           <TranslationWindow />
         ) : windowKind === "settings" ? (
           <SettingsWindow />
-        ) : windowKind === "clipboard" ? (
-          <ClipboardWindow />
         ) : windowKind === "screenshot-ocr" ? (
           <ScreenshotOcrWindow />
         ) : windowKind === "screenshot-document" ? (

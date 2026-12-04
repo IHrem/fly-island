@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { nextWheelPage, wheelPageOrder } from "../../src/windows/island/wheelPages.ts";
 
-const features = { todo: true, music: true, clipboard: true, shelf: false, qq: true, wechat: false, qqMail: false, agents: true, translation: false, pluginPages: [] };
-const order = ["todo", "music", "clipboard", "shelf", "translation"];
+const features = { todo: true, borrow: true, music: true, shelf: false, qq: true, wechat: false, qqMail: false, agents: true, translation: false, pluginPages: [] };
+const order = ["todo", "borrow", "music", "shelf", "translation"];
 
 test("Header wheel follows the header: Agent, the enabled page dots, then messages", () => {
-  assert.deepEqual(wheelPageOrder(order, features, false), ["agents", "todo", "music", "clipboard", "qq"]);
+  assert.deepEqual(wheelPageOrder(order, features), ["agents", "todo", "borrow", "music", "qq"]);
 });
 
-test("pages that open a window of their own are skipped", () => {
-  assert.deepEqual(wheelPageOrder(order, features, true), ["agents", "todo", "music", "qq"]);
-  assert.deepEqual(wheelPageOrder(order, { ...features, translation: true }, false), ["agents", "todo", "music", "clipboard", "translation", "qq"]);
+test("a page dot that is switched off is skipped", () => {
+  assert.deepEqual(wheelPageOrder(order, { ...features, borrow: false }), ["agents", "todo", "music", "qq"]);
+  assert.deepEqual(wheelPageOrder(order, { ...features, translation: true }), ["agents", "todo", "borrow", "music", "translation", "qq"]);
 });
 
 test("the wheel steps one page and wraps round the ends", () => {
@@ -26,9 +26,9 @@ test("the wheel steps one page and wraps round the ends", () => {
 
 test("Header wheel includes native plugin pages in header order", () => {
   const pluginPages = [{ page: "plugin:device-battery" }, { page: "plugin:eye-care" }];
-  const pages = wheelPageOrder(order, { ...features, pluginPages }, false);
-  assert.deepEqual(pages, ["agents", "todo", "music", "clipboard", "plugin:device-battery", "plugin:eye-care", "qq"]);
-  assert.equal(nextWheelPage(pages, "clipboard", 1), "plugin:device-battery");
+  const pages = wheelPageOrder(order, { ...features, pluginPages });
+  assert.deepEqual(pages, ["agents", "todo", "borrow", "music", "plugin:device-battery", "plugin:eye-care", "qq"]);
+  assert.equal(nextWheelPage(pages, "borrow", 1), "music");
   assert.equal(nextWheelPage(pages, "plugin:eye-care", 1), "qq");
   assert.equal(nextWheelPage(pages, "qq", -1), "plugin:eye-care");
 });

@@ -37,15 +37,9 @@ export async function checkMusicShortcuts(check: (value: unknown, message: strin
     check(stored().playPause === "Ctrl+Alt+P" && lastCall()?.shortcuts.playPause === "Ctrl+Alt+P", "Music: recording immediately saves and registers through the main window");
     await record(1, "P");
     check(document.querySelectorAll(".shortcut-control__error")[0]?.textContent?.includes("播放 / 暂停"), "Music: another music action cannot take the same keys");
-    await record(1, "V", { ctrlKey: true, shiftKey: true });
-    check(document.querySelector(".shortcut-control__error")?.textContent?.includes("剪贴板快捷键"), "Music: clipboard keys are refused");
     await openPage("translation");
     await record(0, "P");
     check(document.querySelector(".shortcut-control__error")?.textContent?.includes("播放 / 暂停"), "Translation: music keys are refused in the reverse direction");
-    await openPage("general");
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
-    await record(0, "P");
-    check(document.querySelector(".shortcut-control__error")?.textContent?.includes("播放 / 暂停"), "General: music keys are refused by the clipboard shortcut in the reverse direction");
     await openPage("music");
     await act(async () => emit("media-shortcut-status", { playPause: "Already registered by another app" }));
     check(document.querySelector(".shortcut-control__error")?.textContent?.includes("没能设为全局快捷键"), "Music: native registration failures show the existing translated error style");

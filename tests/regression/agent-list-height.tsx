@@ -117,7 +117,6 @@ mockIPC((command, payload) => {
     case "get_island_top_attachment": return true;
     case "get_media_state": return { ...DEFAULT_MEDIA_STATE, updatedAt: now };
     case "get_audio_level": return { active: false, peak: 0, updatedAt: now };
-    case "get_clipboard_history": return { settings: { enabled: false, captureImages: false, maxItems: 50, shortcut: "", shortcutEnabled: false }, items: [] };
     case "get_file_shelf": return { items: [] };
     case "get_qq_notification_state": return { revision: 1, enabled: false, status: "off", items: [], error: null };
     case "get_qq_mail_state": return [];
@@ -307,7 +306,7 @@ try {
       messageSource: "qq",
       isReadingMail: false,
       maxPanelHeight: 490,
-      clipboardVisibleRows: 4,
+      borrowVisibleRows: 4,
       agentVisibleRows: 4,
       agentSessions: items,
       agentSessionView: view,

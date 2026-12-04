@@ -1,6 +1,7 @@
 import { messagePanelHeight, type MessageSource as MessageView } from "../../features/messages/messagePreview.ts";
 import type { TodoItem, TodoPageMode } from "../../features/todos/types";
-import { BASE_EXPANDED_ISLAND_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, MUSIC_EXPANDED_ISLAND_HEIGHT, MUSIC_VINYL_EXPANDED_ISLAND_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getAgentAlertExpandedHeight, getAgentPageExpandedHeight, getClipboardExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout.ts";
+import { BASE_EXPANDED_ISLAND_HEIGHT, BORROW_ISLAND_HEIGHT, BORROW_ROW_HEIGHT, DAILY_NOTE_EXPANDED_ISLAND_HEIGHT, MUSIC_EXPANDED_ISLAND_HEIGHT, MUSIC_VINYL_EXPANDED_ISLAND_HEIGHT, TODO_ARCHIVE_EXPANDED_ISLAND_HEIGHT, TODO_CALENDAR_EXPANDED_ISLAND_HEIGHT, TODO_GROW_START_ROWS, TODO_ROW_HEIGHT, getAgentAlertExpandedHeight, getAgentPageExpandedHeight, getTodoScrollStartRows, getTodoVisualRows } from "./layout.ts";
+import { BORROW_VISIBLE_ROWS } from "../../features/appearance/settingsLimits.ts";
 import type { AgentSessionGroup, AgentSessionSort, AgentSessionView } from "../../features/appearance/types";
 import type { AgentSessionSummary } from "../../features/agent-status/api";
 import { estimateAgentListHeight } from "../../features/agent-status/listHeight.ts";
@@ -76,7 +77,8 @@ type ExpandedHeightInput = {
   messageSource: MessageView;
   isReadingMail: boolean;
   maxPanelHeight: number;
-  clipboardVisibleRows: number;
+  /** Rows the borrow list shows before it scrolls. */
+  borrowVisibleRows?: number;
   /** Rows the todo list shows before it scrolls (Settings → Todos). */
   todoVisibleRows?: number;
   agentVisibleRows: number;
@@ -108,9 +110,9 @@ type ExpandedHeightInput = {
 };
 
 /**
- * Height of the expanded island for the open page. The todo page grows with its
- * rows, and the todo, shelf and message pages stop at the panel height limit;
- * the clipboard and Agent pages show the row counts set for them, and the music and archive
+ * Height of the expanded island for the open page. The todo and borrow pages grow with
+ * their rows, and the todo, shelf and message pages stop at the panel height limit;
+ * the Agent page shows the row count set for it, and the music and archive
  * layouts keep their fixed heights.
  */
 export function getExpandedIslandHeight({
@@ -122,7 +124,7 @@ export function getExpandedIslandHeight({
   messageSource,
   isReadingMail,
   maxPanelHeight,
-  clipboardVisibleRows,
+  borrowVisibleRows = BORROW_VISIBLE_ROWS.default,
   todoVisibleRows = 8,
   agentVisibleRows,
   agentSessionCount,
@@ -199,8 +201,8 @@ export function getExpandedIslandHeight({
                   })
                 : null),
             )
-      : page === "clipboard"
-        ? getClipboardExpandedHeight(clipboardVisibleRows)
+      : page === "borrow"
+        ? Math.min(BORROW_ISLAND_HEIGHT + borrowVisibleRows * BORROW_ROW_HEIGHT, maxPanelHeight)
         : page === "plugin:device-battery" ? Math.min(420, maxPanelHeight)
         : page === "plugin:eye-care"
           ? Math.min(getEyeCareIslandHeight(pluginPanel?.rows ?? 0, pluginPanel?.actions ?? 0, pluginPanel?.note ?? false), maxPanelHeight)

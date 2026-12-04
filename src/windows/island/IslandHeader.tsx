@@ -139,8 +139,8 @@ export function IslandHeader({
   const dots = pageOrder.filter((dot) => (dot === "translation" ? onOpenTranslator !== null : features[dot]));
   const dotLabels = {
     todo: t.island.todoList,
+    borrow: t.island.borrow,
     music: t.island.music,
-    clipboard: t.island.clipboardHistory,
     shelf: t.island.shelf,
     translation: t.translator.title,
     battery: t.island.pageNames.battery,

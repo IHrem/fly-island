@@ -19,8 +19,8 @@ export const DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS = 500;
 // Tallest panel before the todo list and other long pages scroll. The default is the
 // height the todo page reached before this was a setting (six rows).
 export const DEFAULT_MAX_PANEL_HEIGHT = 490;
-// Rows the clipboard page shows before it scrolls: a short page, the rest a scroll away.
-export const DEFAULT_CLIPBOARD_VISIBLE_ROWS = 4;
+// Rows the borrow page shows before it scrolls: a short page, the rest a scroll away.
+export const DEFAULT_BORROW_VISIBLE_ROWS = 4;
 export const DEFAULT_AGENT_VISIBLE_ROWS = 2;
 export const MIN_AGENT_VISIBLE_ROWS = 2;
 // Leave room for the larger island font and the quota row within the native window.
@@ -98,14 +98,14 @@ export const COLLAPSED_ITEMS: readonly CollapsedItem[] = ["agent", "lyrics", "to
 /** The collapsed island's layout as it always was: the light and the text, then the icons on its right. */
 export const COLLAPSED_SLOTS: readonly CollapsedSlot[] = ["pulse", "todoIcon", "text", "centeredClock", "mail", "shelf", "music", "agents", "clock", "weather", "battery", "offWorkCountdown"];
 /** The header's page dots in their default order; translation joined last (2026-11-11). */
-export const PAGE_DOTS: readonly PageDot[] = ["todo", "music", "clipboard", "shelf", "translation", "battery", "offWorkCountdown", "history"];
+export const PAGE_DOTS: readonly PageDot[] = ["todo", "borrow", "music", "shelf", "translation", "battery", "offWorkCountdown", "history"];
 
 /** `value` when it is one of `allowed`, else `fallback`: a saved choice from an older or newer build. */
 export function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
   return (allowed as readonly unknown[]).includes(value) ? (value as T) : fallback;
 }
 
-// Clipboard: rows visible in the island before the list scrolls.
+// Rows visible in the island before the list scrolls.
 // 8 is what the default panel height limit (490) already fitted, so nothing changes until it is set.
 export const TODO_VISIBLE_ROWS = { min: 3, max: 12, default: 8 } as const;
-export const CLIPBOARD_VISIBLE_ROWS = { min: 3, max: 8, default: DEFAULT_CLIPBOARD_VISIBLE_ROWS } as const;
+export const BORROW_VISIBLE_ROWS = { min: 3, max: 10, default: DEFAULT_BORROW_VISIBLE_ROWS } as const;

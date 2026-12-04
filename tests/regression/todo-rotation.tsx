@@ -41,7 +41,6 @@ localStorage.setItem("fly-island-todo-timer", JSON.stringify(legacy));
 mockIPC((command, payload) => {
   switch (command) {
     case "plugin:window|is_visible": return true;
-    case "get_clipboard_history": return { settings: { enabled: false, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+V", shortcutEnabled: false }, items: [] };
     case "get_file_shelf": return { items: [] };
     case "list_agent_sessions": case "agent_sessions_in_front": case "agent_approval_pending": case "get_qq_mail_state": return [];
     case "get_agent_status": return { codex: { phase: "idle", updatedAt: 0 }, claudeCode: { phase: "idle", updatedAt: 0 }, updatedAt: 0, statusPath: "" };

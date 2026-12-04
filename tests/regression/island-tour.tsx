@@ -17,7 +17,7 @@ import { checkMusicWaveform } from "./islandTourMusicWaveform";
 import { checkClassicShoulders, checkGlassShoulders, checkMaterial, checkTone } from "./islandTourTheme";
 import { prepareTourGlassBackdrop, runShoulderFixture } from "./islandTourShoulders";
 import { installTourPlugins, tourOffice } from "./islandTourOffice";
-import { TOUR_CLIPBOARD, TOUR_KIMI_USAGE, TOUR_LRC, TOUR_TRANSLATION, TOUR_MAIL, TOUR_QQ_ITEMS, TOUR_SHELF, TOUR_TODOS, tourMediaState, tourSessions, type TourMedia } from "./islandTourMocks";
+import { TOUR_BORROW, TOUR_KIMI_USAGE, TOUR_LRC, TOUR_TRANSLATION, TOUR_MAIL, TOUR_QQ_ITEMS, TOUR_SHELF, TOUR_TODOS, tourMediaState, tourSessions, type TourMedia } from "./islandTourMocks";
 import { prepareBatteryTour, runBatteryTour, tourBattery } from "./islandTourBattery";
 const query = new URLSearchParams(location.search);
 const automated = query.has("test");
@@ -47,6 +47,7 @@ localStorage.setItem("fly-island-detached-settings", "false");
 // Exercise the explicitly selected style after the one-time default migration.
 installTourPlugins();
 localStorage.setItem("fly-island-todos", JSON.stringify(empty ? [] : TOUR_TODOS));
+localStorage.setItem("fly-island-borrow-records", JSON.stringify(empty ? [] : TOUR_BORROW));
 localStorage.setItem("fly-island-qq-notification-access-requested", "true");
 // Lyrics are looked up online unless ?lyrics=0; the mock answers for 晴天 only.
 // ?cover=1 shows the song's cover on the collapsed island; ?priority=lyrics,agent,todo reorders it,
@@ -89,9 +90,6 @@ mockIPC((command, payload) => {
     case "get_media_shortcut_errors": return {};
     case "get_launch_at_startup": return false;
     case "get_default_todo_save_directory": return "D:\\Notes";
-    case "get_clipboard_history": return empty ? { ...TOUR_CLIPBOARD, items: [] } : TOUR_CLIPBOARD;
-    case "delete_clipboard_history_items": return { ...TOUR_CLIPBOARD, items: TOUR_CLIPBOARD.items.filter((item) => !(args.ids as string[]).includes(item.id)) };
-    case "read_clipboard_history_image": return TOUR_CLIPBOARD.items.find((item) => item.id === args.id)?.image?.thumbnailDataUrl ?? "";
     case "get_file_shelf": return { items: empty ? [] : TOUR_SHELF };
     case "list_agent_sessions": return empty || query.has("autoWidth") ? [] : tourSessions(args.native);
     case "get_kimi_usage": return empty ? null : TOUR_KIMI_USAGE; case "get_zcode_usage": return null;
@@ -254,11 +252,11 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
       await act(async () => { fire("pointermove", target.left + target.width / 2); });
       await act(async () => { fire("pointerup", target.left + target.width / 2); source.click(); });
     };
-    await drag(".dot-button--todo", ".dot-button--clipboard");
+    await drag(".dot-button--todo", ".dot-button--borrow");
     const savedOrder = JSON.parse(localStorage.getItem("fly-island-settings") ?? "{}").pageOrder as string[] | undefined;
-    check(dotOrder().join() === "music,clipboard,todo,shelf,translation" && savedOrder?.join() === "music,clipboard,todo,shelf,translation,battery,offWorkCountdown,history" && island().className === pageBefore,
+    check(dotOrder().join() === "borrow,todo,music,shelf,translation" && savedOrder?.join() === "borrow,todo,music,shelf,translation,battery,offWorkCountdown,history" && island().className === pageBefore,
       `拖动页面圆点可以调整顺序并保存，拖完不切页（${dotOrder().join()}）`);
-    await drag(".dot-button--todo", ".dot-button--music");
+    await drag(".dot-button--todo", ".dot-button--borrow");
     check(dotOrder()[0] === "todo", "圆点可以拖回原来的位置");
     // Translation is one of the page capsules on the left; the header's old button is gone.
     await click(".dot-button--translation");
@@ -310,7 +308,7 @@ if (query.has("shoulderSweep") || query.has("shapePerf")) {
     const pages: Array<[string, string]> = [
       [".dot-button--todo", "待办"],
       [".dot-button--music", "音乐"],
-      [".dot-button--clipboard", "剪贴板"],
+      [".dot-button--borrow", "借还"],
       [".dot-button--shelf", "文件中转"],
       [".island__agent-button", "AI Agent"],
       [".dot-button--messages", "消息"],

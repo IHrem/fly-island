@@ -1,0 +1,256 @@
+/*
+ * The borrow page. Heights here are counted by the island (windows/island/layout.ts:
+ * BORROW_ISLAND_HEIGHT, BORROW_ROW_HEIGHT): the panel's padding 12 + 10, the head 16, an 8px gap,
+ * the add field 32, an 8px gap, the column names 13, an 8px gap, then rows of 32px 6px apart.
+ * Keep in step.
+ */
+.borrow-panel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px 12px 10px;
+  color: var(--text-1);
+  background: var(--inner-panel-fill, linear-gradient(145deg, var(--color-white-a09), rgba(var(--overlay-rgb), 0.018)), rgba(var(--panel-deep-rgb), 0.88));
+  border-radius: var(--island-panel-radius, 10px);
+  corner-shape: var(--island-corner-shape, round);
+  box-shadow: var(--inner-panel-edge, inset 0 0 0 1px var(--color-white-a09));
+}
+
+.borrow-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.borrow-panel__title {
+  margin: 0;
+  font-size: var(--island-text-size);
+  font-weight: var(--island-text-weight);
+  line-height: var(--island-text-line-height);
+  font-family: var(--island-font-family);
+}
+
+.borrow-panel__summary {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--island-text-size-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.borrow-panel__add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.borrow-panel__input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--text-1);
+  font-family: var(--island-font-family);
+  font-size: var(--island-text-size-secondary);
+  background: rgba(var(--overlay-rgb), 0.04);
+  border: 1px solid var(--color-white-a09);
+  border-radius: var(--corner-sm);
+  outline: none;
+}
+
+.borrow-panel__input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.borrow-panel__input:focus-visible {
+  border-color: var(--color-focus-ring);
+}
+
+.borrow-panel__submit {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-1);
+  background: rgba(var(--overlay-rgb), 0.06);
+  border: 1px solid var(--color-white-a09);
+  border-radius: var(--corner-sm);
+  cursor: pointer;
+}
+
+.borrow-panel__submit:hover:not(:disabled) {
+  background: rgba(var(--overlay-rgb), 0.12);
+}
+
+.borrow-panel__submit:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.borrow-panel__submit:focus-visible,
+.borrow-row__check:focus-visible,
+.borrow-row__remove:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.borrow-panel__error {
+  margin: 0;
+  color: color-mix(in srgb, #b5541c calc(var(--is-light) * 100%), #ffc7a1);
+  font-size: calc(12px * var(--island-font-scale, 1));
+  line-height: 1.4;
+}
+
+.borrow-panel__empty {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.borrow-panel__empty-title {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--island-text-size-secondary);
+}
+
+.borrow-panel__hint {
+  margin: 0;
+  max-width: 34em;
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  line-height: 1.5;
+}
+
+/* Column names over the rows, in the rows' own columns so the two line up. */
+.borrow-columns {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto minmax(0, 0.9fr) 18px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 2px;
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.borrow-list {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-color: rgba(var(--ink-rgb), 0.24) transparent;
+  scrollbar-width: thin;
+}
+
+.borrow-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto minmax(0, 0.9fr) 18px;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 4px 0 2px;
+  border-radius: var(--corner-sm);
+}
+
+.borrow-row:hover {
+  background: rgba(var(--overlay-rgb), 0.05);
+}
+
+.borrow-row__check {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--color-white);
+  background: transparent;
+  border: 2px solid var(--text-placeholder);
+  border-radius: var(--corner-xs);
+  corner-shape: var(--corner-shape);
+  cursor: pointer;
+}
+
+.borrow-row__check[aria-pressed="true"] {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.borrow-row__check:hover {
+  border-color: var(--text-1);
+}
+
+.borrow-row__item {
+  overflow: hidden;
+  font-family: var(--island-font-family);
+  font-size: var(--island-text-size-secondary);
+  font-weight: var(--island-text-weight-secondary);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.borrow-row__quantity {
+  flex: none;
+  color: var(--text-2);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.borrow-row__borrower {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--island-text-size-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A returned row steps back, so what is still out reads first. */
+.borrow-row[data-returned] .borrow-row__item,
+.borrow-row[data-returned] .borrow-row__quantity,
+.borrow-row[data-returned] .borrow-row__borrower {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-3);
+}
+
+.borrow-row__remove {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: var(--corner-xs);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.borrow-row:hover .borrow-row__remove,
+.borrow-row__remove:focus-visible {
+  opacity: 1;
+}
+
+.borrow-row__remove:hover {
+  color: var(--text-1);
+}

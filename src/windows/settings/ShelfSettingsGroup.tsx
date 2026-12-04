@@ -7,8 +7,8 @@ import type { IslandSettings } from "../../features/appearance/types";
 import { useTranslation } from "../../i18n";
 
 /**
- * The file shelf's group on the Clipboard page (it had a page of its own): its switch and when
- * files leave it. Dropping, double-clicking and the other shelf rules keep their defaults.
+ * Settings → File shelf: its switch and when files leave it. Dropping, double-clicking and the
+ * other shelf rules keep their defaults.
  */
 export function ShelfSettingsGroup({
   settings,

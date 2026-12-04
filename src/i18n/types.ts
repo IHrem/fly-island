@@ -11,6 +11,7 @@ import type { NotebookText } from "./sections/notebook";
 import type { ArchiveText } from "./sections/archive";
 import type { MusicText } from "./sections/music";
 import type { TodoText } from "./sections/todo";
+import type { BorrowText } from "./sections/borrow";
 import type { ClipboardText } from "./sections/clipboard";
 import type { FileShelfText } from "./sections/fileShelf";
 import type { DeviceBatteryText } from "./sections/deviceBattery";
@@ -47,6 +48,8 @@ export type Translations = {
   music: MusicText;
 
   todo: TodoText;
+
+  borrow: BorrowText;
 
   clipboard: ClipboardText;
 

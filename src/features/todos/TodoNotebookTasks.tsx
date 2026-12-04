@@ -36,6 +36,7 @@ export function TodoNotebookTasks({
   onStartTodo,
   onDeleteTodo,
   onReorderTodo,
+  onDetailChange,
 }: {
   displayedTodos: TodoItem[];
   draft: string;
@@ -63,9 +64,12 @@ export function TodoNotebookTasks({
   onStartTodo: (id: string, duration?: TodoDuration, remindMinutes?: number) => void;
   onDeleteTodo: (id: string) => void;
   onReorderTodo: (sourceId: string, index: number) => void;
+  onDetailChange: (id: string, patch: Pick<TodoItem, "subtasks" | "note">) => void;
 }) {
   const t = useTranslation();
   const [time, setTime] = useState("");
+  /** One task's steps and note are open at a time, like a title draft. */
+  const [detailTodoId, setDetailTodoId] = useState<string | null>(null);
   const listRef = useTodoListHeight(displayedTodos, onListHeightChange);
   const canReorderTodos = enableTodoReorder;
   const listClassName = [
@@ -137,6 +141,7 @@ export function TodoNotebookTasks({
               canReorder={canReorderTodos}
               isDragging={draggedTodoId === todo.id}
               isEditing={editingTodoId === todo.id}
+              detailOpen={detailTodoId === todo.id}
               titleDraft={todoTitleDraft}
               onTitleDraftChange={setTodoTitleDraft}
               onCommitEdit={commitTodoTitleEdit}
@@ -145,6 +150,8 @@ export function TodoNotebookTasks({
               onToggle={onToggleTodo}
               onStart={onStartTodo}
               onDelete={onDeleteTodo}
+              onToggleDetail={(id) => setDetailTodoId((current) => current === id ? null : id)}
+              onDetailChange={onDetailChange}
               onDragStart={startTodoDrag}
             />
           ))

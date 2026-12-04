@@ -5,7 +5,6 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import type { AgentUsage, DshUsage, RelayUsage, WorkbuddyState } from "../src/features/agent-status/api";
-import type { ClipboardHistoryItem } from "../src/features/clipboard/api";
 import { DEFAULT_MEDIA_STATE } from "../src/features/media/mediaState";
 import { OFFICE_SOURCES, type OfficeSource } from "../src/features/messages/messagePreview";
 import { OFFICE_IM_CHANGED_EVENT, type OfficeClientState, type OfficeImSnapshot } from "../src/features/messages/office-im/api";
@@ -13,7 +12,7 @@ import type { MailContent } from "../src/features/messages/mail/api";
 import { loadNativePluginStates } from "../src/features/plugins/native/storage";
 import type { DemoContent, DemoLanguage } from "./demoData";
 import { officeExamples } from "./officeExamples";
-import { demoClipboardIcon, demoClipboardItems, demoShelf, demoShelfIcon, demoShelfThumbnail } from "./demoFiles";
+import { demoShelf, demoShelfIcon, demoShelfThumbnail } from "./demoFiles";
 import { QINGTIAN_LRC, qingtianCover } from "./demoMusic";
 
 type Args = Record<string, unknown>;
@@ -45,16 +44,6 @@ export function installDemoMocks(data: DemoContent, language: DemoLanguage) {
       id: "r1", name: "New API", adapter: "newapi-account", currency: "USD", remaining: 18.6, used: 31.4, total: 50, unlimited: false,
       todaySpend: 1.2, weekSpend: 6.8, monthSpend: 21.5, allTimeSpend: 31.4, problem: null,
     }],
-  };
-
-  let clips = demoClipboardItems(language, now);
-  const clipboard = () => ({
-    settings: { enabled: true, captureImages: true, maxItems: 100, shortcut: "Ctrl+Shift+V", shortcutEnabled: true },
-    items: clips,
-  });
-  const updateClip = (id: unknown, change: (clip: ClipboardHistoryItem) => ClipboardHistoryItem) => {
-    clips = clips.map((clip) => (clip.id === id ? change(clip) : clip));
-    return clipboard();
   };
 
   // Minutes ago, newest first: a busy afternoon rather than everything at once.
@@ -171,17 +160,6 @@ export function installDemoMocks(data: DemoContent, language: DemoLanguage) {
       case "get_launch_at_startup": return false;
       case "get_default_todo_save_directory": return "D:\\Notes";
       case "save_todo_markdown": return { filePath: `D:\\Notes\\${String(args.date)}.md` };
-      case "get_clipboard_history":
-      case "set_clipboard_history_settings": return clipboard();
-      case "copy_clipboard_history_item": return updateClip(args.id, (clip) => ({ ...clip, copiedAt: Date.now() }));
-      case "toggle_clipboard_history_favorite": return updateClip(args.id, (clip) => ({ ...clip, favorite: !clip.favorite }));
-      case "set_clipboard_history_item_note": return updateClip(args.id, (clip) => ({ ...clip, note: String(args.note ?? "") || undefined }));
-      case "delete_clipboard_history_item": clips = clips.filter((clip) => clip.id !== args.id); return clipboard();
-      case "delete_clipboard_history_items": clips = clips.filter((clip) => !(args.ids as string[]).includes(clip.id)); return clipboard();
-      case "read_clipboard_history_image":
-      case "read_clipboard_history_thumbnail": return clips.find((clip) => clip.id === args.id)?.image?.thumbnailDataUrl ?? "";
-      case "read_clipboard_history_file_icon": return demoClipboardIcon(args.id);
-      case "clear_clipboard_history": clips = clips.filter((clip) => clip.favorite); return clipboard();
       case "get_file_shelf":
       case "start_file_shelf_drag":
       case "set_file_shelf_options": return { items: shelf };

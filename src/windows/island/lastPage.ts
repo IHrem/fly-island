@@ -4,8 +4,8 @@ import type { IslandPage } from "./types";
 /** The page the island had open when it was last used; a click on the collapsed text reopens it. */
 export const LAST_PAGE_KEY = "fly-island-last-page";
 
-// Clipboard and settings open in their own windows when detached, so they are not remembered.
-const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "music", "shelf", "qq", "agents", "translation"];
+// Settings opens in its own window when detached, so it is not remembered.
+const REMEMBERED_PAGES: readonly IslandPage[] = ["todo", "borrow", "music", "shelf", "qq", "agents", "translation"];
 
 export function normalizeLastPage(value: unknown): IslandPage {
   return REMEMBERED_PAGES.find((page) => page === value) ?? "todo";

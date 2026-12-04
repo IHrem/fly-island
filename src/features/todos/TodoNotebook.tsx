@@ -44,6 +44,7 @@ export function TodoNotebook({
   onStartTodo,
   onDeleteTodo,
   onReorderTodo,
+  onDetailChange,
   onShowDaily,
   onShowToday,
   onDailyNoteChange,
@@ -85,6 +86,8 @@ export function TodoNotebook({
   onStartTodo: (id: string, duration?: TodoDuration, remindMinutes?: number) => void;
   onDeleteTodo: (id: string) => void;
   onReorderTodo: (sourceId: string, index: number) => void;
+  /** A task's steps and note, changed in its detail. */
+  onDetailChange: (id: string, patch: Pick<TodoItem, "subtasks" | "note">) => void;
   onShowDaily: () => void;
   onShowToday: () => void;
   onDailyNoteChange: (value: string) => void;
@@ -136,6 +139,7 @@ export function TodoNotebook({
           onStartTodo={onStartTodo}
           onDeleteTodo={onDeleteTodo}
           onReorderTodo={onReorderTodo}
+          onDetailChange={onDetailChange}
         />
       )}
 

@@ -44,6 +44,8 @@ function Harness() {
         onToggle={noop}
         onStart={noop}
         onDelete={noop}
+        onToggleDetail={noop}
+        onDetailChange={(id, patch) => { log.push(`detail:${id}`); setItem({ ...item, ...patch }); }}
         onDragStart={noop}
       />
     </div>

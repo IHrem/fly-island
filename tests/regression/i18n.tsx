@@ -44,7 +44,6 @@ mockIPC((command, payload) => {
   switch (command) {
     case "get_launch_at_startup": return false;
     case "get_default_todo_save_directory": return "";
-    case "get_clipboard_history": return { settings: { enabled: true, captureImages: true, maxItems: 100, shortcut: "Ctrl+X", shortcutEnabled: true }, items: [] };
     // The island polls these every second; null would end the run when the checks take longer.
     case "list_agent_sessions": return [];
     case "list_plugin_views": return { views: [], status: [] };

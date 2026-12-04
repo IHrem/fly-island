@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { ShortcutRecordButton } from "../../components/controls/ShortcutRecordButton";
 import { ShortcutResetButton } from "../../components/controls/ShortcutResetButton";
 import { useTranslation } from "../../i18n";
-import { buildShortcutFromEvent } from "../clipboard";
+import { buildShortcutFromEvent } from "../../utils/shortcut";
 import { getMediaShortcutErrors, listenMediaShortcutStatus, type MediaShortcutErrors } from "./api";
 import { MUSIC_SHORTCUT_ACTIONS, type MusicShortcutAction, type MusicShortcuts } from "./shortcuts";
-import "../clipboard/ClipboardSettingsSection.css";
+import "../../components/settings/ShortcutRows.css";
 
 export function MusicShortcutRows({ shortcuts, onChange, takenBy }: {
   shortcuts: MusicShortcuts;

@@ -13,6 +13,7 @@ import * as notebook from "../sections/notebook.ts";
 import * as archive from "../sections/archive.ts";
 import * as music from "../sections/music.ts";
 import * as todo from "../sections/todo.ts";
+import * as borrow from "../sections/borrow.ts";
 import * as clipboard from "../sections/clipboard.ts";
 import * as fileShelf from "../sections/fileShelf.ts";
 import * as eyeCare from "../sections/eyeCare.ts";
@@ -47,6 +48,8 @@ const zhCN: Translations = {
   music: music.zhCN,
 
   todo: todo.zhCN,
+
+  borrow: borrow.zhCN,
 
   clipboard: clipboard.zhCN,
 

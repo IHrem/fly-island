@@ -195,6 +195,7 @@ export function useTodos({
       onStartTodo: list.startTodo,
       onDeleteTodo: list.deleteTodo,
       onReorderTodo: list.moveTodoToIndex,
+      onDetailChange: list.updateTodoDetail,
       onSaveToday: saveTodayTodos,
       onShowDaily: showDaily,
       onShowToday: showToday,

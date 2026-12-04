@@ -30,8 +30,8 @@ export type PluginPageInfo = {
 /** Which modules are switched on; an off module is hidden on the island. */
 export type IslandFeatures = {
   todo: boolean;
+  borrow: boolean;
   music: boolean;
-  clipboard: boolean;
   shelf: boolean;
   qq: boolean;
   wechat: boolean;
@@ -55,7 +55,7 @@ export type IslandFeatures = {
   pluginPages?: readonly PluginPageInfo[];
 };
 
-const PAGE_ORDER: BuiltinPage[] = ["todo", "music", "clipboard", "shelf", "qq", "agents", "translation", "battery", "offWorkCountdown", "history"];
+const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "music", "shelf", "qq", "agents", "translation", "battery", "offWorkCountdown", "history"];
 
 /** The page id of a plugin's page; the plugin id is namespaced so it can never meet a built-in. */
 export function pluginPageId(id: string): PluginPage {
@@ -109,15 +109,6 @@ export function isPageEnabled(page: IslandPage, features: IslandFeatures): boole
 export function resolveIslandPage(page: IslandPage, features: IslandFeatures): IslandPage | null {
   if (isPageEnabled(page, features)) return page;
   return PAGE_ORDER.find((candidate) => isPageEnabled(candidate, features)) ?? features.pluginPages?.[0]?.page ?? null;
-}
-
-/**
- * The page the island keeps open. A clipboard opened in its own window is no island page, so a
- * remembered clipboard page moves on: otherwise every click on the island would only open that
- * window again and the island could never reach another page.
- */
-export function islandPageFor(page: IslandPage, features: IslandFeatures, clipboardDetached: boolean): IslandPage | null {
-  return resolveIslandPage(page, clipboardDetached ? { ...features, clipboard: false } : features);
 }
 
 /** `source` when it is on, otherwise the first message source that is (or `source` if none). */

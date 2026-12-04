@@ -1,0 +1,187 @@
+/*
+ * A task's detail, under its row and inside the same .todo-item box, so the list keeps one
+ * element per task (useTodoListHeight measures those, and dragging moves them).
+ */
+.todo-detail {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 2px;
+  padding: 8px 8px 8px 30px;
+  background: rgba(var(--overlay-rgb), 0.035);
+  border-radius: var(--corner-sm);
+  corner-shape: var(--corner-shape);
+}
+
+.todo-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.todo-detail__label {
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  letter-spacing: 0.02em;
+}
+
+.todo-detail__close,
+.todo-detail__remove {
+  width: 16px;
+  height: 16px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: var(--corner-xs);
+  cursor: pointer;
+}
+
+.todo-detail__close:hover,
+.todo-detail__remove:hover {
+  color: var(--text-1);
+  background: var(--color-white-a08);
+}
+
+.todo-detail__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-detail__subtask {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.todo-detail__check {
+  width: 14px;
+  height: 14px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--color-white);
+  background: transparent;
+  border: 1.5px solid var(--text-placeholder);
+  border-radius: var(--corner-xs);
+  corner-shape: var(--corner-shape);
+  cursor: pointer;
+}
+
+.todo-detail__check[aria-pressed="true"] {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.todo-detail__check:hover {
+  border-color: var(--text-1);
+}
+
+.todo-detail__subtask-title {
+  overflow: hidden;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: calc(13px * var(--island-font-scale, 1));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.todo-detail__subtask[data-done] .todo-detail__subtask-title {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+
+.todo-detail__remove {
+  opacity: 0;
+}
+
+.todo-detail__subtask:hover .todo-detail__remove,
+.todo-detail__remove:focus-visible {
+  opacity: 1;
+}
+
+.todo-detail__add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.todo-detail__input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  color: var(--text-1);
+  background: var(--color-white-a04);
+  border: 1px solid var(--color-white-a08);
+  border-radius: var(--corner-xs);
+  corner-shape: var(--corner-shape);
+  outline: none;
+  font-family: var(--font-ui);
+  font-size: calc(12px * var(--island-font-scale, 1));
+}
+
+.todo-detail__input::placeholder,
+.todo-detail__note::placeholder {
+  color: var(--text-placeholder);
+}
+
+.todo-detail__input:focus-visible,
+.todo-detail__note:focus-visible,
+.todo-detail__check:focus-visible,
+.todo-detail__close:focus-visible,
+.todo-detail__remove:focus-visible,
+.todo-detail__submit:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.todo-detail__submit {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--corner-xs);
+  cursor: pointer;
+}
+
+.todo-detail__submit:hover:not(:disabled) {
+  color: var(--text-1);
+  background: var(--color-white-a08);
+}
+
+.todo-detail__submit:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.todo-detail__note {
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 8px;
+  resize: none;
+  color: var(--text-1);
+  background: var(--color-white-a04);
+  border: 1px solid var(--color-white-a08);
+  border-radius: var(--corner-xs);
+  corner-shape: var(--corner-shape);
+  outline: none;
+  font-family: var(--font-ui);
+  font-size: calc(12px * var(--island-font-scale, 1));
+  line-height: 1.4;
+}

@@ -8,8 +8,8 @@ import type { DemoContent } from "./demoData";
 
 export const PAGE_BUTTONS: Record<IslandPage, string> = {
   todo: ".dot-button--todo",
+  borrow: ".dot-button--borrow",
   music: ".dot-button--music",
-  clipboard: ".dot-button--clipboard",
   shelf: ".dot-button--shelf",
   // A page button since messages joined the page row; the header button before that.
   qq: ".dot-button--messages, .island-message-button",
@@ -126,19 +126,18 @@ export const segments: Segment[] = [
     },
   },
   {
-    page: "clipboard",
+    page: "borrow",
     async run(actor, data) {
-      await enter(actor, "clipboard");
-      await actor.wait(1400);
-      await actor.type(".clipboard-search input", data.tour.search);
-      await actor.wait(800);
-      if (document.querySelector(".clipboard-favorite-button:not(.clipboard-favorite-button--active)")) {
-        await actor.click(".clipboard-favorite-button:not(.clipboard-favorite-button--active)");
-        await actor.wait(500);
-      }
-      await actor.click(".clipboard-item .clipboard-copy-button");
-      await actor.wait(1050);
-      await actor.click(".clipboard-search button");
+      await enter(actor, "borrow");
+      await actor.wait(1200);
+      // One line becomes a record, then the checkbox marks it back.
+      await actor.type(".borrow-panel__input", data.tour.borrow);
+      await actor.key(".borrow-panel__input", "Enter");
+      await actor.wait(900);
+      await actor.click(".borrow-row__check");
+      await actor.wait(1100);
+      await actor.rest();
+      await actor.wait(700);
     },
   },
   {

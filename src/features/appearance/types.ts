@@ -59,7 +59,7 @@ export type CollapsedItem = "agent" | "lyrics" | "todo" | "centeredClock";
  */
 export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "mail" | "shelf" | "music" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
-export type PageDot = "todo" | "music" | "clipboard" | "shelf" | "translation" | "battery" | "offWorkCountdown" | "history";
+export type PageDot = "todo" | "borrow" | "music" | "shelf" | "translation" | "battery" | "offWorkCountdown" | "history";
 
 export type IslandSettings = BatteryPreferences & {
   topEdgeLayoutVersion: 1;
@@ -100,7 +100,7 @@ export type IslandSettings = BatteryPreferences & {
   // Optional concave corners where the island joins the screen top.
   topEdgeShoulders: boolean;
   topEdgeShoulderSize: number;
-  /** Tallest expanded panel (px) before the todo list, clipboard and messages scroll. */
+  /** Tallest expanded panel (px) before the todo list, borrow list and messages scroll. */
   maxPanelHeight: number;
   /** Agent sessions the expanded Agent page shows before it scrolls. */
   agentVisibleRows: number;
@@ -229,9 +229,10 @@ export type IslandSettings = BatteryPreferences & {
   keepVisibleWhileTodoRunning: boolean;
   /**
    * Module switches. Off hides the module on the island and stops its background work;
-   * its data is kept. QQ, WeChat and clipboard history use their existing switches.
+   * its data is kept. QQ and WeChat use their existing switches.
    */
   todoEnabled: boolean;
+  borrowEnabled: boolean;
   musicEnabled: boolean;
   musicWaveformPlayingOnly: boolean;
   musicPageStyle: MusicPageStyle;
@@ -273,7 +274,7 @@ export type IslandSettings = BatteryPreferences & {
   /** Lyrics shown this many ms later (positive) or earlier than the position Windows reports. */
   lyricsOffsetMs: number;
   mailEnabled: boolean;
-  /** Copy a newly arrived mail verification code without adding it to clipboard history. */
+  /** Copy a newly arrived mail verification code straight to the system clipboard. */
   autoCopyOtp: boolean;
   /** Show the running agent's icon and session title on the collapsed island. */
   agentTitleEnabled: boolean;
@@ -292,16 +293,10 @@ export type IslandSettings = BatteryPreferences & {
   /** While a full-screen app is in front, the island tucks to the top edge and comes back after. */
   gameAutoTuck: boolean;
   headerWheelPages: boolean;
-  /** Clipboard: rows visible in the island before scrolling (3–8). */
-  clipboardVisibleRows: number;
-  /** Show an entry's full content when the pointer rests over it. */
-  clipboardHoverPreview: boolean;
+  /** Borrow: rows the borrow page shows before it scrolls (3–10). */
+  borrowVisibleRows: number;
   /** Todos: rows the todo page shows before it scrolls (3–12), within the panel height limit. */
   todoVisibleRows: number;
-  /** Clipboard: open history in its own window instead of inside the island. */
-  clipboardDetached: boolean;
-  /** The unpinned clipboard window closes when it loses focus (off by default). */
-  clipboardCloseOnBlur: boolean;
 };
 
 export type LegacyIslandSettings = Partial<IslandSettings> & {

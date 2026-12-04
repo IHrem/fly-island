@@ -206,16 +206,13 @@ test("the collapsed corners are a setting of their own; older settings keep the 
   assert.equal(normalizeSettings({ islandCornerRadius: 48, collapsedCornerRadius: 6 }).islandCornerRadius, 48);
 });
 
-test("glass blur, the edge tuck strip and closing the clipboard on blur keep their defaults for older settings", () => {
+test("glass blur and the edge tuck strip keep their defaults for older settings", () => {
   const older = normalizeSettings({});
   assert.equal(older.glassBlur, 60);
   assert.equal(older.tuckEdgeHeight, 10);
-  assert.equal(older.clipboardCloseOnBlur, false);
   assert.equal(normalizeSettings({ glassBlur: 150 }).glassBlur, 100);
   assert.equal(normalizeSettings({ glassBlur: 0 }).glassBlur, 30);
   assert.equal(normalizeSettings({ tuckEdgeHeight: 1 }).tuckEdgeHeight, 3);
-  assert.equal(normalizeSettings({ clipboardCloseOnBlur: "yes" }).clipboardCloseOnBlur, false);
-  assert.equal(normalizeSettings({ clipboardCloseOnBlur: true }).clipboardCloseOnBlur, true);
 });
 
 test("the options still in Settings are read back and fall back for older settings", () => {
@@ -290,15 +287,15 @@ test("the material defaults to classic; the old liquid glass mode carries over",
   assert.equal("appearanceMode" in normalizeSettings({ appearanceMode: "liquidGlass" }), false);
 });
 
-test("clipboard rows are saved, clamped and independent of appearance presets", () => {
-  for (const clipboardVisibleRows of [undefined, null, NaN, Infinity, "8"]) {
-    assert.equal(normalizeSettings({ clipboardVisibleRows }).clipboardVisibleRows, 4);
+test("borrow rows are saved, clamped and independent of appearance presets", () => {
+  for (const borrowVisibleRows of [undefined, null, NaN, Infinity, "8"]) {
+    assert.equal(normalizeSettings({ borrowVisibleRows }).borrowVisibleRows, 4);
   }
-  assert.equal(normalizeSettings({ clipboardVisibleRows: 2 }).clipboardVisibleRows, 3);
-  assert.equal(normalizeSettings({ clipboardVisibleRows: 99 }).clipboardVisibleRows, 8);
-  const chosen = normalizeSettings({ clipboardVisibleRows: 5.6 });
-  assert.equal(chosen.clipboardVisibleRows, 6);
-  assert.equal(withAppearanceFrom(chosen, DEFAULT_SETTINGS).clipboardVisibleRows, 6);
+  assert.equal(normalizeSettings({ borrowVisibleRows: 2 }).borrowVisibleRows, 3);
+  assert.equal(normalizeSettings({ borrowVisibleRows: 99 }).borrowVisibleRows, 10);
+  const chosen = normalizeSettings({ borrowVisibleRows: 5.6 });
+  assert.equal(chosen.borrowVisibleRows, 6);
+  assert.equal(withAppearanceFrom(chosen, DEFAULT_SETTINGS).borrowVisibleRows, 6);
 });
 
 test("collapsed width range is 160–720 and saved values keep their meaning", () => {

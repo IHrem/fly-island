@@ -83,7 +83,7 @@ try {
     "Pages sit in three named groups (Plugins and About after them), set apart by space rather than visible headings");
   check(host.querySelector(".settings-search-field__input") && !host.querySelector("button[aria-expanded]"),
     "The sidebar starts with a search field and has nothing to fold");
-  check(listed().join() === "general,appearance,todos,music,translation,clipboard,messages,agents,agentConnect,plugins,about",
+  check(listed().join() === "general,appearance,todos,music,translation,shelf,messages,agents,agentConnect,plugins,about",
     "Every page is listed once, in sidebar order");
   const listGroups = [...host.querySelectorAll<HTMLElement>(".settings-sidebar__list .settings-sidebar__group")];
   const lastGroup = listGroups[listGroups.length - 1];
@@ -95,9 +95,9 @@ try {
   check(settingsCategoryFor("plugins") === "plugins" && settingsCategoryFor("clockWeather") === "clockWeather"
     && settingsCategoryFor("centeredClock") === "centeredClock", "Plugin routes remain available, including optional clock pages");
   check(element(".settings-sidebar__item--active").dataset.category === "general", "The open page is marked");
-  await act(async () => { element<HTMLButtonElement>("[data-category='clipboard']").click(); });
-  check(opened[opened.length - 1] === "clipboard" && element(".settings-sidebar__item--active").dataset.category === "clipboard"
-    && element("[data-category='clipboard']").getAttribute("aria-current") === "page", "Clicking a page opens and marks it");
+  await act(async () => { element<HTMLButtonElement>("[data-category='shelf']").click(); });
+  check(opened[opened.length - 1] === "shelf" && element(".settings-sidebar__item--active").dataset.category === "shelf"
+    && element("[data-category='shelf']").getAttribute("aria-current") === "page", "Clicking a page opens and marks it");
 
   document.documentElement.dataset.testResult = "passed";
 } catch (error) {

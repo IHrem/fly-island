@@ -18,9 +18,33 @@ test("export round trips checklist, unicode, completion and note paragraphs", ()
   });
 });
 
-test("loose bullets, uppercase X, indentation, BOM, CRLF and blank lines", () => {
-  assert.deepEqual(parseDailyMarkdown("\uFEFF  * [X] 完成\r\n\r\n\t- [ ] next\r\n  - plain\r\n"), {
+test("loose bullets, uppercase X, BOM, CRLF and blank lines", () => {
+  assert.deepEqual(parseDailyMarkdown("\uFEFF  * [X] 完成\r\n\r\n- [ ] next\r\n - plain\r\n"), {
     todos: [{ title: "完成", completed: true }, { title: "next", completed: false }, { title: "plain", completed: false }], dailyNote: "",
+  });
+});
+
+test("indented bullets are the task's steps, an indented quote its note", () => {
+  assert.deepEqual(parseDailyMarkdown("- [ ] 上线\n\t- [x] 写文档\n  - [ ] 发版\n  > 等设计\n  >\n  > 第二段\n- [ ] next"), {
+    todos: [
+      { title: "上线", completed: false, subtasks: [{ title: "写文档", completed: true }, { title: "发版", completed: false }], note: "等设计\n\n第二段" },
+      { title: "next", completed: false },
+    ],
+    dailyNote: "",
+  });
+});
+
+test("steps and notes survive the export round trip", () => {
+  const todos = [
+    task("带子事务", "a", { subtasks: [{ id: "s1", title: "第一步", completed: true }, { id: "s2", title: "第二步", completed: false }], note: "记得问设计\n\n还有预算" }),
+    task("plain"),
+  ];
+  assert.deepEqual(parseDailyMarkdown(formatTodoDocumentAsMarkdown(todos, "今天还行")), {
+    todos: [
+      { title: "带子事务", completed: false, subtasks: [{ title: "第一步", completed: true }, { title: "第二步", completed: false }], note: "记得问设计\n\n还有预算" },
+      { title: "plain", completed: false },
+    ],
+    dailyNote: "今天还行",
   });
 });
 

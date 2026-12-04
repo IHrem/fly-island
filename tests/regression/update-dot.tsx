@@ -52,14 +52,14 @@ function Fixture() {
   const [page, changePage] = useState<IslandPage>("todo");
   const [expanded, changeExpanded] = useState(false);
   const [style, changeStyle] = useState<PageButtonStyle>("icon");
-  const [order, changeOrder] = useState<PageDot[]>(["todo", "music", "clipboard", "shelf", "translation"]);
+  const [order, changeOrder] = useState<PageDot[]>(["todo", "music", "borrow", "shelf", "translation"]);
   setPage = changePage;
   setExpanded = changeExpanded;
   setStyle = changeStyle;
   const state = useSyncExternalStore(subscribeToUpdate, getUpdateState);
   const visibleTodo = syncUpdateTodo([], { ...state, hasVersion: state.nextVersion !== "" }, "Update").length > 0;
   return <>
-    <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, music: true, clipboard: true, shelf: true,
+    <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, music: true, borrow: true, shelf: true,
       pluginPages: [], agents: true, translation: true, qq: true, wechat: true, qqMail: true }} pageOrder={order}
       pageButtonStyle={style} onPageOrderChange={changeOrder} showTitle={false} isDetached={false} agentVisualState="idle"
       agentStatusLabel="Agent" qqNotificationCount={2} wechatPending={false} officePending={null} onPageChange={changePage} onCollapse={() => changeExpanded(false)}
@@ -104,7 +104,7 @@ async function checkPageButtonLabels() {
   await resize(800);
   await act(async () => setStyle("iconLabel"));
   await settleLabels();
-  check(row().dataset.pageLabelMode === "all" && visiblePages() === "agents,todo,music,clipboard,shelf,translation,qq"
+  check(row().dataset.pageLabelMode === "all" && visiblePages() === "agents,todo,music,borrow,shelf,translation,qq"
     && visible().every((label) => label.getBoundingClientRect().left >= label.previousElementSibling!.getBoundingClientRect().right
       && label.getBoundingClientRect().width >= label.querySelector(".page-button-content__text")!.getBoundingClientRect().width - 0.5)
     && visible()[0].textContent === "AI Agent" && visible()[1].textContent === (en ? "Todo" : "待办") && fits(),
@@ -117,15 +117,15 @@ async function checkPageButtonLabels() {
   check(row().dataset.pageLabelMode === "current" && visiblePages() === "music" && fits(),
     "A narrower header shows only the current page name and fits beside window actions");
   const actionsLeft = actions().left;
-  const clipboard = row().querySelector<HTMLButtonElement>(".dot-button--clipboard")!;
-  await act(async () => { clipboard.focus(); clipboard.click(); });
+  const borrow = row().querySelector<HTMLButtonElement>(".dot-button--borrow")!;
+  await act(async () => { borrow.focus(); borrow.click(); });
   await settleLabels();
-  check(visiblePages() === "clipboard" && fits() && actions().left === actionsLeft && document.activeElement === clipboard
-    && clipboard.getAttribute("aria-current") === "page",
+  check(visiblePages() === "borrow" && fits() && actions().left === actionsLeft && document.activeElement === borrow
+    && borrow.getAttribute("aria-current") === "page",
     "Switching pages moves the visible name and keeps focus and window actions in place");
 
   const shelf = row().querySelector<HTMLButtonElement>(".dot-button--shelf")!;
-  const target = clipboard.getBoundingClientRect();
+  const target = borrow.getBoundingClientRect();
   const source = shelf.getBoundingClientRect();
   const midpoint = target.left + target.width / 2;
   const fire = (type: string, x: number) => shelf.dispatchEvent(new PointerEvent(type, {
@@ -136,7 +136,7 @@ async function checkPageButtonLabels() {
   await act(async () => { fire("pointermove", midpoint - 2); });
   await act(async () => { fire("pointerup", midpoint - 2); shelf.click(); });
   await settleLabels();
-  check(shelf.nextElementSibling === clipboard && visiblePages() === "clipboard" && fits(),
+  check(shelf.nextElementSibling === borrow && visiblePages() === "borrow" && fits(),
     "Dragging a narrow icon across a longer name reorders once and keeps the current page");
 
   await act(async () => row().querySelector<HTMLButtonElement>(".dot-button--messages")!.click());

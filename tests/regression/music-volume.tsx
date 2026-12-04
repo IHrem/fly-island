@@ -73,7 +73,7 @@ mockIPC((command, payload) => {
 });
 
 const COLLAPSED_ITEMS = ["lyrics", "todo", "agent"] as const;
-const PAGES: IslandPage[] = ["todo", "music", "clipboard"];
+const PAGES: IslandPage[] = ["todo", "music", "borrow"];
 
 type HarnessProps = {
   tucked?: boolean;

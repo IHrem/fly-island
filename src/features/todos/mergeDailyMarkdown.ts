@@ -1,9 +1,27 @@
-import type { TodoItem } from "./types";
+import type { TodoItem, TodoSubtask } from "./types";
 import type { MarkdownTodo, ParsedDailyMarkdown } from "./parseDailyMarkdown";
 import { withoutUpdateTodo } from "./updateTodo.ts";
 
 export type DailyTodoDocument = { todos: TodoItem[]; dailyNote: string };
 export type MarkdownMergeOptions = { createId: () => string; now: number; preferLocal?: boolean };
+
+/**
+ * The steps a parsed task carries, matched to the ones it had by title so a file edit keeps
+ * their ids (a ticked step stays the same step). Without steps in the file, the task's own stay.
+ */
+function subtasksFrom(row: MarkdownTodo, previous: TodoItem | null, createId: () => string): TodoSubtask[] | undefined {
+  if (!row.subtasks) return previous?.subtasks;
+  const pool = previous?.subtasks ?? [];
+  const used = new Set<string>();
+  return row.subtasks.map((subtask) => {
+    const match = pool.find((item) => item.title === subtask.title && !used.has(item.id));
+    if (match) {
+      used.add(match.id);
+      return { ...match, completed: subtask.completed };
+    }
+    return { id: createId(), title: subtask.title, completed: subtask.completed };
+  });
+}
 
 /** Reserve exact titles first (nearest position for duplicates), then infer renames. */
 export function matchMarkdownTodos(existing: TodoItem[], rows: MarkdownTodo[], options: MarkdownMergeOptions): TodoItem[] {
@@ -35,7 +53,12 @@ export function matchMarkdownTodos(existing: TodoItem[], rows: MarkdownTodo[], o
   return rows.map((row, index) => {
     const matched = matches[index];
     const previous = matched === undefined ? null : existing[matched];
-    return previous ? { ...previous, ...row } : { ...row, id: options.createId(), createdAt: options.now + index };
+    const subtasks = subtasksFrom(row, previous, options.createId);
+    // The file's block wins when it says something; a task without one keeps what it had.
+    const detail = { ...(subtasks ? { subtasks } : {}), ...(row.note !== undefined ? { note: row.note } : {}) };
+    return previous
+      ? { ...previous, title: row.title, completed: row.completed, ...detail }
+      : { id: options.createId(), createdAt: options.now + index, title: row.title, completed: row.completed, ...detail };
   });
 }
 

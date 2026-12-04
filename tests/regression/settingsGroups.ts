@@ -4,10 +4,10 @@ import { act } from "react";
 import { MAIL_OTP_ENABLED } from "../../src/features/releaseFlags.ts";
 
 const GROUPS: Record<string, string[]> = {
-  general: ["启动与语言", "展开与收起", "快捷键", "位置", "贴边隐藏", "游戏模式", "备份与迁移"],
+  general: ["启动与语言", "展开与收起", "位置", "贴边隐藏", "游戏模式", "备份与迁移"],
   appearance: ["主题", "颜色", "文字", "大小", "圆角", "岛上的排列", "岛屿展示优先级", "贴边隐藏", "外观预设"],
   todos: ["任务", "番茄钟", "折叠岛屿", "任务显示", "保存路径"],
-  clipboard: ["记录内容", "显示与窗口", "存储位置", "文件中转"],
+  shelf: ["文件中转"],
 };
 
 /** Row titles of the group with this title. */
@@ -130,9 +130,10 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(JSON.parse(localStorage.getItem("fly-island-settings")!).scheduledTodoReminders === true, "Todos: opt-in is saved");
     await act(async () => toggle!.click());
     check(titles(rowsOf(panel, "番茄钟")).join() === "启用番茄钟", "Todos: the focus timer has its own group (reminders hidden while it is off)");
-  } else if (category === "clipboard") {
-    check(titles(rowsOf(panel, "记录内容")).join() === "记录图片,超长图片自动智能切图,切图触发高度(px),最多保存几条", "Clipboard: what is recorded comes first");
-    check(titles(rowsOf(panel, "显示与窗口"))[0] === "一次显示几条", "Clipboard: how the list shows is its own group");
+  } else if (category === "shelf") {
+    const rows = rowsOf(panel, "文件中转");
+    check(titles(rows).join() === "启用文件中转,自动清理", "Shelf: the switch and its cleanup hang together");
+    check(rows[1]?.classList.contains("settings-row--indent"), "Shelf: cleanup hangs indented under the switch");
   } else {
     check(titles(rowsOf(panel, "主题")).join() === "配色,质感,不透明度", "Appearance: the theme holds scheme, material and opacity");
     check(titles(rowsOf(panel, "文字")).join() === "字体,字号", "Appearance: the text group holds the font and its size");

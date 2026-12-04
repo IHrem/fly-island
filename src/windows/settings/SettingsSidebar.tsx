@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowUpRight, ClipboardList, Info, Languages, ListTodo, MessageCircle, MessagesSquare, Music, Palette, Plug, Puzzle, SlidersHorizontal, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, FolderInput, Info, Languages, ListTodo, MessageCircle, MessagesSquare, Music, Palette, Plug, Puzzle, SlidersHorizontal, UserRound, type LucideIcon } from "lucide-react";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { PROJECT_AUTHOR_URL } from "../../features/updater/projectLinks";
@@ -19,7 +19,7 @@ const CATEGORY_ICONS: Record<Exclude<StaticSettingsCategory, "devices" | "clockW
   messages: MessageCircle,
   todos: ListTodo,
   music: Music,
-  clipboard: ClipboardList,
+  shelf: FolderInput,
   translation: Languages,
   agents: MessagesSquare,
   agentConnect: Plug,

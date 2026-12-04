@@ -47,8 +47,8 @@ export async function checkIslandTourPageButtons({ mount, click, settle, check, 
       && actions.querySelectorAll(".icon-button").length === 2, "560px 默认展开岛的 Agent 顶栏有设置和最小化按钮");
     verifyFullRow("默认宽度下页名不溢出");
 
-    await click(".dot-button--clipboard");
-    verifyFullRow("切到剪贴板后页名仍不溢出");
+    await click(".dot-button--borrow");
+    verifyFullRow("切到借还后页名仍不溢出");
     await click(".island-settings-button");
     await click(".settings-sidebar__item[data-category='appearance']");
     const preview = panel.querySelector<HTMLElement>(".agent-page-preview__dots--icon-label")!;

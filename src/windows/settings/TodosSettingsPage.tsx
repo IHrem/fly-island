@@ -34,6 +34,11 @@ export function TodosSettingsPage({
         checked={settings.todoEnabled}
         onChange={(todoEnabled) => onSettingsChange({ ...settings, todoEnabled })}
       />
+      <ModuleSwitchSection
+        label={t.settings.modules.borrow}
+        checked={settings.borrowEnabled}
+        onChange={(borrowEnabled) => onSettingsChange({ ...settings, borrowEnabled })}
+      />
       <SettingsGroup title={t.settings.todo.title}>
         <SettingsToggleRow
           title={t.settings.todo.scheduledReminders}

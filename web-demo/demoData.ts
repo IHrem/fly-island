@@ -80,6 +80,7 @@ export const demoData = {
     translation: { offline: "官网演示不连接翻译服务。安装后，这里显示真实的译文。" },
     tour: {
       todo: "给官网录一段演示",
+      borrow: "投影仪，1，张三",
       search: "PDF",
       translate: "常用的，就在上方",
       translated: "Your essentials, up top",
@@ -162,6 +163,7 @@ export const demoData = {
     translation: { offline: "The website demo isn't connected to a translation service. Once installed, the real translation shows here." },
     tour: {
       todo: "Record a demo for the website",
+      borrow: "Projector, 1, Alex",
       search: "PDF",
       translate: "Your essentials, up top",
       translated: "常用的，就在上方",

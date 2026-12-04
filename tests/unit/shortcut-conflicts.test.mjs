@@ -5,7 +5,7 @@ import { findShortcutOwner, shortcutKey } from "../../src/windows/settings/short
 const owners = [
   { id: "window", label: "打开快捷翻译", shortcut: "Ctrl+Alt+Space" },
   { id: "selection", label: "翻译选中文字", shortcut: "Ctrl+Alt+T" },
-  { id: "clipboard", label: "剪贴板快捷键", shortcut: "Ctrl+Shift+W" },
+  { id: "music-playPause", label: "播放 / 暂停", shortcut: "Ctrl+Shift+W" },
 ];
 
 test("shortcut keys ignore case, spacing and modifier order", () => {
@@ -15,7 +15,7 @@ test("shortcut keys ignore case, spacing and modifier order", () => {
 });
 
 test("a shortcut held by another row names that row", () => {
-  assert.equal(findShortcutOwner("Alt+Ctrl+T", owners, "clipboard"), "翻译选中文字");
+  assert.equal(findShortcutOwner("Alt+Ctrl+T", owners, "music-playPause"), "翻译选中文字");
 });
 
 test("a row keeping its own shortcut, or a free shortcut, has no owner", () => {

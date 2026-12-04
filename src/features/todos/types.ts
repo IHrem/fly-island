@@ -1,11 +1,22 @@
 export type TodoPageMode = "today" | "daily" | "upcoming" | "calendar";
 
+/** One step of a task, ticked on its own. */
+export type TodoSubtask = {
+  id: string;
+  title: string;
+  completed: boolean;
+};
+
 export type TodoItem = {
   id: string;
   title: string;
   completed: boolean;
   remindAt?: number;
   createdAt: number;
+  /** Steps under this task, in the order they were added. */
+  subtasks?: TodoSubtask[];
+  /** A few lines of context about the task, written in its detail. */
+  note?: string;
   /** The update reminder, derived from the updater state and never stored. */
   kind?: "update";
 };

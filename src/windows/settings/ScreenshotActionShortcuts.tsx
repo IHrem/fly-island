@@ -1,7 +1,7 @@
 import { SettingsGroup } from "../../components/settings/SettingsGroup";
 import { ShortcutRecordButton } from "../../components/controls/ShortcutRecordButton";
 import { ShortcutResetButton } from "../../components/controls/ShortcutResetButton";
-import { buildShortcutFromEvent } from "../../features/clipboard/shortcut";
+import { buildShortcutFromEvent } from "../../utils/shortcut";
 import { CAPTURE_ACTIONS, DEFAULT_CAPTURE_ACTIONS } from "../../features/screenshot/storage";
 import { useScreenshotSettings, updateScreenshotSettings } from "../../features/screenshot/useScreenshotSettings";
 import { useTranslation } from "../../i18n";

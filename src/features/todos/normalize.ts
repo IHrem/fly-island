@@ -2,6 +2,7 @@ import type { ScheduledTodo, TodoArchive, TodoItem } from "./types";
 import { getLocalDateString } from "../../utils/date.ts";
 import { normalizeScheduledTodo, sortScheduledTodos } from "./schedule.ts";
 import { normalizeReminderAt } from "./scheduledReminder.ts";
+import { normalizeNote, normalizeSubtasks } from "./subtasks.ts";
 
 /**
  * Reads the stored text of each todo key into the current format. Pure: no
@@ -10,7 +11,7 @@ import { normalizeReminderAt } from "./scheduledReminder.ts";
  */
 
 export function createTodoId() {
-  if ("crypto" in window && typeof window.crypto.randomUUID === "function") {
+  if (typeof window !== "undefined" && "crypto" in window && typeof window.crypto.randomUUID === "function") {
     return window.crypto.randomUUID();
   }
 
@@ -18,12 +19,17 @@ export function createTodoId() {
 }
 
 export function normalizeTodo(todo: Partial<TodoItem>): TodoItem {
+  const subtasks = normalizeSubtasks(todo.subtasks);
+  const note = normalizeNote(todo.note);
+
   return {
     id: typeof todo.id === "string" && todo.id ? todo.id : createTodoId(),
     title: todo.title?.trim() ?? "",
     completed: Boolean(todo.completed),
     ...normalizeReminderAt(todo.remindAt),
     createdAt: typeof todo.createdAt === "number" ? todo.createdAt : Date.now(),
+    ...(subtasks ? { subtasks } : {}),
+    ...(note ? { note } : {}),
   };
 }
 

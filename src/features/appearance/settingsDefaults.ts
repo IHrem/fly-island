@@ -3,10 +3,10 @@ import { DEFAULT_LYRICS_SETTINGS } from "../media/lyrics/lyricsSettings.ts";
 import { DEFAULT_BATTERY_PREFERENCES } from "../battery/preferences.ts";
 import { DEFAULT_TODO_ICON } from "../todos/index.ts";
 import {
-  DEFAULT_AGENT_VISIBLE_ROWS, DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS, DEFAULT_CLIPBOARD_VISIBLE_ROWS, DEFAULT_HOVER_COLLAPSE_DELAY_MS,
+  DEFAULT_AGENT_VISIBLE_ROWS, DEFAULT_AUTO_TUCK_RETRACT_DELAY_MS, DEFAULT_HOVER_COLLAPSE_DELAY_MS,
   DEFAULT_HOVER_EXPAND_DELAY_MS, DEFAULT_ISLAND_CORNER_RADIUS, DEFAULT_MAX_PANEL_HEIGHT, DEFAULT_SHELF_ITEMS, DEFAULT_TASK_TEXT_COLOR,
   AUTO_COLLAPSE_SECONDS, BROWSER_AUTO_TUCK_DELAY_SECONDS, COLLAPSED_ITEMS, COLLAPSED_SLOTS, PAGE_DOTS, TUCK_DELAY_SECONDS, DEFAULT_AUTO_COPY_OTP, GLASS_BLUR, TUCK_EDGE_HEIGHT,
-  AGENT_QUOTA_SOURCES, TODO_VISIBLE_ROWS, COLLAPSED_CORNER_RADIUS, COLLAPSED_HEIGHT, COLLAPSED_PADDING, COLLAPSED_WIDTH, ISLAND_FONT_PERCENT,
+  AGENT_QUOTA_SOURCES, TODO_VISIBLE_ROWS, BORROW_VISIBLE_ROWS, COLLAPSED_CORNER_RADIUS, COLLAPSED_HEIGHT, COLLAPSED_PADDING, COLLAPSED_WIDTH, ISLAND_FONT_PERCENT,
   TODO_ROTATION_SECONDS, TODO_SCROLL_SPEED, MESSAGE_PREVIEW_SECONDS, MESSAGE_EXPAND_MAX_WIDTH, MESSAGE_EXPAND_MAX_HEIGHT,
   MESSAGE_EXPAND_SECONDS, GAME_NOTICE_SECONDS,
 } from "./settingsLimits.ts";
@@ -165,13 +165,10 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   gameDoNotDisturb: true,
   gameAutoTuck: false,
   headerWheelPages: false,
-  // Clipboard: keep the original four-row island height on first launch.
-  clipboardVisibleRows: DEFAULT_CLIPBOARD_VISIBLE_ROWS,
-  clipboardHoverPreview: false,
+  borrowEnabled: true,
+  // Borrow: keep the original four-row island height on first launch.
+  borrowVisibleRows: BORROW_VISIBLE_ROWS.default,
   todoVisibleRows: TODO_VISIBLE_ROWS.default,
-  // Clipboard: a separate window is opt-in; pinning that window defaults to on.
-  clipboardDetached: false,
-  clipboardCloseOnBlur: false,
 };
 
 /** Owner's preferences (2026-11-27), seeded only into a completely new profile. */
@@ -204,7 +201,6 @@ export const FIRST_LAUNCH_SETTINGS: IslandSettings = {
   collapsedPriority: ["lyrics", "agent", "todo", "centeredClock"],
   collapsedLayout: ["pulse", "todoIcon", "text", "centeredClock", "music", "mail", "shelf", "clock", "weather", "agents", "battery", "offWorkCountdown"],
   gameDoNotDisturb: false,
-  clipboardVisibleRows: 6,
+  borrowVisibleRows: 6,
   todoVisibleRows: 6,
-  clipboardCloseOnBlur: true,
 };

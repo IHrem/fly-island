@@ -20,8 +20,8 @@ import type { AgentSessionSummary } from "../../features/agent-status/api";
 import type { UnseenSessions } from "../../features/agent-status/useUnseenSessions";
 import type { AgentUsages } from "../../features/agent-status/usage";
 import type { IslandSettings } from "../../features/appearance/types";
-import { ClipboardHistoryPanel } from "../../features/clipboard/ClipboardHistoryPanel";
-import type { useClipboardHistory } from "../../features/clipboard/useClipboardHistory";
+import { BorrowPanel } from "../../features/borrow/BorrowPanel";
+import type { useBorrowRecords } from "../../features/borrow/useBorrowRecords";
 import { MusicPlayerPanel } from "../../features/media/MusicPlayerPanel";
 import type { useMediaState } from "../../features/media/useMediaState";
 import { FileShelfPanel } from "../../features/file-shelf/FileShelfPanel";
@@ -63,7 +63,7 @@ type IslandPagesProps = {
   messageSource: MessageView["messageSource"];
   openMessages: MessageView["openMessages"];
   media: ReturnType<typeof useMediaState>;
-  clipboard: ReturnType<typeof useClipboardHistory>;
+  borrow: ReturnType<typeof useBorrowRecords>;
   agentSessions: AgentSessionSummary[];
   unseenAgentSessions: UnseenSessions;
   agentRemoval: SessionRemoval;
@@ -97,7 +97,7 @@ export function IslandPages({
   messageSource,
   openMessages,
   media,
-  clipboard,
+  borrow,
   agentSessions,
   unseenAgentSessions,
   agentRemoval,
@@ -119,14 +119,6 @@ export function IslandPages({
     setVolume,
     setPlayMode,
   } = media;
-  const {
-    clipboardHistory,
-    copyClipboardHistoryItem,
-    toggleClipboardHistoryFavorite,
-    updateClipboardHistoryItemNote,
-    deleteClipboardHistoryItem,
-    deleteClipboardHistoryItems,
-  } = clipboard;
   return (
     <Suspense fallback={null}>
       {page === "history" && <NotificationHistoryPanel />}
@@ -169,15 +161,12 @@ export function IslandPages({
           }))}
         />
       )}
-      {page === "clipboard" && (
-        <ClipboardHistoryPanel
-          snapshot={clipboardHistory}
-          hoverPreview={settings.clipboardHoverPreview}
-          onCopyItem={copyClipboardHistoryItem}
-          onToggleFavorite={(id) => void toggleClipboardHistoryFavorite(id)}
-          onUpdateNote={updateClipboardHistoryItemNote}
-          onDeleteItem={(id) => void deleteClipboardHistoryItem(id)}
-          onDeleteItems={deleteClipboardHistoryItems}
+      {page === "borrow" && (
+        <BorrowPanel
+          records={borrow.records}
+          onAdd={borrow.addRecord}
+          onToggleReturned={borrow.toggleReturned}
+          onRemove={borrow.removeRecord}
         />
       )}
       {page === "agents" && <AgentSessionsPanel sessions={agentSessions} view={settings.agentSessionView} sort={settings.agentSessionSort} group={settings.agentSessionGroup} archiveMotion={settings.agentArchiveMotion} cardEffects={settings.agentCardEffects} hostDisplay={settings.agentHostDisplay} showElapsed={settings.agentShowElapsed} showModel={settings.agentShowModel} showActivity={settings.agentShowActivity} unseen={unseenAgentSessions} removal={agentRemoval} reveal={alertedSession} showUsage={settings.agentShowUsage} usages={agentUsages} approvals={agentApprovals} maxVisibleRows={settings.agentVisibleRows} onListHeightChange={onAgentListHeight} />}

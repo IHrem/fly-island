@@ -6,13 +6,12 @@ import { useOfficeSources } from "../../features/messages/office-im/useOfficeIm"
 import { getCaptureConfig, listenCaptureChanged } from "../../features/notification-capture/api";
 import { useNativePlugins, usePlugins } from "../../features/plugins";
 import { PLUGIN_RUNTIME_ENABLED } from "../../features/releaseFlags.ts";
-import { islandPageFor, pluginPagesFrom, resolveIslandPage, resolveMessageSource, type IslandFeatures } from "./features";
+import { pluginPagesFrom, resolveIslandPage, resolveMessageSource, type IslandFeatures } from "./features";
 import type { IslandPage } from "./types";
 import type { IslandModeReason } from "./diagnosticMode";
 
 type IslandFeatureOptions = {
   settings: IslandSettings;
-  clipboardEnabled: boolean;
   qqEnabled: boolean;
   wechatEnabled: boolean;
   telegramEnabled: boolean;
@@ -34,7 +33,6 @@ type IslandFeatureOptions = {
  */
 export function useIslandFeatures({
   settings,
-  clipboardEnabled,
   qqEnabled,
   wechatEnabled,
   telegramEnabled,
@@ -73,8 +71,8 @@ export function useIslandFeatures({
     feishu: office.feishu,
     wecom: office.wecom,
     todo: settings.todoEnabled,
+    borrow: settings.borrowEnabled,
     music: settings.musicEnabled,
-    clipboard: clipboardEnabled,
     shelf: settings.shelfEnabled,
     qq: qqEnabled,
     wechat: wechatEnabled,
@@ -85,13 +83,13 @@ export function useIslandFeatures({
     pluginPages,
     battery: hasBattery,
     offWorkCountdown: nativePlugins.offWorkCountdown,
-  }), [clipboardEnabled, qqEnabled, settings.agentStatusEnabled, settings.mailEnabled, settings.musicEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, wechatEnabled, hasBattery, telegramEnabled, hasPluginMessages, pluginPages, office.dingtalk, office.feishu, office.wecom, nativePlugins.offWorkCountdown, captureEnabled]);
+  }), [qqEnabled, settings.agentStatusEnabled, settings.borrowEnabled, settings.mailEnabled, settings.musicEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, wechatEnabled, hasBattery, telegramEnabled, hasPluginMessages, pluginPages, office.dingtalk, office.feishu, office.wecom, nativePlugins.offWorkCountdown, captureEnabled]);
 
   useEffect(() => {
-    const next = islandPageFor(page, features, settings.clipboardDetached);
+    const next = resolveIslandPage(page, features);
     if (next && next !== page) setPage(next);
     else if (!next && page === "battery") setPage("settings");
-  }, [features, page, setPage, settings.clipboardDetached]);
+  }, [features, page, setPage]);
 
   useEffect(() => {
     const next = resolveMessageSource(messageSource, features);

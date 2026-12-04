@@ -8,6 +8,7 @@ import { useTodoTimer } from "./useTodoTimer";
 import type { TodoDuration, TodoTimer } from "./timer";
 import type { TodoItem } from "./types";
 import { normalizeReminderAt } from "./scheduledReminder";
+import { normalizeNote, normalizeSubtasks } from "./subtasks";
 /** Today's todo items, the input draft and the todo shown on the collapsed island. */
 export function useTodoList(onStartTodo: () => void, onTimerExpired?: () => void, todoTimerEnabled = false, rotateTodos = false, onTimerReminder?: (round: TodoTimer) => void, timerReminder = false) {
   const [todos, setTodos] = useState<TodoItem[]>(loadTodos);
@@ -131,6 +132,13 @@ export function useTodoList(onStartTodo: () => void, onTimerExpired?: () => void
     });
   }, []);
 
+  /** A task's steps and note; emptying either drops it, so a plain task stays plain. */
+  const updateTodoDetail = useCallback((id: string, patch: Pick<TodoItem, "subtasks" | "note">) => {
+    setTodos((currentTodos) => currentTodos.map((todo) => todo.id === id
+      ? { ...todo, subtasks: normalizeSubtasks(patch.subtasks), note: normalizeNote(patch.note) }
+      : todo));
+  }, []);
+
   useEffect(() => {
     saveTodos(todos);
   }, [todos]);
@@ -162,5 +170,6 @@ export function useTodoList(onStartTodo: () => void, onTimerExpired?: () => void
     deleteTodo,
     reorderTodo,
     moveTodoToIndex,
+    updateTodoDetail,
   };
 }

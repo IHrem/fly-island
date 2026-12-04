@@ -64,8 +64,6 @@ export const PAGES = [
   "agent-list-height.html",
   "collapsed-message-animation.html?test=1",
   "collapsed-message-animation.html?test=1&features=enabled",
-  "clipboard-history.html",
-  "clipboard-window.html?test=1",
   "file-shelf.html",
   "i18n.html?test=1",
   "island-tour.html?test=1&shoulders=1",

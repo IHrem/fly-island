@@ -16,6 +16,7 @@ function Harness() {
     currentDate="2026-11-12" activeTodoId={null} enableTodoReorder scrollStartRows={3}
     onDraftChange={noop} onDraftDateChange={noop} onAddTodo={noop} onToggleTodo={noop}
     onUpdateTodo={noop} onStartTodo={noop} onDeleteTodo={noop}
+    onDetailChange={list.updateTodoDetail}
     onReorderTodo={(id, index) => { moves.push([id, index]); list.moveTodoToIndex(id, index); }} />;
 }
 const messages: string[] = [];

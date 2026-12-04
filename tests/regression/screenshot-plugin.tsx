@@ -41,7 +41,7 @@ mockIPC((command, payload) => {
   if (command === "screenshot_start_task") { starts++; return null; }
   if (command === "get_plugins") return { registry: { developerMode: false, indexUrl: "", installed: {} }, live: {} };
   if (command === "get_plugins_index") return [];
-  if (command === "get_clipboard_history") return { settings: { enabled: true, captureImages: false, maxItems: 100, shortcutEnabled: true, shortcut: "Ctrl+Alt+V" }, items: [] };
+  if (command === "get_file_shelf") return { items: [] };
   return null;
 }, { shouldMockEvents: true });
 function Harness() {

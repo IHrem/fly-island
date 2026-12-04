@@ -17,10 +17,10 @@ export type IslandText = {
   todoList: string;
   todoListWithUpdate: string;
   music: string;
-  clipboardHistory: string;
+  borrow: string;
   shelf: string;
   /** Short page names in the tips above the header dots. */
-  pageNames: { todo: string; music: string; clipboard: string; shelf: string; translation: string; battery: string; offWorkCountdown: string; history: string };
+  pageNames: { todo: string; borrow: string; music: string; shelf: string; translation: string; battery: string; offWorkCountdown: string; history: string };
   agentPage: string;
   /** The collapsed island's accessible name while it shows the lyric line. */
   collapsedLyricsLabel: string;
@@ -47,9 +47,9 @@ export const zhCN: IslandText = {
   todoList: "任务清单",
   todoListWithUpdate: "任务清单（有新版本）",
   music: "Music",
-  clipboardHistory: "剪贴板历史",
+  borrow: "物品借还",
   shelf: "文件中转",
-  pageNames: { todo: "待办", music: "音乐", clipboard: "剪贴板", shelf: "文件中转", translation: "翻译", battery: "笔记本电池", offWorkCountdown: "下班倒计时", history: "通知历史" },
+  pageNames: { todo: "待办", borrow: "借还", music: "音乐", shelf: "文件中转", translation: "翻译", battery: "笔记本电池", offWorkCountdown: "下班倒计时", history: "通知历史" },
   agentPage: "AI Agent",
   collapsedLyricsLabel: "歌词",
   calendar: "日历",
@@ -75,9 +75,9 @@ export const en: IslandText = {
   todoList: "Tasks",
   todoListWithUpdate: "Tasks (update available)",
   music: "Music",
-  clipboardHistory: "Clipboard history",
+  borrow: "Borrowed items",
   shelf: "File shelf",
-  pageNames: { todo: "Todo", music: "Music", clipboard: "Clipboard", shelf: "File shelf", translation: "Translate", battery: "Laptop battery", offWorkCountdown: "Countdown", history: "History" },
+  pageNames: { todo: "Todo", borrow: "Borrow", music: "Music", shelf: "File shelf", translation: "Translate", battery: "Laptop battery", offWorkCountdown: "Countdown", history: "History" },
   agentPage: "AI Agent",
   collapsedLyricsLabel: "Lyrics",
   calendar: "Calendar",
