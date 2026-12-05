@@ -144,14 +144,28 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # A draft, not a published release: the installers get checked before anyone is offered
-      # them, and nothing here can overwrite a version that is already out.
-      - name: Create draft release
+      # Tag push: publish a formal GitHub Release.
+      - name: Publish tag release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          draft: true
+          draft: false
           name: ${{ github.ref_name }}
+          files: |
+            artifacts/*.exe
+            artifacts/*.msi
+          fail_on_unmatched_files: true
+
+      # Main push: automatically publish/update a rolling pre-release with the latest installers.
+      - name: Publish rolling main release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-main
+          name: "Latest Main (${{ github.sha }})"
+          prerelease: true
+          draft: false
+          make_latest: false
           files: |
             artifacts/*.exe
             artifacts/*.msi
