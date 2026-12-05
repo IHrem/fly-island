@@ -17,6 +17,10 @@ export type BorrowText = {
   remove: string;
   empty: string;
   summary: (pending: number, total: number) => string;
+  /** Live preview of the parsed input before submitting. */
+  livePreview: (item: string, quantity: number, borrower: string) => string;
+  /** Gentle hint while typing when fewer than two parts are entered. */
+  liveNeedMore: string;
 };
 
 export const zhCN: BorrowText = {
@@ -33,6 +37,8 @@ export const zhCN: BorrowText = {
   remove: "删除这条记录",
   empty: "还没有借出记录",
   summary: (pending, total) => `未归还 ${pending} 件，共 ${total} 条`,
+  livePreview: (item, quantity, borrower) => `将记录：${item} ×${quantity} → ${borrower}`,
+  liveNeedMore: "继续输入「数量，借用人」或「借用人」，例如：投影仪，1，张三",
 };
 
 export const en: BorrowText = {
@@ -49,4 +55,6 @@ export const en: BorrowText = {
   remove: "Delete this record",
   empty: "Nothing is lent out",
   summary: (pending, total) => `${pending} still out of ${total}`,
+  livePreview: (item, quantity, borrower) => `Will add: ${item} ×${quantity} → ${borrower}`,
+  liveNeedMore: "Keep typing quantity and borrower, e.g. Projector, 1, Alex",
 };

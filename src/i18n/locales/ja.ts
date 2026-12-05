@@ -486,6 +486,8 @@ const ja: Translations = {
     remove: "この記録を削除",
     empty: "貸し出し中のものはありません",
     summary: (pending, total) => `未返却 ${pending} 件、全 ${total} 件`,
+    livePreview: (item, quantity, borrower) => `追加内容：${item} ×${quantity} → ${borrower}`,
+    liveNeedMore: "続けて数量と相手を入力（例：プロジェクター, 1, 田中）",
   },
   clipboard: {
     pinWindow: "ウィンドウを上に保つ",

@@ -486,6 +486,8 @@ const es: Translations = {
     remove: "Eliminar este registro",
     empty: "No hay nada prestado",
     summary: (pending, total) => `${pending} sin devolver de ${total}`,
+    livePreview: (item, quantity, borrower) => `Se añadirá: ${item} ×${quantity} → ${borrower}`,
+    liveNeedMore: "Sigue escribiendo cantidad y persona, ej.: Proyector, 1, Alex",
   },
   clipboard: {
     pinWindow: "Mantenga la ventana en la parte superior",

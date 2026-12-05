@@ -62,6 +62,7 @@
   border: 1px solid var(--color-white-a09);
   border-radius: var(--corner-sm);
   outline: none;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
 .borrow-panel__input::placeholder {
@@ -107,6 +108,21 @@
   color: color-mix(in srgb, #b5541c calc(var(--is-light) * 100%), #ffc7a1);
   font-size: calc(12px * var(--island-font-scale, 1));
   line-height: 1.4;
+}
+
+.borrow-panel__live-hint {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.borrow-panel__live-hint[data-valid="true"] {
+  color: var(--color-success);
 }
 
 .borrow-panel__empty {
@@ -168,6 +184,7 @@
   height: 32px;
   padding: 0 4px 0 2px;
   border-radius: var(--corner-sm);
+  transition: background 140ms ease, opacity 160ms ease;
 }
 
 .borrow-row:hover {
@@ -209,10 +226,14 @@
 
 .borrow-row__quantity {
   flex: none;
+  padding: 2px 6px;
   color: var(--text-2);
   font-size: calc(11px * var(--island-font-scale, 1));
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
   white-space: nowrap;
+  background: rgba(var(--overlay-rgb), 0.06);
+  border-radius: var(--corner-xs);
 }
 
 .borrow-row__borrower {
@@ -224,6 +245,10 @@
 }
 
 /* A returned row steps back, so what is still out reads first. */
+.borrow-row[data-returned] {
+  opacity: 0.65;
+}
+
 .borrow-row[data-returned] .borrow-row__item,
 .borrow-row[data-returned] .borrow-row__quantity,
 .borrow-row[data-returned] .borrow-row__borrower {

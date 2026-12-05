@@ -486,6 +486,8 @@ const ko: Translations = {
     remove: "이 기록 삭제",
     empty: "대여 중인 물품이 없습니다",
     summary: (pending, total) => `미반납 ${pending}건, 전체 ${total}건`,
+    livePreview: (item, quantity, borrower) => `추가됨: ${item} ×${quantity} → ${borrower}`,
+    liveNeedMore: "수량과 대여자를 계속 입력하세요 (예: 프로젝터, 1, 김철수)",
   },
   clipboard: {
     pinWindow: "창을 맨 위에 유지",

@@ -5,12 +5,15 @@ description = "The website demo of fly-island, in a native Mac window."
 edition = "2021"
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+# Pinned to a minor, not left at `2`: tauri's CLI refuses to build when the Rust crate and the
+# `@tauri-apps/api` package are on different minors, and the root project's lock is on 2.11.x. Left
+# loose, `2` resolved to 2.13 here and this shell could not build at all (2026-12-05).
+tauri-build = { version = "~2.6", features = [] }
 
 [dependencies]
 # `macos-private-api` is what lets a window be transparent on macOS (a window without it paints an
 # opaque background). It rules out the Mac App Store, which a preview does not care about.
-tauri = { version = "2", features = ["macos-private-api"] }
+tauri = { version = "~2.11", features = ["macos-private-api"] }
 
 [profile.release]
 codegen-units = 1

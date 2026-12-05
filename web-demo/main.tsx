@@ -15,6 +15,7 @@ import { AGENT_QUOTA_SOURCES } from "../src/features/appearance/settingsLimits";
 import { COLOR_REFRESH_KEY } from "../src/features/appearance/storage";
 import { NATIVE_PLUGINS_KEY } from "../src/features/plugins/native/storage";
 import { demoData } from "./demoData";
+import { startGlassBackdrop } from "./glassBackdrop";
 import { installDemoMocks } from "./mocks";
 import { startTour } from "./tour";
 
@@ -39,6 +40,9 @@ localStorage.setItem(NATIVE_PLUGINS_KEY, JSON.stringify(["kimiCode", "zcode", "a
 localStorage.setItem(COLOR_REFRESH_KEY, "1");
 // A started task shows on the collapsed island ahead of the Agent task, so starting one is visible.
 localStorage.setItem("fly-island-settings", JSON.stringify({
+  material: "liquidGlass",
+  glassIntensity: 72,
+  glassBlur: 55,
   islandBackgroundColor: "#000000",
   islandCornerRadius: 16,
   collapsedCornerRadius: 8,
@@ -65,4 +69,5 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   </React.StrictMode>,
 );
 
+startGlassBackdrop();
 startTour(data, window.matchMedia("(prefers-reduced-motion: reduce)").matches);

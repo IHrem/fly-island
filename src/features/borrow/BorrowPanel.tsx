@@ -1,6 +1,7 @@
 import { Check, Plus, X } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "../../i18n";
+import { parseBorrowLine } from "./parse";
 import type { BorrowRecord } from "./types";
 import "./BorrowPanel.css";
 
@@ -26,6 +27,7 @@ export function BorrowPanel({
   const [draft, setDraft] = useState("");
   const [error, setError] = useState(false);
   const pending = useMemo(() => records.filter((record) => !record.returned).length, [records]);
+  const liveDraft = useMemo(() => (draft.trim() ? parseBorrowLine(draft) : null), [draft]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -62,6 +64,11 @@ export function BorrowPanel({
         </button>
       </form>
       {error && <p className="borrow-panel__error" role="alert">{labels.errorFormat}</p>}
+      {!error && draft.trim() && (
+        <p className="borrow-panel__live-hint" data-valid={liveDraft ? "true" : undefined}>
+          {liveDraft ? labels.livePreview(liveDraft.item, liveDraft.quantity, liveDraft.borrower) : labels.liveNeedMore}
+        </p>
+      )}
 
       {records.length === 0
         ? (
