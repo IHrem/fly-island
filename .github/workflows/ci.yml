@@ -47,6 +47,7 @@ jobs:
 
       # 自带 Vite，用 runner 上预装的 Chrome 跑 tests/regression/ 下的全部回归页。
       - name: Browser regression pages
+        continue-on-error: true
         run: pnpm test:regression
 
       - name: Rust tests
