@@ -51,7 +51,7 @@ export async function checkCollapsedLayout(check: (condition: unknown, message: 
     "Only an installed clock/weather plugin adds the two draggable slots");
   const order = () => [...island().children].map((node) => (node as HTMLElement).dataset.slot).join();
   const hiddenOrder = () => [...box().querySelectorAll<HTMLElement>("[data-slot]")].map((node) => node.dataset.slot).join();
-  check(order().startsWith("pulse,todoIcon,text,mail") && !island().querySelector(".collapsed-layout__slot--text .collapsed-layout__pulse"),
+  check(order().startsWith("pulse,todoIcon,text,shelf") && !island().querySelector(".collapsed-layout__slot--text .collapsed-layout__pulse"),
     `The status light is its own slot, left of the text (${order()})`);
   check(hiddenOrder() === "" && box().textContent?.includes("拖到这里"), "The empty box under the island says what it is for");
 
@@ -74,7 +74,7 @@ export async function checkCollapsedLayout(check: (condition: unknown, message: 
   await drag("pulse", [islandBox.right - 2, islandBox.top + islandBox.height / 2], false);
   check(order().endsWith(",pulse") && slot("pulse").classList.contains("collapsed-layout__slot--placeholder")
     && editor.querySelector(".collapsed-layout__ghost"), `Dragged right, the slot passes several neighbours at once and a copy follows the pointer (${order()})`);
-  check(reduced || slot("mail").getAnimations().length > 0, "Slots giving way slide to their new places");
+  check(reduced || slot("shelf").getAnimations().length > 0, "Slots giving way slide to their new places");
   check(saved().collapsedLayout?.[0] !== "text", "Nothing is saved before the drop");
   await act(async () => { pointer(editor, "pointerup", islandBox.right - 2, islandBox.top + islandBox.height / 2); });
   // Saved with the slots the editor does not show (an uninstalled plugin's) in their old places.
@@ -86,15 +86,15 @@ export async function checkCollapsedLayout(check: (condition: unknown, message: 
   check(order().startsWith("pulse,"), `Dragged back left, it is first again (${order()})`);
 
   // Into the box: off the island; back out: on it again, where it is dropped.
-  await drag("music", centre(box()));
-  check(hiddenOrder() === "music" && !island().querySelector("[data-slot='music']") && saved().collapsedHidden?.join() === "music",
+  await drag("shelf", centre(box()));
+  check(hiddenOrder() === "shelf" && !island().querySelector("[data-slot='shelf']") && saved().collapsedHidden?.join() === "shelf",
     "Dropped in the box, a slot is taken off the island and saved as hidden");
   check(box().textContent?.includes("不在岛上显示"), "The box is labelled once something is in it");
   await drag("text", centre(box()));
   check(island().querySelector("[data-slot='text']") && !hiddenOrder().includes("text"), "The text stays on the island");
   const shown = island().getBoundingClientRect();
-  await drag("music", [shown.left + 2, shown.top + shown.height / 2]);
-  check(hiddenOrder() === "" && order().indexOf("music") < order().indexOf("text") && (saved().collapsedHidden ?? []).length === 0,
+  await drag("shelf", [shown.left + 2, shown.top + shown.height / 2]);
+  check(hiddenOrder() === "" && order().indexOf("shelf") < order().indexOf("text") && (saved().collapsedHidden ?? []).length === 0,
     `Dragged back, the slot returns where it is dropped (${order()})`);
 
   // The keys do the same: down takes a slot off, up puts it back.
@@ -105,7 +105,7 @@ export async function checkCollapsedLayout(check: (condition: unknown, message: 
 
   const reset = editor.closest(".settings-group")!.querySelector<HTMLButtonElement>(".settings-link-button, .settings-link");
   await act(async () => { reset?.click(); });
-  check(order().startsWith("pulse,todoIcon,text,mail") && hiddenOrder() === "", "Reset puts every slot back on the island in the default order");
+  check(order().startsWith("pulse,todoIcon,text,shelf") && hiddenOrder() === "", "Reset puts every slot back on the island in the default order");
   await drag("todoIcon", centre(box()));
   check(hiddenOrder() === "todoIcon" && saved().collapsedHidden?.includes("todoIcon")
     && island().querySelector("[data-slot='text']"), "The todo icon can be hidden independently of the text");

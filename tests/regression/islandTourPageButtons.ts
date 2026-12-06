@@ -61,10 +61,10 @@ export async function checkIslandTourPageButtons({ mount, click, settle, check, 
     await settle(100);
     check(row.dataset.pageLabelMode === "current" && visibleNames(row).map((text) => text.textContent).join() === t.island.agentPage
       && rowFits(row, actions), `${locale} 大字号和极窄顶栏仅保留当前 Agent 页名`);
-    panel.style.width = "226px";
+    panel.style.width = "180px";
     await settle(100);
     check(row.dataset.pageLabelMode === "icons" && visibleNames(row).length === 0 && rowFits(row, actions)
-      && row.querySelectorAll("[data-page-button] svg").length === 7,
+      && row.querySelectorAll("[data-page-button] svg").length === 5,
     `${locale} 继续缩窄后七个图标都保留`);
     panel.style.removeProperty("--island-font-scale");
     panel.style.removeProperty("width");

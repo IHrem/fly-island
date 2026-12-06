@@ -83,7 +83,7 @@ try {
     "Pages sit in three named groups (Plugins and About after them), set apart by space rather than visible headings");
   check(host.querySelector(".settings-search-field__input") && !host.querySelector("button[aria-expanded]"),
     "The sidebar starts with a search field and has nothing to fold");
-  check(listed().join() === "general,appearance,todos,music,translation,shelf,messages,agents,agentConnect,plugins,about",
+  check(listed().join() === "general,appearance,todos,translation,shelf,agents,agentConnect,plugins,about",
     "Every page is listed once, in sidebar order");
   const listGroups = [...host.querySelectorAll<HTMLElement>(".settings-sidebar__list .settings-sidebar__group")];
   const lastGroup = listGroups[listGroups.length - 1];

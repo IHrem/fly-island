@@ -313,7 +313,7 @@ export async function checkAppearance(check: (condition: unknown, message: strin
     check(labeledChoice.getAttribute("aria-pressed") === "true" && storedSettings().pageButtonStyle === "iconLabel"
       && previewButtons.dataset.pageLabelMode !== "icons"
       && previewButtons.querySelector('[data-page-button="agents"] .page-button-content__text')?.textContent === "AI Agent"
-      && previewButtons.querySelector('[data-page-button="qq"] .page-button-content__text')?.textContent === "消息",
+      && previewButtons.querySelector('[data-page-button="todo"] .page-button-content__text')?.textContent === "待办",
       "The third page button style saves and draws the localized labels in the appearance preview");
     const autoWidth = inputNamed("根据内容自动调整长度")!;
     check(autoWidth.checked && !inputNamed("宽度"), "The notch uses automatic width by default");

@@ -104,16 +104,15 @@ async function checkPageButtonLabels() {
   await resize(800);
   await act(async () => setStyle("iconLabel"));
   await settleLabels();
-  check(row().dataset.pageLabelMode === "all" && visiblePages() === "agents,todo,borrow,shelf,translation,qq"
+  check(row().dataset.pageLabelMode === "all" && visiblePages() === "agents,todo,borrow,shelf,translation"
     && visible().every((label) => label.getBoundingClientRect().left >= label.previousElementSibling!.getBoundingClientRect().right
       && label.getBoundingClientRect().width >= label.querySelector(".page-button-content__text")!.getBoundingClientRect().width - 0.5)
     && visible()[0].textContent === "AI Agent" && visible()[1].textContent === (en ? "Todo" : "待办") && fits(),
     "Wide icon-label buttons show all localized names next to their icons");
-  check(dot()?.closest("button")?.getAttribute("aria-label")?.includes(en ? "update available" : "有新版本")
-    && fixture.querySelector(".dot-button--messages .island-message-button__dot"),
-    "Icon-label buttons keep the localized update announcement and the message dot");
+  check(dot()?.closest("button")?.getAttribute("aria-label")?.includes(en ? "update available" : "有新版本"),
+    "Icon-label buttons keep the localized update announcement");
 
-  await resize(400);
+  await resize(320);
   check(row().dataset.pageLabelMode === "current" && visiblePages() === "borrow" && fits(),
     "A narrower header shows only the current page name and fits beside window actions");
   const actionsLeft = actions().left;
@@ -139,16 +138,12 @@ async function checkPageButtonLabels() {
   check(shelf.nextElementSibling === borrow && visiblePages() === "borrow" && fits(),
     "Dragging a narrow icon across a longer name reorders once and keeps the current page");
 
-  await act(async () => row().querySelector<HTMLButtonElement>(".dot-button--messages")!.click());
-  await settleLabels();
-  check(visiblePages() === "qq" && fits(), "The message entry can be the current labeled page");
-
-  await resize(220);
+  await resize(180);
   check(row().dataset.pageLabelMode === "icons" && visible().length === 0 && fits()
     && buttons().every((button) => button.querySelector("svg") && button.getAttribute("aria-label") && button.dataset.tip),
     `The narrowest header fits all the icons and keeps their accessible names and tooltips (${row().dataset.pageLabelMode}, ${visible().length} labels, fit=${fits()})`);
   await resize(800);
-  check(row().dataset.pageLabelMode === "all" && visible().length === 7 && fits(),
+  check(row().dataset.pageLabelMode === "all" && visible().length === 5 && fits(),
     "Widening the header restores all page names");
 
   fixture.style.removeProperty("width");

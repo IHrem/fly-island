@@ -34,14 +34,6 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
       "Music: opting in saves LX access and exposes its port");
     await act(async () => lx!.click());
   }
-  if (category === "appearance") {
-    const translation = rowsOf(panel, "岛上的排列").find(item => item.querySelector(".settings-row__title")?.textContent === "收起态附加歌词")
-      ?.querySelector<HTMLInputElement>("input[role='switch']");
-    check(translation && !translation.checked, "Layout: the lyrics translation has its own visibility control");
-    await act(async () => translation!.click());
-    check(JSON.parse(localStorage.getItem("fly-island-settings")!).collapsedAdditionalLyrics === true, "Layout: toggle updates the shared translation preference");
-    await act(async () => translation!.click());
-  }
   const expected = GROUPS[category];
   if (!expected) return;
   const shown = [...panel.querySelectorAll<HTMLElement>(".settings-group__title")].map((title) => title.textContent);
@@ -51,27 +43,22 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(titles(expandRows).join() === "展开方式,展开后自动收起,在顶栏滚动切换页面", "General: opening and header wheel navigation share a group");
     check(expandRows[2]?.querySelector<HTMLInputElement>("input[role='switch']")?.checked === false, "General: plain wheel navigation is opt-in");
     const game = () => rowsOf(panel, "游戏模式");
-    check(titles(game()).join() === "全屏时免打扰,仍显示通知", "General: game mode has its own group, its notifications indented under it");
-    check(game()[1]?.classList.contains("settings-row--indent"), "General: game-mode notifications hang indented under game mode");
-    const quiet = game()[0].querySelector<HTMLInputElement>("[role='switch']")!;
-    await act(async () => quiet.click());
-    check(game().length === 1, "General: game-mode notifications hide while game mode is off");
-    await act(async () => quiet.click());
+    check(titles(game()).join() === "全屏时免打扰", "General: game mode has its own group");
     check(titles(rowsOf(panel, "贴边隐藏")).join().endsWith("待办计时时不贴边,浏览器打开时自动贴边"), "General: browser tuck is off by default and its dwell rows are hidden");
-    const browserSwitch = rowsOf(panel, "贴边隐藏")[6].querySelector<HTMLInputElement>("[role='switch']")!;
+    const browserSwitch = rowsOf(panel, "贴边隐藏")[5].querySelector<HTMLInputElement>("[role='switch']")!;
     check(!browserSwitch.checked, "General: browser auto-tuck defaults off");
     await act(async () => browserSwitch.click());
     const tuck = rowsOf(panel, "贴边隐藏");
-    check(titles(tuck).join() === "永远不自动贴边,闲置时贴边隐藏,收起后贴边,Agent 运行时不贴边,播放音乐时不贴边,待办计时时不贴边,浏览器打开时自动贴边,鼠标停留后展开,点击贴边岛屿展开,鼠标移开后贴边"
+    check(titles(tuck).join() === "永远不自动贴边,闲置时贴边隐藏,收起后贴边,Agent 运行时不贴边,待办计时时不贴边,浏览器打开时自动贴边,鼠标停留后展开,点击贴边岛屿展开,鼠标移开后贴边"
       && !tuck[1]?.classList.contains("settings-row--indent")
-      && tuck.slice(2, 6).every((row) => row.classList.contains("settings-row--indent"))
-      && !tuck[6]?.classList.contains("settings-row--indent")
-      && tuck.slice(7).every((row) => row.classList.contains("settings-row--indent")), "General: never-tuck, idle tuck with its keep-visible rows, then browser tuck with its dwell, click-to-open and leave-to-tuck");
-    const slider = tuck[7].querySelector<HTMLInputElement>("input[type='range']")!;
-    const number = tuck[7].querySelector<HTMLInputElement>("[role='spinbutton']")!;
+      && tuck.slice(2, 5).every((row) => row.classList.contains("settings-row--indent"))
+      && !tuck[5]?.classList.contains("settings-row--indent")
+      && tuck.slice(6).every((row) => row.classList.contains("settings-row--indent")), "General: never-tuck, idle tuck with its keep-visible rows, then browser tuck with its dwell, click-to-open and leave-to-tuck");
+    const slider = tuck[6].querySelector<HTMLInputElement>("input[type='range']")!;
+    const number = tuck[6].querySelector<HTMLInputElement>("[role='spinbutton']")!;
     check(slider.min === "0" && slider.max === "10" && slider.step === "0.01"
       && slider.value === "0.65" && number.value === "0.65"
-      && tuck[7].querySelectorAll(".number-stepper__button").length === 2,
+      && tuck[6].querySelectorAll(".number-stepper__button").length === 2,
       "General: browser dwell slider and number stepper both show 0.65 s at hundredth-second precision");
     const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     await act(async () => number.focus());
@@ -81,18 +68,18 @@ export async function checkGroups(category: string, panel: HTMLElement, check: (
     check(number.value === "3.47", `General: typed dwell is committed to the number field (${number.value})`);
     check(slider.value === "3.47", `General: typed dwell updates the slider (${slider.value})`);
     check(savedDelay === 3.47, `General: typed dwell is saved (${savedDelay})`);
-    const reset = tuck[7].querySelector<HTMLButtonElement>(".settings-slider__reset")!;
+    const reset = tuck[6].querySelector<HTMLButtonElement>(".settings-slider__reset")!;
     await act(async () => reset.click());
     check(slider.value === "0.65" && number.value === "0.65"
       && JSON.parse(localStorage.getItem("fly-island-settings")!).browserAutoTuckDelaySeconds === 0.65,
       "General: browser dwell reset saves exactly 0.65 s");
-    const clickToOpen = tuck[8].querySelector<HTMLInputElement>("[role='switch']")!;
+    const clickToOpen = tuck[7].querySelector<HTMLInputElement>("[role='switch']")!;
     await act(async () => clickToOpen.click());
     check(slider.disabled && number.disabled
       && JSON.parse(localStorage.getItem("fly-island-settings")!).browserAutoTuckClickToOpen === true,
       "General: click-to-open saves on and disables the dwell controls");
     await act(async () => clickToOpen.click());
-    const collapseOnLeave = tuck[9].querySelector<HTMLInputElement>("[role='switch']")!;
+    const collapseOnLeave = tuck[8].querySelector<HTMLInputElement>("[role='switch']")!;
     check(collapseOnLeave.checked, "General: browser expanded-panel auto-tuck defaults on to preserve existing behavior");
     const dwellBeforeToggle = JSON.parse(localStorage.getItem("fly-island-settings")!).browserAutoTuckDelaySeconds;
     await act(async () => collapseOnLeave.click());

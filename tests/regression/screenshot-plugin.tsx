@@ -104,7 +104,7 @@ check(shortcut === "Ctrl+Shift+F9" && loadScreenshotSettings().shortcut === shor
 await record("j", "KeyJ", true, false, true);
 check(shortcut === "Ctrl+Shift+F9" && loadScreenshotSettings().shortcut === shortcut && document.querySelector('[role="alert"]')?.textContent?.includes("occupied"), "OS registration conflict preserves previous saved and active shortcut");
 const beforeConflict = configurations.length;
-await record("v", "KeyV", true, false, true);
+await record("t", "KeyT", true, false, true);
 check(configurations.length === beforeConflict && shortcut === "Ctrl+Shift+F9" && !!document.querySelector('[role="alert"]'), "conflict with another Fly Island function is rejected before native registration");
 const rowSwitch = (title: string) => {
   const row = [...document.querySelectorAll<HTMLElement>(".settings-row")].find((node) => node.textContent?.includes(title));

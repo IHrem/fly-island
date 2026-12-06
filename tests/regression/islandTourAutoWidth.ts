@@ -46,8 +46,8 @@ export async function checkIslandAutoWidth({ mount, unmount, settle, check }: {
     });
   };
   const notebook = () => document.querySelector(".island__todo-icon .todo-notebook-icon");
-  check(text()?.textContent === "阅读" && notebook() && document.querySelector(".music-wave-button") && document.querySelector(".collapsed-weather"),
-    `收起岛显示两字待办、小本子、音乐波形和天气（${parts()}）`);
+  check(text()?.textContent === "阅读" && notebook() && document.querySelector(".collapsed-weather"),
+    `收起岛显示两字待办、小本子和天气（${parts()}）`);
   const shortWithNotebook = shown();
   check(shortWithNotebook > MIN * SCALE && shortWithNotebook <= (MIN + 34) * SCALE,
     `自动长度为小本子和间距补足空间（${shown().toFixed(1)}px；${parts()}）`);

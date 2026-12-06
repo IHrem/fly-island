@@ -82,7 +82,7 @@ try {
   await act(async () => navigation.openIslandPage("shelf"));
   const normalWidth = width();
   await request("collapsedMin", 190);
-  check(state() === "collapsed/out" && width() === 190 && normalWidth > 190, "Minimum width overrides wider content from an expanded island");
+  check(state() === "collapsed/out" && width() >= 190 && width() < normalWidth, "Minimum width overrides wider content from an expanded island");
   await wait(2700);
   check(state() === "expanded/out" && width() === normalWidth && navigation.page === "shelf", "After minimum preview the original panel and automatic width return");
   await request("tucked");

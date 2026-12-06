@@ -44,11 +44,11 @@ export async function checkExpandedIslandGestures(
   check(drags.length === before + 1 && drags[before]?.withCtrl === true && island().classList.contains("island--expanded"),
     "按住 Ctrl 从展开内容区启动原生拖动，保持展开");
   await click(".dot-button--todo");
-  await dragIslandFrom(".dot-button--music", true, true);
+  await dragIslandFrom(".dot-button--borrow", true, true);
   check(drags.length === before + 2 && drags[before + 1]?.withCtrl === true && island().classList.contains("island--todo"),
     "Ctrl 拖动顶栏按钮时移动小岛，松手不会切页");
-  await dragIslandFrom(".dot-button--music", true, true, 0);
-  check(drags.length === before + 2 && island().classList.contains("island--music"), "Ctrl 点击按钮仍按原逻辑切页");
+  await dragIslandFrom(".dot-button--borrow", true, true, 0);
+  check(drags.length === before + 2 && island().classList.contains("island--borrow"), "Ctrl 点击按钮仍按原逻辑切页");
 
   await click(".island-settings-button");
   await click(".settings-sidebar__item[data-category='general']");

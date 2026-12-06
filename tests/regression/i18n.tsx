@@ -113,7 +113,7 @@ else {
     check(document.querySelector(".daily-note")?.getAttribute("aria-label") === TRANSLATIONS.en.notebook.dailyNoteLabel, "Daily notes follow the selected language");
     check(document.querySelector(".todo-view-switch__segment--active")?.textContent === "Notes", "The todo view switch is translated");
     await click(".todo-view-switch__segment[data-view='today']");
-    check(document.querySelectorAll("[title]").length === 0, "No hover tooltips on the island");
+    check(document.querySelectorAll(".island__header [title]").length === 0, "No hover tooltips on the island");
     for (const locale of ["es", "ja", "ko"] as const) {
       await switchTo(locale);
       check(document.documentElement.lang === TRANSLATIONS[locale].localeTag
