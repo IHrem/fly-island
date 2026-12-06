@@ -123,10 +123,12 @@ pub async fn sticker_copy_image(png: String) -> Result<(), String> {
 #[tauri::command]
 pub async fn sticker_copy_file(path: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let path = readable_picture(&path)?;
+        // `set_file_list_with` wants the paths as strings, and the check above already refused
+        // anything that is not an existing picture small enough to be a sticker.
+        let target = readable_picture(&path)?.to_string_lossy().into_owned();
         let _clipboard = clipboard_win::Clipboard::new_attempts(10)
             .map_err(|error| format!("Failed to open the clipboard: {error}"))?;
-        clipboard_win::raw::set_file_list_with(&[path], clipboard_win::options::DoClear)
+        clipboard_win::raw::set_file_list_with(&[target], clipboard_win::options::DoClear)
             .map_err(|error| format!("Failed to copy the file: {error}"))
     })
     .await
@@ -148,7 +150,7 @@ pub async fn sticker_save_image(
             .set_parent(&window)
             .set_title(file_name.clone())
             .add_filter("PNG", &["png"])
-            .set_file_name(&file_name)
+            .set_file_name(file_name.as_str())
             .blocking_save_file();
         let Some(picked) = picked else { return Ok(None) };
         let path = picked.into_path().map_err(|error| error.to_string())?;
