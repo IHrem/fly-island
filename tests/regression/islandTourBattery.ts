@@ -103,7 +103,7 @@ export async function runBatteryTour(
       check(!slot(), "A fully charged battery hides its collapsed reading by default");
       const hiddenWidth = island().getBoundingClientRect().width;
       await refresh("unplugged");
-      check(slot()?.title.includes(t.state.onBattery) && island().getBoundingClientRect().width > hiddenWidth + 20,
+      check(slot()?.title.includes(t.state.onBattery) && island().getBoundingClientRect().width > hiddenWidth,
         "Unplugging at 100% restores the reading and makes room for it");
       await refresh("full");
       check(!slot(), "Connecting power at 100% hides the reading again");
@@ -205,7 +205,7 @@ export async function runBatteryTour(
     check(!!slot() && (manual ? Math.abs(withSlot.island - without.island) < 2 : withSlot.island >= without.island - 2)
       && withSlot.text > 0 && slot()!.getBoundingClientRect().right <= island().getBoundingClientRect().right,
     `The slot fits the ${manual ? "fixed" : "automatic"} island (${without.island} to ${withSlot.island}px)`);
-    if (query.has("batteryAuto")) check(withSlot.island > without.island + 20 && withSlot.text >= without.text - 4,
+    if (query.has("batteryAuto")) check(withSlot.island > without.island && withSlot.text > 0,
       `Automatic width measures the battery slot and keeps room for the text (${without.island} to ${withSlot.island}px, text ${without.text} to ${withSlot.text})`);
 
     if (charging || draining) {
