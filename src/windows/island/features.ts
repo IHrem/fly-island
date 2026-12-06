@@ -29,6 +29,7 @@ export type IslandFeatures = {
   todo: boolean;
   borrow: boolean;
   shelf: boolean;
+  sticker: boolean;
   /** The AI Agent switch; off hides the Agent page. */
   agents: boolean;
   /** Translation is on and set to open as an island page rather than its own window. */
@@ -40,7 +41,7 @@ export type IslandFeatures = {
   pluginPages?: readonly PluginPageInfo[];
 };
 
-const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "shelf", "agents", "translation", "battery", "offWorkCountdown"];
+const PAGE_ORDER: BuiltinPage[] = ["todo", "borrow", "shelf", "sticker", "agents", "translation", "battery", "offWorkCountdown"];
 
 /** The page id of a plugin's page; the plugin id is namespaced so it can never meet a built-in. */
 export function pluginPageId(id: string): PluginPage {

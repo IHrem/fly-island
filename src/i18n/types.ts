@@ -9,6 +9,7 @@ import type { TodoText } from "./sections/todo";
 import type { BorrowText } from "./sections/borrow";
 import type { ClipboardText } from "./sections/clipboard";
 import type { FileShelfText } from "./sections/fileShelf";
+import type { StickerText } from "./sections/sticker";
 import type { DeviceBatteryText } from "./sections/deviceBattery";
 import type { EyeCareText } from "./sections/eyeCare";
 import type { OffWorkCountdownText } from "./sections/offWorkCountdown";
@@ -43,6 +44,8 @@ export type Translations = {
   clipboard: ClipboardText;
 
   fileShelf: FileShelfText;
+
+  sticker: StickerText;
 
   /** A plugin's own page in the island. */
   pluginPanel: PluginPanelText;

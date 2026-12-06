@@ -59,7 +59,7 @@ function Fixture() {
   const state = useSyncExternalStore(subscribeToUpdate, getUpdateState);
   const visibleTodo = syncUpdateTodo([], { ...state, hasVersion: state.nextVersion !== "" }, "Update").length > 0;
   return <>
-    <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, borrow: true, shelf: true,
+    <IslandHeader isExpanded={expanded} page={page} features={{ todo: true, borrow: true, shelf: true, sticker: false,
       pluginPages: [], agents: true, translation: true }} pageOrder={order}
       pageButtonStyle={style} onPageOrderChange={changeOrder} showTitle={false} isDetached={false} agentVisualState="idle"
       agentStatusLabel="Agent" onPageChange={changePage} onCollapse={() => changeExpanded(false)}

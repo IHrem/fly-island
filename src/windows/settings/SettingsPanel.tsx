@@ -5,6 +5,7 @@ import { GeneralSettingsPage } from "./GeneralSettingsPage";
 import { AgentSettingsPage } from "./AgentSettingsPage";
 import { AgentConnectSettingsPage } from "./AgentConnectSettingsPage";
 import { ShelfSettingsPage } from "./ShelfSettingsPage";
+import { StickerSettingsPage } from "./StickerSettingsPage";
 import { LayoutEditor } from "./LayoutEditor";
 import { PluginsSettingsPage } from "./PluginsSettingsPage";
 import { DeviceBatterySettings } from "../../features/device-battery/DeviceBatterySettings";
@@ -123,6 +124,7 @@ export function SettingsPanel({
         )}
         {entry === "translation" && <TranslationSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "shelf" && <ShelfSettingsPage settings={settings} onSettingsChange={setSettings} />}
+        {entry === "sticker" && <StickerSettingsPage settings={settings} onSettingsChange={setSettings} />}
         {entry === "agents" && <AgentSettingsPage settings={settings} onSettingsChange={updateFeatureSettings} onOpenConnect={() => setCategory("agentConnect")} />}
         {entry === "agentConnect" && <AgentConnectSettingsPage />}
         {pluginPage && CustomPage && <CustomPage settings={settings} onSettingsChange={setSettings} onPreview={onPreview} />}

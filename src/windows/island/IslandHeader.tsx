@@ -127,6 +127,7 @@ export function IslandHeader({
     todo: t.island.todoList,
     borrow: t.island.borrow,
     shelf: t.island.shelf,
+    sticker: t.island.pageNames.sticker,
     translation: t.translator.title,
     battery: t.island.pageNames.battery,
     offWorkCountdown: t.island.pageNames.offWorkCountdown,

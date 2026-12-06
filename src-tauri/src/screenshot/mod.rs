@@ -4,6 +4,12 @@
 //! 每个插件只加自己的命令与界面。
 
 mod capture;
+
+/// The sticker page writes a PNG to the clipboard the same way a copied screenshot does; this
+/// hands that one implementation out rather than growing a second one.
+pub(crate) fn copy_png_to_clipboard(png: &[u8]) -> Result<(), String> {
+    capture::copy_png_to_clipboard(png)
+}
 pub(crate) mod document_api;
 mod document_export;
 mod document_ocr;

@@ -1,4 +1,4 @@
-import { FolderInput, Languages, ListChecks, PackageCheck, Timer, type LucideIcon } from "lucide-react";
+import { FolderInput, Languages, ListChecks, PackageCheck, Smile, Timer, type LucideIcon } from "lucide-react";
 import { NotebookBatteryIcon } from "../battery/NotebookBatteryIcon";
 import type { PageDot } from "./types";
 
@@ -6,6 +6,7 @@ export const PAGE_ICONS: Record<PageDot, LucideIcon> = {
   todo: ListChecks,
   borrow: PackageCheck,
   shelf: FolderInput,
+  sticker: Smile,
   translation: Languages,
   // The notebook battery keeps the mark its card and its settings entry use; the plain cell
   // outline belongs to "设备电量与音频".

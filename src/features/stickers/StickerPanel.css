@@ -1,0 +1,249 @@
+/*
+ * The sticker page (StickerPanel.tsx). Everything sits straight on the panel, like the file
+ * shelf: an invitation in the empty state, a preview and its actions once a picture is in.
+ * `data-dropping` is the island-wide signal that a picture is over it, so the page lights up
+ * even while it is still showing the previous sticker.
+ */
+.sticker-page {
+  /* The island's content is a plain block, so the page fills it by height rather than by flex. */
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: inherit;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.sticker-page[data-dropping] {
+  background: var(--color-white-a06);
+  box-shadow: inset 0 0 0 1px var(--color-white-a10);
+}
+
+.sticker-page__invite {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--corner-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.sticker-page__invite:hover,
+.sticker-page__invite:focus-visible {
+  background: var(--color-white-a06);
+}
+
+.sticker-page__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--text-2);
+  background: var(--color-white-a08);
+  border: 1px solid var(--color-white-a10);
+  border-radius: var(--corner-sm);
+  corner-shape: var(--corner-shape);
+}
+
+.sticker-page__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sticker-page__title {
+  color: var(--text-1);
+  font-size: calc(13px * var(--island-font-scale, 1));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sticker-page__hint {
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  line-height: 1.4;
+}
+
+.sticker-page__working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: calc(12px * var(--island-font-scale, 1));
+}
+
+.sticker-page__spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--color-white-a10);
+  border-top-color: var(--text-2);
+  animation: sticker-spin 720ms linear infinite;
+}
+
+@keyframes sticker-spin {
+  to { rotate: 1turn; }
+}
+
+.sticker-page__ready {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  align-content: center;
+}
+
+.sticker-page__result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px;
+}
+
+/* The checkerboard behind the preview is what makes a transparent edge visible. */
+.sticker-page__frame {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  padding: 6px;
+  border-radius: var(--corner-sm);
+  background:
+    conic-gradient(from 90deg, var(--color-white-a08) 0 25%, transparent 0 50%) 0 0 / 12px 12px,
+    var(--color-white-a04);
+  box-shadow: inset 0 0 0 1px var(--color-white-a10);
+}
+
+.sticker-page__preview {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.sticker-page__details {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sticker-page__meta {
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  line-height: 1.3;
+}
+
+.sticker-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sticker-page__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--corner-xs);
+  background: var(--color-white-a08);
+  color: var(--text-1);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.sticker-page__button:hover {
+  background: var(--color-white-a10);
+}
+
+.sticker-page__button--primary {
+  background: color-mix(in srgb, var(--text-1) 12%, transparent);
+}
+
+.sticker-page__button--primary:hover {
+  background: color-mix(in srgb, var(--text-1) 18%, transparent);
+}
+
+.sticker-page__button--icon {
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+  color: var(--text-2);
+}
+
+.sticker-page__animated {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--text-3);
+  font-size: calc(11px * var(--island-font-scale, 1));
+  line-height: 1.35;
+}
+
+.sticker-page__animated span {
+  min-width: 0;
+}
+
+.sticker-page__link {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.sticker-page__link:hover {
+  color: var(--text-1);
+}
+
+.sticker-page__error {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+}
+
+.sticker-page__error p {
+  margin: 0;
+  color: var(--text-1);
+  font-size: calc(12px * var(--island-font-scale, 1));
+  line-height: 1.4;
+}
+
+/* The island already quiets itself for reduced motion; this page's spinner has no still form, so
+   it goes away rather than spin, and the colour changes stop travelling as well. */
+@media (prefers-reduced-motion: reduce) {
+  .sticker-page__spinner {
+    animation: none;
+  }
+
+  .sticker-page,
+  .sticker-page__invite,
+  .sticker-page__button,
+  .sticker-page__link {
+    transition: none;
+  }
+}

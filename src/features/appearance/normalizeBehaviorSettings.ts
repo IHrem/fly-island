@@ -68,6 +68,7 @@ export function normalizeBehaviorSettings(settings: LegacyIslandSettings | null 
     agentStatusEnabled: settings?.agentStatusEnabled !== false,
     agentTitleEnabled: settings?.agentTitleEnabled !== false,
     shelfEnabled: settings?.shelfEnabled !== false,
+    stickerEnabled: settings?.stickerEnabled !== false,
     translationEnabled: settings?.translationEnabled !== false,
     shelfAutoCleanupDays: oneOf(SHELF_CLEANUP_DAYS, settings?.shelfAutoCleanupDays, DEFAULT_SETTINGS.shelfAutoCleanupDays),
     collapsedPriority: normalizeOrder(settings?.collapsedPriority, COLLAPSED_ITEMS),

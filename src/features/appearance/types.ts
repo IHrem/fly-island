@@ -56,7 +56,7 @@ export type CollapsedItem = "agent" | "todo" | "centeredClock";
  */
 export type CollapsedSlot = "pulse" | "todoIcon" | "text" | "centeredClock" | "shelf" | "agents" | "clock" | "weather" | "battery" | "offWorkCountdown";
 /** The page dots in the expanded island's header, which the user can drag into any order. */
-export type PageDot = "todo" | "borrow" | "shelf" | "translation" | "battery" | "offWorkCountdown";
+export type PageDot = "todo" | "borrow" | "shelf" | "sticker" | "translation" | "battery" | "offWorkCountdown";
 
 export type IslandSettings = BatteryPreferences & {
   topEdgeLayoutVersion: 1;
@@ -216,6 +216,8 @@ export type IslandSettings = BatteryPreferences & {
   borrowEnabled: boolean;
   agentStatusEnabled: boolean;
   shelfEnabled: boolean;
+  /** Off hides the sticker page and stops taking pictures dropped on the island. */
+  stickerEnabled: boolean;
   /** Off hides the island's translate button and releases the global translation shortcut. */
   translationEnabled: boolean;
   /** Where translation opens: its own window, or a page of the expanded island. */

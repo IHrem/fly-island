@@ -1,5 +1,7 @@
 import type { SessionRemoval } from "../../features/agent-status/useHiddenSessions";
 import { lazy, Suspense, type ReactNode } from "react";
+import { StickerPanel } from "../../features/stickers/StickerPanel";
+import type { StickerController } from "../../features/stickers/useSticker";
 import { TodoNotebook } from "../../features/todos/TodoNotebook";
 import type { useTodos } from "../../features/todos/useTodos";
 import { openSettingsWindow } from "../settings/api";
@@ -57,6 +59,8 @@ type IslandPagesProps = {
   onAgentListHeight: (height: number | null) => void;
   fileShelf: ReturnType<typeof useFileShelf>;
   isShelfDropping: boolean;
+  sticker: StickerController;
+  isStickerDropping: boolean;
   notebookProps: ReturnType<typeof useTodos>["notebookProps"];
 };
 
@@ -83,6 +87,8 @@ export function IslandPages({
   onAgentListHeight,
   fileShelf,
   isShelfDropping,
+  sticker,
+  isStickerDropping,
   notebookProps,
 }: IslandPagesProps): ReactNode {
   return (
@@ -110,6 +116,7 @@ export function IslandPages({
       {page === "translation" && <TranslationPanel isOpen={mode === "expanded"} onOpenSettings={() => openSettingsWindow("translation")} />}
       {page === "battery" && battery && <BatteryPanel snapshot={battery} estimate={batteryEstimate} history={settings.batteryHistoryEnabled ? batteryHistory : null} />}
       {page === "shelf" && <FileShelfPanel shelf={fileShelf} isDropTarget={isShelfDropping} revealOnDoubleClick={settings.shelfDoubleClick === "reveal"} />}
+      {page === "sticker" && <StickerPanel controller={sticker} isDropTarget={isStickerDropping} />}
       {page === "plugin:device-battery"
         ? mode === "expanded" && isPageEnabled(page, features) && <DeviceDashboard onOpenSettings={() => openSettingsWindow("devices")} />
         : page === "plugin:eye-care"

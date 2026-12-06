@@ -37,12 +37,13 @@ export function useIslandFeatures({
     todo: settings.todoEnabled,
     borrow: settings.borrowEnabled,
     shelf: settings.shelfEnabled,
+    sticker: settings.stickerEnabled,
     agents: settings.agentStatusEnabled,
     translation: settings.translationEnabled && settings.translationTarget === "island",
     pluginPages,
     battery: hasBattery,
     offWorkCountdown: nativePlugins.offWorkCountdown,
-  }), [settings.agentStatusEnabled, settings.borrowEnabled, settings.shelfEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, hasBattery, pluginPages, nativePlugins.offWorkCountdown]);
+  }), [settings.agentStatusEnabled, settings.borrowEnabled, settings.shelfEnabled, settings.stickerEnabled, settings.todoEnabled, settings.translationEnabled, settings.translationTarget, hasBattery, pluginPages, nativePlugins.offWorkCountdown]);
 
   useEffect(() => {
     const next = resolveIslandPage(page, features);

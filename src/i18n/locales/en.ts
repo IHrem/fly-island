@@ -11,6 +11,7 @@ import * as todo from "../sections/todo.ts";
 import * as borrow from "../sections/borrow.ts";
 import * as clipboard from "../sections/clipboard.ts";
 import * as fileShelf from "../sections/fileShelf.ts";
+import * as sticker from "../sections/sticker.ts";
 import * as eyeCare from "../sections/eyeCare.ts";
 import * as offWorkCountdown from "../sections/offWorkCountdown.ts";
 import * as pluginPanel from "../sections/pluginPanel.ts";
@@ -41,6 +42,8 @@ const en: Translations = {
   clipboard: clipboard.en,
 
   fileShelf: fileShelf.en,
+
+  sticker: sticker.en,
 
   pluginPanel: pluginPanel.en,
   eyeCare: eyeCare.en,

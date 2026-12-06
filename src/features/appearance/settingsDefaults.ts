@@ -134,6 +134,7 @@ export const DEFAULT_SETTINGS: IslandSettings = {
   collapsedHidden: [],
   pageOrder: [...PAGE_DOTS],
   shelfEnabled: true,
+  stickerEnabled: true,
   translationEnabled: true,
   translationTarget: "island",
   shelfExpandOnDrop: true,

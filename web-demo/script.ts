@@ -9,6 +9,7 @@ export const PAGE_BUTTONS: Record<IslandPage, string> = {
   todo: ".dot-button--todo",
   borrow: ".dot-button--borrow",
   shelf: ".dot-button--shelf",
+  sticker: ".dot-button--sticker",
   // A page capsule since the translate button became one; the header button before that.
   translation: ".dot-button--translation, .island-translate-button",
   agents: ".island__agent-button",

@@ -98,6 +98,8 @@ type ExpandedHeightInput = {
   settingsContentHeight?: number | null;
   /** Entries on the file shelf; its page fits their rows of tiles. */
   shelfItems?: number;
+  /** The sticker page's height for what it currently shows (stickerPageHeight in useSticker.ts). */
+  stickerHeight?: number;
   /** The open plugin page's entries, buttons and whether it carries a note line; its page fits them. */
   pluginPanel?: { rows: number; actions: number; note: boolean };
   showBatteryHistory?: boolean;
@@ -130,6 +132,7 @@ export function getExpandedIslandHeight({
   agentAlertRowHeight,
   settingsContentHeight = null,
   shelfItems = 0,
+  stickerHeight = 148,
   pluginPanel,
   showBatteryHistory = false,
 }: ExpandedHeightInput) {
@@ -164,6 +167,8 @@ export function getExpandedIslandHeight({
               : Math.max(0, todoListHeight - (TODO_GROW_START_ROWS * TODO_ROW_HEIGHT - 6))))
       : page === "shelf"
         ? Math.min(getShelfExpandedHeight(shelfItems), maxPanelHeight)
+        : page === "sticker"
+          ? Math.min(stickerHeight, maxPanelHeight)
         : page === "battery"
           // The summary, bar and stats (104px), plus the chart (120px); text grows with the font size.
           ? (showBatteryHistory ? 312 : 192) + Math.round(Math.max(0, fontScale - 1) * (showBatteryHistory ? 90 : 70))

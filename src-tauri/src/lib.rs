@@ -14,6 +14,7 @@ mod eye_care;
 mod device_battery;
 mod release_flags;
 mod settings_window;
+mod stickers;
 mod system;
 mod translation;
 mod tray;
@@ -137,6 +138,7 @@ pub fn run() {
             ; weather
             ; screenshot
             ; holidays
+            ; stickers
         ))
         .build(context)
         .map(|app| {

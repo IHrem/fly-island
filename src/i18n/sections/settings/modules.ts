@@ -5,6 +5,7 @@ export type SettingsModulesText = {
   borrow: string;
   agents: string;
   shelf: string;
+  sticker: string;
   translation: string;
 };
 
@@ -15,6 +16,7 @@ export const zhCN: SettingsModulesText = {
   borrow: "启用物品借还",
   agents: "启用 AI Agent 状态灯",
   shelf: "启用文件中转",
+  sticker: "启用表情包",
   translation: "启用快捷翻译",
 };
 
@@ -25,5 +27,6 @@ export const en: SettingsModulesText = {
   borrow: "Enable borrowed items",
   agents: "Enable the AI Agent status light",
   shelf: "Enable the file shelf",
+  sticker: "Enable stickers",
   translation: "Enable quick translation",
 };

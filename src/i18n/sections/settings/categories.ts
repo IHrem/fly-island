@@ -12,6 +12,8 @@ export type SettingsCategoriesText = {
   translation: string;
   /** The file shelf's own page. */
   shelf: string;
+  /** The sticker page. */
+  sticker: string;
   /** The AI Agent group's pages. */
   agents: string;
   agentConnect: string;
@@ -32,6 +34,7 @@ export const zhCN: SettingsCategoriesText = {
   todos: "待办",
   translation: "翻译",
   shelf: "文件中转",
+  sticker: "表情包",
   agents: "AI 会话",
   agentConnect: "接入 AI 工具",
   plugins: "插件",
@@ -51,6 +54,7 @@ export const en: SettingsCategoriesText = {
   todos: "Todos",
   translation: "Translation",
   shelf: "File shelf",
+  sticker: "Stickers",
   agents: "AI sessions",
   agentConnect: "Connect AI tools",
   plugins: "Plugins",

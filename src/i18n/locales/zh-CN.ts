@@ -11,6 +11,7 @@ import * as todo from "../sections/todo.ts";
 import * as borrow from "../sections/borrow.ts";
 import * as clipboard from "../sections/clipboard.ts";
 import * as fileShelf from "../sections/fileShelf.ts";
+import * as sticker from "../sections/sticker.ts";
 import * as eyeCare from "../sections/eyeCare.ts";
 import * as offWorkCountdown from "../sections/offWorkCountdown.ts";
 import * as pluginPanel from "../sections/pluginPanel.ts";
@@ -44,6 +45,8 @@ const zhCN: Translations = {
   clipboard: clipboard.zhCN,
 
   fileShelf: fileShelf.zhCN,
+
+  sticker: sticker.zhCN,
 
   pluginPanel: pluginPanel.zhCN,
   eyeCare: eyeCare.zhCN,

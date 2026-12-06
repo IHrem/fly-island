@@ -38,6 +38,8 @@ import { useIslandNavigation } from "./useIslandNavigation";
 import { useIslandTodos } from "./useIslandTodos";
 import { useIslandTucking } from "./useIslandTucking";
 import { useIslandShelf } from "./useIslandShelf";
+import { useIslandDrop } from "./useIslandDrop";
+import { stickerPageHeight, useSticker } from "../../features/stickers/useSticker";
 import { useIslandHover } from "./useIslandHover";
 import { useIdleUpdateInstall } from "../../features/updater/useIdleUpdateInstall";
 import { useIslandTranslation } from "./useIslandTranslation";
@@ -136,7 +138,9 @@ export function IslandApp() {
     openIslandPage,
     collapseIsland,
   });
-  const { fileShelf, isShelfDropping } = useIslandShelf(settings, navigation);
+  const fileShelf = useIslandShelf(settings);
+  const sticker = useSticker();
+  const { isShelfDropping, isStickerDropping } = useIslandDrop({ settings, navigation, shelf: fileShelf, sticker });
   const pickerOpen = useIslandPickerOpen();
   // The plugin page open, if any: its page fits the entries and buttons the plugin reports.
   const pluginPage = features.pluginPages?.find((info) => info.page === page);
@@ -161,6 +165,7 @@ export function IslandApp() {
     agentAlertRowHeight: agentCardHeight,
     settingsContentHeight,
     shelfItems: fileShelf.items.length,
+    stickerHeight: stickerPageHeight(sticker.view),
     pluginPanel: pluginPage ? { rows: pluginPage.rows, actions: pluginPage.actions, note: pluginPage.note } : undefined,
     showBatteryHistory: settings.batteryHistoryEnabled,
   }));
@@ -301,6 +306,8 @@ export function IslandApp() {
           onAgentListHeight={setAgentListHeight}
           fileShelf={fileShelf}
           isShelfDropping={isShelfDropping}
+          sticker={sticker}
+          isStickerDropping={isStickerDropping}
           notebookProps={notebookProps}
         />
       </IslandShell>

@@ -31,7 +31,7 @@ test("crossing the target midpoint keeps unequal widths from swapping back on th
 test("the collapsed island's order and the page dots load with defaults", () => {
   const settings = normalizeSettings({});
   assert.deepEqual(settings.collapsedPriority, ["agent", "todo", "centeredClock"]);
-  assert.deepEqual(settings.pageOrder, ["todo", "borrow", "shelf", "translation", "battery", "offWorkCountdown"]);
+  assert.deepEqual(settings.pageOrder, ["todo", "borrow", "shelf", "sticker", "translation", "battery", "offWorkCountdown"]);
   assert.equal(settings.batteryDisplayMode, "percent");
   assert.equal(normalizeSettings({ batteryDisplayMode: "remaining" }).batteryDisplayMode, "remaining");
   assert.equal(normalizeSettings({ batteryDisplayMode: "alternate" }).batteryDisplayMode, "percent", "a reading that no longer exists falls back to charge");
@@ -40,7 +40,7 @@ test("the collapsed island's order and the page dots load with defaults", () => 
   assert.equal(normalizeSettings({ batteryHistoryEnabled: "no" }).batteryHistoryEnabled, true);
   const saved = normalizeSettings({ collapsedPriority: ["todo"], pageOrder: ["shelf", "todo"] });
   assert.deepEqual(saved.collapsedPriority, ["todo", "agent", "centeredClock"]);
-  assert.deepEqual(saved.pageOrder, ["shelf", "todo", "borrow", "translation", "battery", "offWorkCountdown"]);
+  assert.deepEqual(saved.pageOrder, ["shelf", "todo", "borrow", "sticker", "translation", "battery", "offWorkCountdown"]);
   const reordered = normalizeSettings({ collapsedLayout: ["battery", "text", "shelf"], collapsedHidden: ["battery", "centeredClock", "offWorkCountdown"] });
   assert.deepEqual(reordered.collapsedLayout, ["battery", "pulse", "todoIcon", "text", "centeredClock", "shelf", "agents", "clock", "weather", "offWorkCountdown"]);
   assert.deepEqual(reordered.collapsedHidden, ["battery", "centeredClock", "offWorkCountdown"]);

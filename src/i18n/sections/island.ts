@@ -18,7 +18,7 @@ export type IslandText = {
   borrow: string;
   shelf: string;
   /** Short page names in the tips above the header dots. */
-  pageNames: { todo: string; borrow: string; shelf: string; translation: string; battery: string; offWorkCountdown: string };
+  pageNames: { todo: string; borrow: string; shelf: string; sticker: string; translation: string; battery: string; offWorkCountdown: string };
   /** The collapsed text button: clicking it opens the island. */
   expand: (label: string) => string;
   agentPage: string;
@@ -45,7 +45,7 @@ export const zhCN: IslandText = {
   todoListWithUpdate: "任务清单（有新版本）",
   borrow: "物品借还",
   shelf: "文件中转",
-  pageNames: { todo: "待办", borrow: "借还", shelf: "文件中转", translation: "翻译", battery: "笔记本电池", offWorkCountdown: "下班倒计时" },
+  pageNames: { todo: "待办", borrow: "借还", shelf: "文件中转", sticker: "表情包", translation: "翻译", battery: "笔记本电池", offWorkCountdown: "下班倒计时" },
   expand: (label) => `${label}，点击展开`,
   agentPage: "AI Agent",
   calendar: "日历",
@@ -71,7 +71,7 @@ export const en: IslandText = {
   todoListWithUpdate: "Tasks (update available)",
   borrow: "Borrowed items",
   shelf: "File shelf",
-  pageNames: { todo: "Todo", borrow: "Borrow", shelf: "File shelf", translation: "Translate", battery: "Laptop battery", offWorkCountdown: "Countdown" },
+  pageNames: { todo: "Todo", borrow: "Borrow", shelf: "File shelf", sticker: "Sticker", translation: "Translate", battery: "Laptop battery", offWorkCountdown: "Countdown" },
   expand: (label) => `${label}, click to expand`,
   agentPage: "AI Agent",
   calendar: "Calendar",
