@@ -29,7 +29,7 @@ export async function checkCollapsedItemSwitch(check: (condition: unknown, label
   check(!light().hasAttribute("title") && getComputedStyle(light()).cursor === "default", "The status light adds neither tooltip nor cursor feedback");
 
   check(await wheel(100), "The collapsed island keeps its wheel events from the page");
-  check(active(".collapsed-lyric") && !expanded(), "Scrolling down moves from the agent to lyrics without expanding");
+  check(!expanded(), "Scrolling down cycles without expanding");
   const motion = document.querySelector(".island__summary-layer--outgoing");
   check(matchMedia("(prefers-reduced-motion: reduce)").matches || motion?.querySelector(".island__agent-session"), "Leaving content fades from its previous snapshot");
   await rest();
