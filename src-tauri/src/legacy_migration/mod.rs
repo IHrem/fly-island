@@ -44,8 +44,6 @@ const OLD_STORAGE_PREFIX: &str = "focusd-island-";
 const NEW_STORAGE_PREFIX: &str = "fly-island-";
 const OLD_REPLY_PREFIX: &str = "<!-- focusd-island: reply marker";
 const OLD_REPLY_END: &str = "<!-- /focusd-island: reply marker -->";
-const OLD_ENV_PREFIX: &str = "FOCUSD_";
-const NEW_ENV_PREFIX: &str = "FLY_ISLAND_";
 const OLD_PROCESS_IMAGE: &str = "focusd-island.exe";
 
 /// Runs before `tauri::Builder` or any WebView is created. Returns `false` when a former data
@@ -72,14 +70,6 @@ pub(crate) fn run() -> bool {
 fn legacy_data_directories_exist() -> bool {
     app_data_roots().any(|root| root.join(OLD_IDENTIFIER).is_dir() || root.join(OLD_CUSTOM_IDENTIFIER).is_dir())
 }
-
-/// New code asks for a new environment variable and accepts the former spelling only here.
-pub(crate) fn env(name: &str) -> Option<String> {
-    std::env::var(name)
-        .ok()
-        .or_else(|| name.strip_prefix(NEW_ENV_PREFIX).and_then(|suffix| std::env::var(format!("{OLD_ENV_PREFIX}{suffix}")).ok()))
-}
-
 
 #[cfg(windows)]
 fn stop_legacy_process() {

@@ -11,16 +11,13 @@ use windows::{
         },
         System::Threading::{AttachThreadInput, GetCurrentThreadId},
         UI::{
-            Input::KeyboardAndMouse::IsWindowEnabled,
-            Shell::{Shell_NotifyIconGetRect, NOTIFYICONIDENTIFIER},
             WindowsAndMessaging::{
                 AllowSetForegroundWindow, BringWindowToTop, EnumWindows, FlashWindowEx, IsGUIThread,
                 FLASHWINFO, FLASHWINFO_FLAGS, FLASHW_ALL, FLASHW_STOP, FLASHW_TIMERNOFG, GetClassNameW, GetClientRect, GetCursorPos,
                 GetForegroundWindow, GetWindow, GetWindowLongPtrW, GetWindowPlacement,
-                GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, GetAncestor, IsIconic, IsWindowVisible, SendMessageTimeoutW,
-                SetForegroundWindow, ShowWindow, ShowWindowAsync, GA_ROOTOWNER, GWL_EXSTYLE, GWL_STYLE, GW_OWNER, SMTO_ABORTIFHUNG,
-                SMTO_BLOCK, SMTO_ERRORONEXIT, SW_RESTORE, SW_SHOW, WINDOWPLACEMENT, WM_NULL,
-                WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+                GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, SendMessageTimeoutW,
+                SetForegroundWindow, ShowWindow, GWL_EXSTYLE, GWL_STYLE, GW_OWNER, SMTO_ABORTIFHUNG,
+                SMTO_BLOCK, SMTO_ERRORONEXIT, SW_RESTORE, WINDOWPLACEMENT,
             },
         },
     },
@@ -111,21 +108,6 @@ pub(crate) fn styles(window: HWND) -> (u32, u32) {
     }
 }
 
-/// The top-level window that owns `window` (itself when it has no owner).
-pub(crate) fn root_owner(window: HWND) -> HWND {
-    // SAFETY: GetAncestor takes the HWND by value and returns null for invalid windows.
-    unsafe { GetAncestor(window, GA_ROOTOWNER) }
-}
-
-/// Asks a hidden or minimized window of another app to show itself (`SW_RESTORE` when minimized,
-/// else `SW_SHOW`) without waiting for its thread. Only for clients known to cope with it.
-pub(crate) fn show_async(window: HWND) {
-    let command = if is_minimized(window) { SW_RESTORE } else { SW_SHOW };
-    // SAFETY: ShowWindowAsync takes the HWND by value, posts the request and fails for invalid
-    // windows; the return value only reports the previous visibility.
-    let _ = unsafe { ShowWindowAsync(window, command) };
-}
-
 /// Restored (non-minimized, non-maximized) rectangle of `window`; `None` when it
 /// cannot be read.
 pub(crate) fn normal_position(window: HWND) -> Option<RECT> {
@@ -187,20 +169,6 @@ pub(crate) fn send_message_with_timeout(
         )
     }
     .0 != 0
-}
-
-/// Whether the shell currently shows a notification-area icon with `id` owned by
-/// `owner`.
-pub(crate) fn notify_icon_exists(owner: HWND, id: u32) -> bool {
-    let identifier = NOTIFYICONIDENTIFIER {
-        cbSize: std::mem::size_of::<NOTIFYICONIDENTIFIER>() as u32,
-        hWnd: owner,
-        uID: id,
-        ..Default::default()
-    };
-    // SAFETY: `identifier` is a valid local with `cbSize` set; the call only
-    // reads it.
-    unsafe { Shell_NotifyIconGetRect(&identifier) }.is_ok()
 }
 
 /// Screen rectangle of `window`; `None` when the window is invalid.
@@ -274,32 +242,6 @@ pub(crate) fn clear_window_region(window: HWND) -> bool {
     // invalid HWND instead of touching memory.
     let result = unsafe { SetWindowRgn(window, None, true) };
     result != 0
-}
-
-/// Whether `window` is visible, not minimized, enabled, can be activated, and its
-/// thread answers messages within 250 ms.
-pub(crate) fn is_interactive(window: HWND) -> bool {
-    // SAFETY: every call takes the HWND by value and fails or returns a neutral
-    // value for invalid windows; SendMessageTimeoutW sends WM_NULL with zero
-    // parameters and no result pointer, so nothing is read from or written to
-    // caller memory.
-    unsafe {
-        let style = GetWindowLongPtrW(window, GWL_EXSTYLE) as u32;
-        IsWindowVisible(window).as_bool()
-            && !IsIconic(window).as_bool()
-            && IsWindowEnabled(window).as_bool()
-            && style & (WS_EX_NOACTIVATE.0 | WS_EX_TOOLWINDOW.0) == 0
-            && SendMessageTimeoutW(
-                window,
-                WM_NULL,
-                WPARAM(0),
-                LPARAM(0),
-                SMTO_ABORTIFHUNG | SMTO_BLOCK | SMTO_ERRORONEXIT,
-                250,
-                None,
-            )
-            .0 != 0
-    }
 }
 
 /// Restores a minimized `window` to its previous size and position. Only for
@@ -458,14 +400,12 @@ mod tests {
     #[test]
     fn invalid_windows_have_no_rect_and_are_not_interactive() {
         assert_eq!(window_rect(HWND::default()).map(|_| ()), None);
-        assert!(!is_interactive(HWND::default()));
         assert!(!clear_window_region(HWND::default()));
         assert_eq!(window_text(HWND::default(), 32), "");
         assert_eq!(class_name(HWND::default()), "");
         assert!(!has_owner(HWND::default()));
         assert_eq!(normal_position(HWND::default()).map(|_| ()), None);
         assert!(!is_visible(HWND::default()));
-        assert!(!notify_icon_exists(HWND::default(), 1));
         assert!(!disable_show_animation(HWND::default()));
     }
 

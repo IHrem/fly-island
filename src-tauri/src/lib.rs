@@ -36,7 +36,6 @@ macro_rules! collect_commands {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    system::startup::note_launch();
     // Migrate the old app-data roots before Tauri creates its first WebView; if that fails, stop
     // here rather than let Tauri create empty new ones (the next launch retries).
     if !legacy_migration::run() {

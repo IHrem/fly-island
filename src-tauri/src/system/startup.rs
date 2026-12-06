@@ -3,17 +3,13 @@
 //! The Run value (its name stays `Fly Island`) starts the app with [`AUTOSTART_ARG`], so a
 //! launch at sign-in can be told from one by hand. At sign-in the desktop, Explorer and every
 //! other startup app compete for the machine, so the island then shows without taking the
-//! focus and its background services that watch other apps (QQ, WeChat, the NetEase plugin)
-//! wait a little and start one after another ([`hold_after_autostart`]). Values written by
-//! older versions and entries pointing at a removed installation are repaired in the background
-//! when Fly Island is opened by hand.
+//! focus. Values written by older versions and entries pointing at a removed installation are
+//! repaired in the background when Fly Island is opened by hand.
 
 use std::{
     io::ErrorKind,
     path::Path,
     sync::{Mutex, OnceLock},
-    thread,
-    time::{Duration, Instant},
 };
 
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
@@ -29,13 +25,7 @@ const STARTUP_APPROVED_RUN_KEY: &str =
 const AUTOSTART_ARG: &str = "--autostart";
 const RUN_COMMAND_LIMIT: usize = 260;
 
-static LAUNCHED_AT: OnceLock<Instant> = OnceLock::new();
 static REGISTRATION: Mutex<()> = Mutex::new(());
-
-/// Notes when the process started; called first thing in `run()`.
-pub(crate) fn note_launch() {
-    let _ = LAUNCHED_AT.set(Instant::now());
-}
 
 /// Started by the Run value at sign-in.
 pub(crate) fn launched_at_startup() -> bool {
@@ -51,18 +41,6 @@ pub(crate) fn is_startup_command(args: impl IntoIterator<Item = impl AsRef<std::
 #[tauri::command]
 pub fn is_autostart_launch() -> bool {
     launched_at_startup()
-}
-
-/// On a launch at sign-in, blocks the calling background thread until `delay` after the
-/// process started; at once otherwise. Each service passes its own delay so they start in turn.
-pub(crate) fn hold_after_autostart(delay: Duration) {
-    if !launched_at_startup() {
-        return;
-    }
-    let elapsed = LAUNCHED_AT.get_or_init(Instant::now).elapsed();
-    if let Some(left) = delay.checked_sub(elapsed) {
-        thread::sleep(left);
-    }
 }
 
 pub(crate) fn startup_value() -> Result<String, String> {
